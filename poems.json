@@ -1,0 +1,77 @@
+[
+  {
+    "id": "man-zhi-huang-tang-yan",
+    "chapter": 1,
+    "label": "滿紙荒唐言",
+    "englishLabel": "Pages full of idle words",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/一",
+    "lines": ["滿紙荒唐言，一把辛酸淚！", "都雲作者痴，誰解其中味？"],
+    "anchors": ["sto0000542"]
+  },
+  {
+    "id": "hao-liao-ge",
+    "chapter": 1,
+    "label": "好了歌",
+    "englishLabel": "Won-Done Song",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/一",
+    "lines": [
+      "世人都曉神仙好，惟有功名忘不了！", "古今將相在何方？荒塚一堆草沒了。", "",
+      "世人都曉神仙好，只有金銀忘不了！", "終朝只恨聚無多，及到多時眼閉了。", "",
+      "世人都曉神仙好，只有姣妻忘不了！", "君生日日說恩情，君死又隨人去了。", "",
+      "世人都曉神仙好，只有兒孫忘不了！", "痴心父母古來多，孝順子孫誰見了？"
+    ],
+    "anchors": ["sto0000634", "sto0000635", "sto0000636", "sto0000638"]
+  },
+  {
+    "id": "zhi-tong-si",
+    "chapter": 2,
+    "label": "智通寺 · 身後有餘忘縮手",
+    "englishLabel": "Temple of Perfect Knowledge couplet",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/二",
+    "lines": ["身後有餘忘縮手，", "眼前無路想囘頭。"],
+    "anchors": ["sto0000685", "sto0000687"]
+  },
+  {
+    "id": "dai-yu-bao-chai",
+    "chapter": 5,
+    "label": "可歎停機德",
+    "englishLabel": "Dai-yu and Bao-chai’s judgment",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/五",
+    "lines": ["可歎停機德，誰憐詠絮才。", "玉帶林中掛，金簮雪裡埋。"],
+    "anchors": ["sto0001267"]
+  },
+  {
+    "id": "you-feng-lai-yi",
+    "chapter": 18,
+    "label": "有鳯來儀",
+    "englishLabel": "The Phoenix Dance",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/十八",
+    "lines": ["秀玉初成寔，堪宜待鳯凰。", "竿竿靑欲滴，個個緑生凉。", "迸砌防階水，穿簾碍鼎香。", "莫摇分碎影，好夢正初長。"],
+    "anchors": ["sto0003588"]
+  },
+  {
+    "id": "heng-zhi-qing-fen",
+    "chapter": 18,
+    "label": "衡芷淸芬",
+    "englishLabel": "The Garden of Spices",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/十八",
+    "lines": ["𧄇蕪滿靜苑，蘿薜助芬芳。", "軟襯三春草，柔拖一縷香。", "輕烟迷曲徑，冷翠濕衣裳。", "誰謂池塘曲，謝家幽夢長。"],
+    "anchors": ["sto0003591"]
+  },
+  {
+    "id": "yi-hong-kuai-lu",
+    "chapter": 18,
+    "label": "怡紅快綠",
+    "englishLabel": "The House of Green Delights",
+    "edition": "程甲本 (1791)",
+    "url": "https://zh.wikisource.org/zh-hant/紅樓夢（程甲本）/十八",
+    "lines": ["深庭長日靜，兩兩出婵娟。", "緑蠟春猶捲，紅粧夜未眠。", "凴欄𡸁絳袖，𠋣石䕶淸煙。", "對立東風裡，主人應解憐。"],
+    "anchors": ["sto0003595"]
+  }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.epub
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+[
+  [2, "sto0000763", "about", "yu-cun", "dai-yu", "Yu-cun brings up his pupil’s pronunciation while talking to Leng Zi-xing. Dai-yu is discussed, not addressed."],
+  [3, "sto0000816", "action", "grandmother", "dai-yu", "Grandmother Jia embraces Dai-yu when she arrives."],
+  [3, "sto0000847", "action", "xi-feng", "dai-yu", "Xi-feng takes Dai-yu’s hand and leads her back to her seat."],
+  [3, "sto0000916", "speech", "grandmother", "dai-yu", "Grandmother Jia asks Dai-yu what books she studies."],
+  [3, "sto0000965", "action", "bao-yu", "dai-yu", "Bao-yu pulls up a chair beside Dai-yu to look at her more closely."],
+  [3, "sto0000972", "speech", "bao-yu", "dai-yu", "Bao-yu proposes a school-name for Dai-yu. He calls her cousin; the alias match is the nickname he’s proposing."],
+  [6, "sto0001484", "speech", "grannie-liu", "zhou-wife", "Grannie Liu greets Zhou Rui’s wife at the servants’ quarters."],
+  [6, "sto0001531", "speech", "xi-feng", "grannie-liu", "Xi-feng opens the conversation with Grannie Liu by joking that their relatives seldom visit."],
+  [6, "sto0001594", "action", "xi-feng", "grannie-liu", "Xi-feng offers Grannie Liu twenty taels for winter clothes for the children."],
+  [7, "sto0001670", "action", "zhou-wife", "patience", "Zhou Rui’s wife offers the box of flowers to Patience and explains her errand."],
+  [7, "sto0001684", "speech", "zhou-wife", "dai-yu", "Zhou Rui’s wife tells Dai-yu that Aunt Xue sent the flowers."],
+  [7, "sto0001684", "about", "zhou-wife", "aunt-xue", "Aunt Xue is named as the sender of the flowers, not as a participant in this exchange."],
+  [8, "sto0001823", "action", "bao-yu", "bao-chai", "Bao-yu puts the jade in Bao-chai’s hand for her to examine."],
+  [8, "sto0001850", "speech", "bao-chai", "oriole", "Bao-chai cuts Oriole short and tells her to pour the tea."],
+  [8, "sto0001916", "speech", "dai-yu", "bao-yu", "Dai-yu asks Bao-yu whether he is ready to leave."],
+  [24, "sto0004799", "speech", "jia-yun", "ni-er", "Jia Yun tells Ni Er about his interview with Bu Shi-ren." ]
+]

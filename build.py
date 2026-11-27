@@ -1,0 +1,270 @@
+"""Build an offline, text-free visualization index for this Hawkes EPUB."""
+
+import argparse
+from collections import Counter
+import csv
+import hashlib
+from itertools import combinations
+import json
+from pathlib import Path, PurePosixPath
+import re
+from urllib.parse import unquote
+from xml.etree import ElementTree as XML
+from zipfile import ZipFile
+
+
+ROOT = Path(__file__).resolve().parent
+DEFAULT_EDITION = Path(
+    r"F:\Calibre\Calibre Portable\Calibre Library\Cao Xueqin"
+    r"\The Story of the Stone_ The Golden D (49)"
+)
+PROSE_CLASSES = {
+    "EB01BodyTextLineSpace", "EB02BodyTextFullOut", "EB03BodyTextIndented",
+    "EB29BodyTextIndentLineSpace",
+}
+NAME_PUNCTUATION = str.maketrans({"’": "'", "‘": "'", "‑": "-", "‐": "-"})
+# Checked against this edition: people and similarly capitalized objects/phrases.
+NON_PERSON = re.compile(r"\b(?:Crimson (?:Pearl|Joys)|Golden Days|Sunset (?:Glow|Studio)|playing Patience)\b")
+# Errors in the chapter openings, checked against the EPUB’s contents and narrative.
+TITLE_CORRECTIONS = {
+    6: ("Jia Bao-ju", "Jia Bao-yu"),
+    11: ("Jia Rut", "Jia Rui"),
+    16: ("Jia Yuan-chm", "Jia Yuan-chun"),
+    18: ("A. brief", "A brief"),
+}
+
+
+def read_json(name):
+    return json.loads((ROOT / name).read_text(encoding="utf-8"))
+
+
+def load_roster():
+    roster = read_json("roster.json")
+    chinese = read_json("chinese-names.json")
+    characters = {}
+    aliases = {}
+    for key, name, group, description, *other_names in roster["characters"]:
+        if key in characters or group not in roster["groups"]:
+            raise ValueError(f"Invalid character ID or group: {key}")
+        names = [name, *other_names]
+        characters[key] = dict(name=name, chinese=chinese[key], group=group,
+                               description=description, aliases=names)
+        for alias in names:
+            normalized = alias.translate(NAME_PUNCTUATION)
+            if normalized in aliases:
+                raise ValueError(f"Alias must be unique: {alias}")
+            aliases[normalized] = key
+    if characters.keys() != chinese.keys():
+        raise ValueError("Chinese names and roster must have the same IDs")
+    # Consume the longest whole name first (e.g. Zhou Rui’s wife, not Zhou Rui).
+    alternatives = "|".join(re.escape(alias) for alias in sorted(aliases, key=len, reverse=True))
+    collections = roster["collections"]
+    for key, (_, people) in collections.items():
+        if key in roster["groups"] or len(people) != len(set(people)) or not set(people) <= characters.keys():
+            raise ValueError(f"Invalid category: {key}")
+    return roster["groups"], collections, characters, aliases, re.compile(rf"(?<![\w-])(?:{alternatives})(?![\w-])")
+
+
+def load_family(characters, groups):
+    family = read_json("family.json")
+    for key, (name, chinese, group, description) in family.pop("people").items():
+        if key in characters or group not in groups:
+            raise ValueError(f"Invalid genealogy-only entry: {key}")
+        characters[key] = dict(name=name, chinese=[chinese] if chinese else [], group=group,
+                               description=description, aliases=[], referenceOnly=True)
+    families = family["families"]
+    for key, (parents, children, kind) in families.items():
+        people = parents + children
+        expected_parents = {"parent": 1, "adoption": 1, "marriage": 2, "concubinage": 2}
+        if len(parents) != expected_parents[kind] or len(set(people)) != len(people):
+            raise ValueError(f"Invalid family structure: {key}")
+        if any(person not in characters for person in people):
+            raise ValueError(f"Unknown person in family: {key}")
+    for key, (_, root, family_ids, _) in family["branches"].items():
+        remaining = set(family_ids)
+        seen = set()
+
+        def visit(person):
+            if person in seen:
+                raise ValueError(f"Repeated or cyclic descent for {person} in branch {key}")
+            seen.add(person)
+            for family_id in family_ids:
+                parents, children, _ = families[family_id]
+                if person in parents and family_id in remaining:
+                    remaining.remove(family_id)
+                    for child in children:
+                        visit(child)
+
+        visit(root)
+        if root not in characters or remaining:
+            raise ValueError(f"Disconnected genealogy branch: {key}")
+    return family
+
+
+def chapter_paths(book):
+    container = XML.fromstring(book.read("META-INF/container.xml"))
+    package_path = PurePosixPath(container.find(".//{*}rootfile").attrib["full-path"])
+    package = XML.fromstring(book.read(str(package_path)))
+    items = {item.attrib["id"]: unquote(item.attrib["href"])
+             for item in package.findall("{*}manifest/{*}item")}
+    for ref in package.findall("{*}spine/{*}itemref"):
+        href = items[ref.attrib["idref"]]
+        if match := re.fullmatch(r"chapter(\d{3})\.xhtml", PurePosixPath(href).name):
+            yield int(match[1]), str(package_path.parent / href)
+
+
+def paragraph_text(element, line_break=" "):
+    """Flatten character markup while dropping note superscripts and preserving breaks."""
+    parts = [element.text or ""]
+    for child in element:
+        tag = child.tag.rsplit("}", 1)[-1]
+        if tag == "br":
+            parts.append(line_break)
+        elif tag != "sup":
+            parts.append(paragraph_text(child, line_break))
+        parts.append(child.tail or "")
+    return "".join(parts)
+
+
+def chapter_title(body, number):
+    title = body.find("{*}p[@class='EB11SmallItalicHead']")
+    if title is None:
+        raise ValueError(f"Missing title for chapter {number}")
+    lines = paragraph_text(title, line_break="\n").splitlines()
+    # The first half wraps to two lines except in Chapters 5 and 12.
+    split = 1 if number in {5, 12} else 2
+    if len(lines) != (2 if number == 12 else split + 2):
+        raise ValueError(f"Unexpected title line breaks for chapter {number}")
+    halves = [" ".join(" ".join(part).split()) for part in (lines[:split], lines[split:])]
+    if number in TITLE_CORRECTIONS:
+        before, after = TITLE_CORRECTIONS[number]
+        halves = [half.replace(before, after) for half in halves]
+    return halves
+
+
+def make_index(epub):
+    groups, collections, characters, aliases, matcher = load_roster()
+    family = load_family(characters, groups)
+    poems = read_json("poems.json")
+    poem_ids = set()
+    for poem in poems:
+        if poem["id"] in poem_ids or not poem["lines"] or not poem["anchors"] or not 1 <= poem["chapter"] <= 26:
+            raise ValueError(f"Invalid poem: {poem['id']}")
+        if not all(poem.get(key, "").strip() for key in ("label", "englishLabel")):
+            raise ValueError(f"Missing Chinese or English list label: {poem['id']}")
+        poem_ids.add(poem["id"])
+    mentions = []
+    pair_rows = []
+    chapters = {}
+    with ZipFile(epub) as book:
+        for number, path in chapter_paths(book):
+            root = XML.fromstring(book.read(path))
+            heading = root.find(".//{*}h2")
+            if heading is None or " ".join(heading.itertext()).strip() != f"Chapter {number}":
+                raise ValueError(f"Unexpected chapter heading in {path}")
+            body = root.find("{*}body")
+            paragraph_ids = {element.get("id") for element in body.iterfind(".//{*}p")}
+            for poem in poems:
+                if poem["chapter"] == number and not set(poem["anchors"]) <= paragraph_ids:
+                    raise ValueError(f"Poem points to an unknown EPUB anchor: {poem['id']}")
+            # Use this edition’s top-level prose classes. Verse/letters in blockquotes,
+            # chapter couplets, and notes are excluded; editorial divisions aren't scenes.
+            paragraphs = []
+            pairs = Counter()
+            for element in body.findall("{*}p"):
+                if element.get("class") not in PROSE_CLASSES:
+                    continue
+                text = " ".join(paragraph_text(element).split())
+                if not text:
+                    continue
+                locator = element.attrib["id"]
+                paragraph_number = len(paragraphs) + 1
+                spans = []
+                blocked = [phrase.span() for phrase in NON_PERSON.finditer(text)]
+                for match in matcher.finditer(text.translate(NAME_PUNCTUATION)):
+                    start, end = match.span()
+                    if any(start < stop and end > begin for begin, stop in blocked):
+                        continue
+                    key = aliases[match.group()]
+                    surface = text[start:end]
+                    spans.append([key, start, end, surface])
+                    mentions.append([number, paragraph_number, locator, key, characters[key]["name"],
+                                     characters[key]["chinese"][0], groups[characters[key]["group"]][0],
+                                     surface, start, end])
+                paragraphs.append([locator, spans])
+                pairs.update(combinations(sorted({span[0] for span in spans}), 2))
+            chapters[number] = dict(path=path, title=chapter_title(body, number), paragraphs=paragraphs)
+            pair_rows.extend([number, a, b, count] for (a, b), count in sorted(pairs.items()))
+    if list(chapters) != list(range(1, 27)):
+        raise ValueError("Expected chapters 1–26 in order; check your EPUB edition.")
+
+    notes = read_json("reading-notes.json")
+    for number, locator, kind, actor, target, _ in notes:
+        if not any(p[0] == locator for p in chapters[number]["paragraphs"]):
+            raise ValueError(f"Reading note points outside indexed prose: {number}#{locator}")
+        if kind not in {"about", "action", "speech"} or actor not in characters or target not in characters:
+            raise ValueError(f"Invalid reading note: {number}#{locator}")
+
+    with epub.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    data = dict(groups=groups, collections=collections, characters=characters, chapters=chapters,
+                notes=notes, family=family, poems=poems, source=dict(filename=epub.name, sha256=digest))
+    return data, mentions, pair_rows
+
+
+def write_csv(path, columns, rows):
+    with path.open("w", encoding="utf-8-sig", newline="") as stream:
+        writer = csv.writer(stream)
+        writer.writerow(columns)
+        writer.writerows(rows)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("epub", nargs="?", type=Path, default=DEFAULT_EDITION,
+                        help="Hawkes Volume I EPUB or its Calibre folder")
+    args = parser.parse_args()
+    epub = args.epub
+    if epub.is_dir():
+        files = list(epub.glob("*.epub"))
+        if len(files) != 1:
+            parser.error(f"Expected one EPUB in {epub}, found {len(files)}")
+        epub = files[0]
+    if not epub.is_file():
+        parser.error(f"EPUB not found: {epub}")
+
+    data, mentions, pairs = make_index(epub)
+    output = ROOT / "data"
+    output.mkdir(exist_ok=True)
+    write_csv(output / "mentions.csv",
+              ["chapter", "prose_paragraph", "epub_anchor", "character_id", "hawkes_name",
+               "chinese_name", "group", "matched_text", "start", "end"], mentions)
+    write_csv(output / "pairs.csv", ["chapter", "character_a", "character_b", "shared_paragraphs"], pairs)
+    write_csv(output / "characters.csv",
+              ["character_id", "hawkes_name", "chinese_names", "group", "description", "matched_aliases", "reference_only", "categories"],
+              ([key, person["name"], " / ".join(person["chinese"]), data["groups"][person["group"]][0],
+                person["description"], " / ".join(person["aliases"]), person.get("referenceOnly", False),
+                " / ".join(label for label, people in data["collections"].values() if key in people)]
+               for key, person in data["characters"].items()))
+    write_csv(output / "chapters.csv", ["chapter", "title_part_one", "title_part_two", "epub_document"],
+              ([number, *chapter["title"], chapter["path"]] for number, chapter in data["chapters"].items()))
+    write_csv(output / "family.csv", ["family_id", "relationship", "parent_or_partner_ids", "child_ids"],
+              ([key, kind, " / ".join(parents), " / ".join(children)]
+               for key, (parents, children, kind) in data["family"]["families"].items()))
+    write_csv(output / "reading-notes.csv",
+              ["chapter", "epub_anchor", "type", "actor_id", "target_id", "summary"], data["notes"])
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    (output / "index.json").write_text(payload + "\n", encoding="utf-8")
+    template = (ROOT / "explorer.template.html").read_text(encoding="utf-8")
+    script = (ROOT / "explorer.js").read_text(encoding="utf-8")
+    styles = (ROOT / "explorer.css").read_text(encoding="utf-8")
+    html = template.replace("/* EXPLORER_STYLES */", styles).replace("/* EXPLORER_SCRIPT */", script)
+    html = html.replace("<!-- CORPUS_DATA -->", payload.replace("<", "\\u003c"))
+    (ROOT / "index.html").write_text(html, encoding="utf-8")
+    paragraphs = sum(len(chapter["paragraphs"]) for chapter in data["chapters"].values())
+    print(f"Built index.html: {len(data['chapters'])} chapters, {paragraphs:,} prose paragraphs, "
+          f"{len({row[3] for row in mentions})} named characters, {len(mentions):,} alias matches.")
+
+
+if __name__ == "__main__":
+    main()

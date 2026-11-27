@@ -1,0 +1,84 @@
+﻿character_id,hawkes_name,chinese_names,group,description,matched_aliases,reference_only,categories
+bao-yu,Jia Bao-yu,賈寶玉,Rong-guo Jias,Son of Jia Zheng and Lady Wang.,Jia Bao-yu / Bao-yu / Cousin Bao,False,Main characters
+dai-yu,Lin Dai-yu,林黛玉,Other kin & in-laws,Daughter of Lin Ru-hai and Jia Min; Grandmother Jia’s granddaughter.,Lin Dai-yu / Dai-yu / Miss Lin / Frowner,False,Main characters
+bao-chai,Xue Bao-chai,薛寶釵,Other kin & in-laws,Daughter of Aunt Xue and sister of Xue Pan.,Xue Bao-chai / Bao-chai,False,Main characters
+xi-feng,Wang Xi-feng,王熙鳳 / 鳳姐,Rong-guo Jias,Wife of Jia Lian and niece of Lady Wang and Aunt Xue.,Wang Xi-feng / Xi-feng / Cousin Feng / Mrs Lian / Peppercorn Feng,False,
+grandmother,Grandmother Jia,賈母 / 史太君,Rong-guo Jias,Matriarch of Rong-guo House.,Grandmother Jia / Lady Jia,False,
+lady-wang,Lady Wang,王夫人,Rong-guo Jias,"Wife of Jia Zheng; mother of Bao-yu, Jia Zhu, and Yuan-chun.",Lady Wang / Aunt Wang,False,
+lady-xing,Lady Xing,邢夫人,Rong-guo Jias,Wife of Jia She.,Lady Xing / Aunt Xing,False,
+jia-zheng,Jia Zheng,賈政,Rong-guo Jias,Bao-yu’s father and Jia She’s younger brother.,Jia Zheng / Sir Zheng / Uncle Zheng,False,
+jia-she,Jia She,賈赦,Rong-guo Jias,Jia Zheng’s older brother.,Jia She / Sir She / Uncle She,False,
+jia-lian,Jia Lian,賈璉,Rong-guo Jias,Son of Jia She and husband of Xi-feng.,Jia Lian / Cousin Lian,False,
+jia-zhu,Jia Zhu,賈珠,Rong-guo Jias,Li Wan’s husband and Bao-yu’s elder brother.,Jia Zhu / Cousin Zhu,False,
+li-wan,Li Wan,李紈,Rong-guo Jias,Widow of Jia Zhu.,Li Wan,False,
+jia-huan,Jia Huan,賈環,Rong-guo Jias,Son of Jia Zheng and Aunt Zhao; Bao-yu’s half-brother.,Jia Huan,False,
+aunt-zhao,Aunt Zhao,趙姨娘,Rong-guo Jias,Concubine of Jia Zheng; mother of Tan-chun and Jia Huan.,Aunt Zhao,False,
+aunt-zhou,Aunt Zhou,周姨娘,Rong-guo Jias,Concubine of Jia Zheng.,Aunt Zhou,False,
+yuan-chun,Jia Yuan-chun,賈元春,Rong-guo Jias,Bao-yu’s elder sister; also part of the Imperial household.,Jia Yuan-chun / Yuan-chun,False,The four Chuns
+ying-chun,Jia Ying-chun,賈迎春,Rong-guo Jias,Daughter of Jia She.,Jia Ying-chun / Ying-chun,False,The four Chuns
+tan-chun,Jia Tan-chun,賈探春,Rong-guo Jias,Daughter of Jia Zheng and Aunt Zhao.,Jia Tan-chun / Tan-chun,False,The four Chuns
+xi-chun,Jia Xi-chun,賈惜春,Ning-guo Jias,Daughter of Jia Jing and younger sister of Cousin Zhen.,Jia Xi-chun / Xi-chun,False,The four Chuns
+jia-jing,Jia Jing,賈敬,Ning-guo Jias,Father of Cousin Zhen and Xi-chun.,Jia Jing / Sir Jing,False,
+cousin-zhen,Jia Zhen,賈珍,Ning-guo Jias,Acting head of the Ning-guo branch.,Jia Zhen / Cousin Zhen,False,
+jia-rong,Jia Rong,賈蓉,Ning-guo Jias,Son of Cousin Zhen and husband of Qin-shi.,Jia Rong / Master Rong,False,
+you-shi,You-shi,尤氏,Ning-guo Jias,Wife of Cousin Zhen.,You-shi,False,
+qin-shi,Qin-shi,秦可卿 / 秦氏,Ning-guo Jias,Wife of Jia Rong and adopted daughter of Qin Bang-ye.,Qin-shi / Ke-qing,False,
+jia-qiang,Jia Qiang,賈薔,Ning-guo Jias,Relative of the Ning-guo Jias and friend of Jia Rong.,Jia Qiang,False,
+jia-rui,Jia Rui,賈瑞,Other kin & in-laws,Grandson of the clan schoolmaster Jia Dai-ru.,Jia Rui,False,
+jia-yun,Jia Yun,賈芸,Other kin & in-laws,Poor relation of the Rong-guo branch.,Jia Yun,False,
+qin-zhong,Qin Zhong,秦鍾 / 鯨卿,Other kin & in-laws,Brother of Qin-shi and friend of Bao-yu.,Qin Zhong / Jing-qing,False,
+qin-bang-ye,Qin Bang-ye,秦邦業 / 秦業,Other kin & in-laws,Father of Qin-shi and Qin Zhong.,Qin Bang-ye / Bang-ye,False,
+xiang-yun,Shi Xiang-yun,史湘雲,Other kin & in-laws,Great-niece of Grandmother Jia.,Shi Xiang-yun / Xiang-yun,False,
+lin-ru-hai,Lin Ru-hai,林如海,Other kin & in-laws,Dai-yu’s father and husband of Jia Min.,Lin Ru-hai / Ru-hai,False,
+jia-min,Jia Min,賈敏,Other kin & in-laws,Dai-yu’s mother and sister of Jia She and Jia Zheng.,Jia Min,False,
+aunt-xue,Aunt Xue,薛姨媽,Other kin & in-laws,Sister of Lady Wang and mother of Bao-chai and Xue Pan.,Aunt Xue / Mrs Xue,False,
+xue-pan,Xue Pan,薛蟠,Other kin & in-laws,Son of Aunt Xue and elder brother of Bao-chai.,Xue Pan / Oaf King,False,
+aroma,Aroma,襲人 / 花襲人 / 珍珠,Household staff,Bao-yu’s chief maid.,Aroma,False,Personal attendants
+skybright,Skybright,晴雯,Household staff,One of Bao-yu’s maids.,Skybright,False,Personal attendants
+musk,Musk,麝月,Household staff,One of Bao-yu’s maids.,Musk,False,Personal attendants
+crimson,Crimson,林紅玉 / 小紅,Household staff,One of Bao-yu’s maids.,Crimson,False,Personal attendants
+number-four,Number Four,四兒 / 蕙香 / 芸香,Household staff,"One of Bao-yu’s maids, renamed more than once.",Number Four / Citronella / Soldanella,False,Personal attendants
+tealeaf,Tealeaf,茗煙 / 焙茗,Household staff,One of Bao-yu’s pages.,Tealeaf,False,Personal attendants
+oriole,Oriole,鶯兒 / 黃金鶯,Household staff,Bao-chai’s maid.,Oriole,False,Personal attendants
+nightingale,Nightingale,紫鵑 / 鸚哥,Household staff,One of Dai-yu’s maids.,Nightingale,False,Personal attendants
+snowgoose,Snowgoose,雪雁,Household staff,One of Dai-yu’s maids.,Snowgoose,False,Personal attendants
+faithful,Faithful,鴛鴦,Household staff,Grandmother Jia’s chief maid.,Faithful,False,Personal attendants
+patience,Patience,平兒,Household staff,Xi-feng’s chief maid and confidante.,Patience,False,Personal attendants
+golden,Golden,金釧兒 / 金釧,Household staff,One of Lady Wang’s maids.,Golden,False,
+sunset,Sunset,彩霞,Household staff,One of Lady Wang’s maids.,Sunset,False,
+nannie-li,Nannie Li,李嬤嬤,Household staff,Bao-yu’s former wet nurse.,Nannie Li,False,Personal attendants
+nannie-zhao,Nannie Zhao,趙嬤嬤,Household staff,Jia Lian’s former wet nurse.,Nannie Zhao,False,Personal attendants
+zhou-rui,Zhou Rui,周瑞,Household staff,Employed in the Rong-guo household.,Zhou Rui,False,
+zhou-wife,Zhou Rui’s wife,周瑞家的,Household staff,Employed in the Rong-guo household.,Zhou Rui’s wife,False,
+caltrop,Caltrop,香菱 / 甄英蓮,Visitors & wider world,Daughter of Zhen Shi-yin.,Caltrop / Zhen Ying-lian / Ying-lian,False,
+grannie-liu,Grannie Liu,劉姥姥,Visitors & wider world,Countrywoman who seeks help from the Rong-guo household.,Grannie Liu,False,
+ban-er,Wang Ban-er,板兒 / 王板兒,Visitors & wider world,Grandson of Grannie Liu.,Wang Ban-er / Ban-er,False,
+gou-er,Wang Gou-er,狗兒 / 王狗兒,Visitors & wider world,Grannie Liu’s son-in-law.,Wang Gou-er / Gou-er,False,
+yu-cun,Jia Yu-cun,賈雨村 / 賈化,Visitors & wider world,Official who claims a connection to the Rong-guo Jias.,Jia Yu-cun / Yu-cun,False,
+shi-yin,Zhen Shi-yin,甄士隱 / 甄費,Visitors & wider world,Retired gentleman and father of Ying-lian.,Zhen Shi-yin / Shi-yin,False,
+feng-shi,Feng-shi,封氏,Visitors & wider world,Wife of Zhen Shi-yin.,Feng-shi,False,
+leng-zi-xing,Leng Zi-xing,冷子興,Visitors & wider world,Antique dealer and acquaintance of Jia Yu-cun.,Leng Zi-xing,False,
+zhang-ru-gui,Zhang Ru-gui,張如圭,Visitors & wider world,Colleague of Jia Yu-cun.,Zhang Ru-gui / Zhang Ru gui / Ru-gui,False,
+feng-yuan,Feng Yuan,馮淵,Visitors & wider world,Young man in the legal case involving Xue Pan and Ying-lian.,Feng Yuan,False,
+feng-zi-ying,Feng Zi-ying,馮紫英,Visitors & wider world,Friend of the younger Jias.,Feng Zi-ying / Zi-ying,False,
+shui-rong,Shui Rong,水溶 / 北靜王,Visitors & wider world,Prince of Bei-jing.,Shui Rong / Prince of Bei-jing,False,
+ni-er,Ni Er,倪二,Visitors & wider world,Neighbour of Jia Yun.,Ni Er / Drunken Diamond,False,
+adamantina,Adamantina,妙玉,Religious & spirit figures,Nun invited into Prospect Garden.,Adamantina,False,
+disenchantment,Disenchantment,警幻仙姑,Religious & spirit figures,Fairy who receives Bao-yu in a dream.,Disenchantment / Fairy Disenchantment,False,
+mother-ma,Mother Ma,馬道婆,Religious & spirit figures,Wise Woman and Bao-yu’s godmother.,Mother Ma,False,
+euergesia,Euergesia,淨虛,Religious & spirit figures,Prioress of Water-moon Priory.,Euergesia,False,
+jia-yuan,Jia Yuan,賈源,Rong-guo Jias,Duke of Rong-guo and Jia Dai-shan’s father.,,True,
+jia-dai-shan,Jia Dai-shan,賈代善,Rong-guo Jias,"Grandmother Jia’s husband and father of Jia She, Jia Zheng, and Jia Min.",,True,
+jia-yan,Jia Yan,賈演,Ning-guo Jias,Duke of Ning-guo and Jia Dai-hua’s father.,,True,
+jia-dai-hua,Jia Dai-hua,賈代化,Ning-guo Jias,Father of Jia Fu and Jia Jing.,,True,
+jia-fu,Jia Fu,賈敷,Ning-guo Jias,Elder brother of Jia Jing.,,True,
+jia-lan,Jia Lan,賈蘭,Rong-guo Jias,"Son of Li Wan and Jia Zhu, not the namesake at the Jia school.",,True,
+qiao-jie,Qiao-jie,巧姐,Rong-guo Jias,Daughter of Jia Lian and Wang Xi-feng; called ‘Baby’ in the cast appendix.,,True,
+wang-parent,Parent of Lady Wang’s generation,,Other kin & in-laws,"Unnamed in the Wang family table; connects Lady Wang, Aunt Xue, Wang Zi-teng, and Xi-feng’s father.",,True,
+xi-feng-father,Xi-feng’s father,,Other kin & in-laws,Father of Wang Xi-feng and Wang Ren; unnamed in the Wang family table.,,True,
+wang-ren,Wang Ren,王仁,Other kin & in-laws,Older brother of Wang Xi-feng.,,True,
+wang-zi-teng,Wang Zi-teng,王子騰,Other kin & in-laws,Older brother of Lady Wang and Aunt Xue.,,True,
+shi-parent,Parent of Grandmother Jia’s generation,,Other kin & in-laws,Unnamed in the Shi family table; connects Grandmother Jia and her brother.,,True,
+grandmother-brother,Grandmother Jia’s brother,,Other kin & in-laws,Grandfather of Shi Xiang-yun and father of Shi Ding.,,True,
+xiang-yun-father,Xiang-yun’s father,,Other kin & in-laws,Grandmother Jia’s nephew; unnamed in the Shi family table.,,True,
+shi-ding,Shi Ding,史鼎,Other kin & in-laws,Marquis of Zhong-jing and Shi Xiang-yun’s uncle.,,True,

@@ -1,0 +1,26 @@
+﻿family_id,relationship,parent_or_partner_ids,child_ids
+rong-founder,parent,jia-yuan,jia-dai-shan
+rong-elders,marriage,jia-dai-shan / grandmother,jia-she / jia-zheng / jia-min
+she-xing,marriage,jia-she / lady-xing,
+she-children,parent,jia-she,jia-lian / ying-chun
+lian-feng,marriage,jia-lian / xi-feng,qiao-jie
+zheng-wang,marriage,jia-zheng / lady-wang,jia-zhu / yuan-chun / bao-yu
+zheng-zhao,concubinage,jia-zheng / aunt-zhao,tan-chun / jia-huan
+zheng-zhou,concubinage,jia-zheng / aunt-zhou,
+zhu-wan,marriage,jia-zhu / li-wan,jia-lan
+min-lin,marriage,jia-min / lin-ru-hai,dai-yu
+ning-founder,parent,jia-yan,jia-dai-hua
+ning-elders,parent,jia-dai-hua,jia-fu / jia-jing
+jing-children,parent,jia-jing,cousin-zhen / xi-chun
+zhen-you,marriage,cousin-zhen / you-shi,
+zhen-rong,parent,cousin-zhen,jia-rong
+rong-qin,marriage,jia-rong / qin-shi,
+wang-siblings,parent,wang-parent,xi-feng-father / wang-zi-teng / lady-wang / aunt-xue
+feng-siblings,parent,xi-feng-father,wang-ren / xi-feng
+xue-children,parent,aunt-xue,xue-pan / bao-chai
+shi-siblings,parent,shi-parent,grandmother / grandmother-brother
+shi-nephews,parent,grandmother-brother,xiang-yun-father / shi-ding
+shi-xiang-yun,parent,xiang-yun-father,xiang-yun
+qin-son,parent,qin-bang-ye,qin-zhong
+qin-adoption,adoption,qin-bang-ye,qin-shi
+shi-yin-feng,marriage,shi-yin / feng-shi,caltrop

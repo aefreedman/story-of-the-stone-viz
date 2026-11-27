@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>The Stone Atlas</title>
+  <style>/* EXPLORER_STYLES */</style>
+</head>
+<body>
+  <div class="page">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-seal" lang="zh-Hant" aria-hidden="true">石記</span>
+        <h1>The Stone Atlas</h1>
+      </div>
+      <label class="file-control" for="epub-file">Open EPUB<input id="epub-file" type="file" accept=".epub,application/epub+zip"></label>
+    </header>
+
+    <noscript>This explorer needs JavaScript. The CSV files in the data folder are also available without a browser.</noscript>
+    <main>
+      <div class="view-bar">
+        <nav class="views" aria-label="Views">
+          <button type="button" id="tab-timeline" data-view="timeline" aria-pressed="true" aria-controls="view-panel">Timeline</button>
+          <button type="button" id="tab-matrix" data-view="matrix" aria-pressed="false" aria-controls="view-panel">Pair matrix</button>
+          <button type="button" id="tab-notes" data-view="notes" aria-pressed="false" aria-controls="view-panel">Reading notes</button>
+          <button type="button" id="tab-cast" data-view="cast" aria-pressed="false" aria-controls="view-panel">Cast</button>
+          <button type="button" id="tab-family" data-view="family" aria-pressed="false" aria-controls="view-panel">Family tree</button>
+          <button type="button" id="tab-poems" data-view="poems" aria-pressed="false" aria-controls="view-panel">Poems</button>
+        </nav>
+        <details class="display" id="display-settings">
+          <summary>Page width</summary>
+          <div class="display-body">
+            <label for="page-width">Maximum width <output id="page-width-value" for="page-width"></output></label>
+            <input type="range" id="page-width" min="900" max="2600" step="10" value="1450">
+            <div class="display-actions"><button type="button" class="small-button" id="page-width-full">Full width</button><button type="button" class="small-button" id="page-width-reset">Reset</button></div>
+          </div>
+        </details>
+      </div>
+
+      <div id="chapter-controls">
+        <section class="scope" aria-label="Chapter and character selection">
+          <label for="chapter">Chapter<select id="chapter"></select></label>
+          <label for="compare">Compare with<select id="compare"></select></label>
+          <label for="focus" class="pair-control">Focus character<select id="focus"></select></label>
+          <label for="partner" class="pair-control">Pair with<select id="partner"></select></label>
+        </section>
+        <section class="chapter-headings" aria-label="Hawkes’s chapter titles">
+          <div id="chapter-headings"></div>
+          <button type="button" id="browse-chapters" class="text-button">Browse chapter titles</button>
+        </section>
+      </div>
+      <dialog id="chapter-directory" aria-labelledby="chapter-directory-title">
+        <div class="directory-heading">
+          <h2 id="chapter-directory-title">Chapter titles</h2>
+          <form method="dialog"><button class="small-button" aria-label="Close chapter titles" autofocus>Close</button></form>
+        </div>
+        <div id="chapter-list" class="chapter-list"></div>
+      </dialog>
+
+      <div class="workspace" id="workspace">
+        <section id="view-panel" class="panel viz" aria-labelledby="tab-timeline">
+          <div id="view-controls" class="view-controls">
+            <div id="filters" class="filters">
+              <input id="search" type="search" aria-label="Find a character" placeholder="Find a name">
+              <select id="group" aria-label="Category"><option value="">All categories</option></select>
+              <select id="tag-filter" aria-label="Personal tags"><option value="">All my tags</option></select>
+            </div>
+            <label id="matrix-options" for="matrix-language" hidden>Column names<select id="matrix-language">
+              <option value="both">English + 中文</option><option value="english">English</option><option value="chinese">中文</option>
+            </select></label>
+          </div>
+          <div id="poem-controls" class="poem-controls" hidden>
+            <label for="poem-select">Poem<select id="poem-select"></select></label>
+            <label for="poem-list-language">List language<select id="poem-list-language">
+              <option value="both">English + 中文</option><option value="english">English</option><option value="chinese" lang="zh-Hant">中文</option>
+            </select></label>
+          </div>
+          <div id="chart" class="chart"></div>
+          <div id="chart-footer" class="chart-footer"></div>
+        </section>
+
+        <aside class="rail" id="rail" aria-label="Cast and evidence">
+          <section class="panel dossier" aria-labelledby="cast-title">
+            <h2 id="cast-title"></h2>
+            <div id="cast-details"></div>
+            <div id="cast-family"></div>
+            <form id="tag-form" class="tag-form">
+              <label for="tag-input" class="eyebrow">MY TAGS</label>
+              <div id="tag-list" class="tag-list"></div>
+              <div class="tag-input-row"><input id="tag-input" maxlength="40" placeholder="e.g. outsider"><button>Add</button></div>
+              <p id="tag-status" role="status" class="small muted">Personal tags don’t affect counts.</p>
+            </form>
+          </section>
+
+          <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
+            <h2 id="evidence-title">Passages</h2>
+            <p id="book-status" class="small muted" role="status">Open the indexed EPUB to read passages here.</p>
+            <div id="passage" aria-live="polite"></div>
+            <div id="evidence-list"></div>
+          </section>
+        </aside>
+      </div>
+      <footer class="footer">
+        <details>
+          <summary>Sources and editorial choices</summary>
+          <p><strong>From the book:</strong> David Hawkes’s translation of Cao Xueqin’s <i>The Story of the Stone</i>, Vol. I, <i>The Golden Days</i> (Penguin). The chapter headings are Hawkes’s, with line breaks normalized and a few obvious EPUB typos corrected. Passages are read directly from your EPUB.</p>
+          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations.</p>
+          <p><strong>Poems:</strong> each entry cites its Chinese edition. The Chinese text and Hawkes’s translation are matched by passage, not line by line.</p>
+          <p><strong>How counts work:</strong> one mark per paragraph containing a matched Hawkes name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. Personal tags are separate from the book and the counts.</p>
+        </details>
+      </footer>
+    </main>
+  </div>
+  <div id="character-tooltip" class="character-tooltip" role="tooltip" hidden></div>
+  <script type="application/json" id="corpus"><!-- CORPUS_DATA --></script>
+  <script>/* EXPLORER_SCRIPT */</script>
+</body>
+</html>
