@@ -138,8 +138,28 @@ def chapter_title(body, number):
     halves = [" ".join(" ".join(part).split()) for part in (lines[:split], lines[split:])]
     if number in TITLE_CORRECTIONS:
         before, after = TITLE_CORRECTIONS[number]
+        if not any(before in half for half in halves):
+            raise ValueError(f"Chapter {number} no longer contains the expected heading typo: {before}")
         halves = [half.replace(before, after) for half in halves]
-    return halves
+    return halves, title.attrib["id"]
+
+
+def edition_errata(book, chapters):
+    rows = []
+    for number, (before, after) in TITLE_CORRECTIONS.items():
+        chapter = chapters[number]
+        location = f"{chapter['path']}#{chapter['titleAnchor']}"
+        rows.append([f"Chapter heading · Ch. {number}", location, before, after,
+                     "Corrected in the atlas chapter listings; unchanged in Full text."])
+    for row in read_json("errata.json"):
+        _, location, before, _, _ = row
+        filename, anchor = location.split("#", 1)
+        document = XML.fromstring(book.read(filename))
+        element = document.find(f".//*[@id='{anchor}']")
+        if element is None or before not in " ".join(paragraph_text(element).split()):
+            raise ValueError(f"Erratum source text not found at {location}: {before}")
+        rows.append(row)
+    return rows
 
 
 def make_index(epub):
@@ -193,8 +213,11 @@ def make_index(epub):
                                      surface, start, end])
                 paragraphs.append([locator, spans])
                 pairs.update(combinations(sorted({span[0] for span in spans}), 2))
-            chapters[number] = dict(path=path, title=chapter_title(body, number), paragraphs=paragraphs)
+            title, title_anchor = chapter_title(body, number)
+            chapters[number] = dict(path=path, title=title, titleAnchor=title_anchor,
+                                    titleCorrected=number in TITLE_CORRECTIONS, paragraphs=paragraphs)
             pair_rows.extend([number, a, b, count] for (a, b), count in sorted(pairs.items()))
+        errata = edition_errata(book, chapters)
     if list(chapters) != list(range(1, 27)):
         raise ValueError("Expected chapters 1–26 in order; check your EPUB edition.")
 
@@ -208,7 +231,8 @@ def make_index(epub):
     with epub.open("rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
     data = dict(groups=groups, collections=collections, characters=characters, chapters=chapters,
-                notes=notes, family=family, poems=poems, source=dict(filename=epub.name, sha256=digest))
+                notes=notes, family=family, poems=poems, errata=errata,
+                source=dict(filename=epub.name, sha256=digest))
     return data, mentions, pair_rows
 
 
@@ -253,14 +277,16 @@ def main():
                for key, (parents, children, kind) in data["family"]["families"].items()))
     write_csv(output / "reading-notes.csv",
               ["chapter", "epub_anchor", "type", "actor_id", "target_id", "summary"], data["notes"])
+    write_csv(output / "errata.csv", ["section", "epub_location", "epub_reading", "atlas_reading", "handling"], data["errata"])
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-    (output / "index.json").write_text(payload + "\n", encoding="utf-8")
+    (output / "index.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     template = (ROOT / "explorer.template.html").read_text(encoding="utf-8")
-    script = (ROOT / "explorer.js").read_text(encoding="utf-8")
+    script_files = ("reader.js", "volume.js", "explorer.js")
+    script = '"use strict";\n\n' + "\n".join((ROOT / name).read_text(encoding="utf-8") for name in script_files)
     styles = (ROOT / "explorer.css").read_text(encoding="utf-8")
     html = template.replace("/* EXPLORER_STYLES */", styles).replace("/* EXPLORER_SCRIPT */", script)
     html = html.replace("<!-- CORPUS_DATA -->", payload.replace("<", "\\u003c"))
-    (ROOT / "index.html").write_text(html, encoding="utf-8")
+    (ROOT / "index.html").write_text(html, encoding="utf-8", newline="\n")
     paragraphs = sum(len(chapter["paragraphs"]) for chapter in data["chapters"].values())
     print(f"Built index.html: {len(data['chapters'])} chapters, {paragraphs:,} prose paragraphs, "
           f"{len({row[3] for row in mentions})} named characters, {len(mentions):,} alias matches.")

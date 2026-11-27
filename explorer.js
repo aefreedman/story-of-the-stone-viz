@@ -1,5 +1,3 @@
-"use strict";
-
 const data = JSON.parse(document.querySelector("#corpus").textContent);
 const { chapters, characters, groups, collections, notes, family, poems } = data;
 const branchPeople = Object.fromEntries(Object.entries(family.branches).map(([key, [, root, units]]) => [
@@ -14,10 +12,16 @@ const state = {
   view: "timeline",
   branch: "rong",
   poem: poems[0]?.id,
+  readerTarget: null,
+  readerReturn: null,
+  volumeCell: null,
+  showPairHistory: false,
   showAllRows: false,
   showAllEvidence: false,
   passage: null,
   book: null,
+  bookDocuments: new Map(),
+  bookImages: new Map(),
   passages: new Map(),
 };
 const tagStorageKey = "stone-atlas-tags-v1";
@@ -82,7 +86,19 @@ function setChapter(number, compare = false) {
 function renderChapterHeadings() {
   const headings = selectedChapters().map((number) => {
     const heading = element("div", "chapter-heading");
-    heading.append(element("strong", "eyebrow", chapterLabel(number)), titleLines(number));
+    const indexLabel = element("div", "chapter-label");
+    indexLabel.append(element("strong", "eyebrow", chapterLabel(number)));
+    if (chapters[number].titleCorrected) {
+      const link = button("Erratum", "text-button small", () => {
+        $("tab-errata").click();
+        const entry = $(`erratum-${chapters[number].titleAnchor}`);
+        entry?.focus({ preventScroll: true });
+        entry?.scrollIntoView({ block: "nearest" });
+      });
+      link.setAttribute("aria-label", `See the chapter ${number} title correction`);
+      indexLabel.append(link);
+    }
+    heading.append(indexLabel, titleLines(number));
     return heading;
   });
   $("chapter-headings").replaceChildren(...headings);
@@ -322,7 +338,10 @@ function renderNotes(chapterList) {
     const section = element("section", "chapter-notes");
     if (chapterList.length > 1) section.append(element("h3", "", chapterLabel(chapter)));
     const examples = notes.filter(([number]) => number === chapter);
-    if (!examples.length) section.append(element("p", "empty", "No reading notes sampled here yet. Try Chapters 2, 3, 6, 7, 8, or 24."));
+    if (!examples.length) {
+      const annotated = [...new Set(notes.map(([number]) => number))].join(", ");
+      section.append(element("p", "empty", `No reading notes for this chapter. Annotated chapters: ${annotated}.`));
+    }
     for (const [, locator, kind, actor, target, summary] of examples) {
       const note = element("article", "note");
       note.append(element("span", `note-badge ${kind}`, noteTypes[kind]));
@@ -403,10 +422,10 @@ function revealTreeNode(person, { center = false, focus = false } = {}) {
   if (center || card.left < bounds.left || card.right > bounds.right) {
     tree.scrollLeft += card.left - bounds.left - (tree.clientWidth - card.width) / 2;
   }
-  if (center || card.top < bounds.top || card.bottom > bounds.bottom) {
-    tree.scrollTop += card.top - bounds.top - (tree.clientHeight - card.height) / 2;
+  if (focus) {
+    if (card.top < 0 || card.bottom > innerHeight) window.scrollBy(0, card.top - (innerHeight - card.height) / 2);
+    node.focus({ preventScroll: true });
   }
-  if (focus) node.focus({ preventScroll: true });
 }
 
 function familyLayout(root, unitIds) {
@@ -508,9 +527,8 @@ function renderFamily() {
   for (const { person, x, y, label: relation } of layout.nodes) {
     const node = nameButton(person, () => {
       const left = canvas.scrollLeft;
-      const top = canvas.scrollTop;
       setPair(person);
-      $("chart").querySelector(".family-scroll").scrollTo(left, top);
+      $("chart").querySelector(".family-scroll").scrollLeft = left;
       revealTreeNode(person, { focus: true });
     });
     node.classList.add("family-node");
@@ -589,18 +607,33 @@ function renderChart(counts = totals()) {
   $("view-panel").setAttribute("aria-labelledby", `tab-${state.view}`);
   $("chapter-controls").hidden = !chapterViewport();
   for (const control of document.querySelectorAll(".pair-control")) control.hidden = state.view === "notes";
-  $("rail").hidden = state.view === "poems";
-  $("workspace").classList.toggle("poem-workspace", state.view === "poems");
+  const singlePane = ["poems", "reader", "errata"].includes(state.view);
+  $("rail").hidden = singlePane;
+  $("workspace").classList.toggle("single-pane", singlePane);
+  $("workspace").classList.toggle("family-workspace", state.view === "family");
   $("evidence").hidden = !chapterViewport();
-  const hideFilters = ["notes", "family", "poems"].includes(state.view);
-  $("view-controls").hidden = hideFilters;
+  $("view-controls").hidden = ["notes", "family"].includes(state.view) || singlePane;
   $("matrix-options").hidden = state.view !== "matrix";
+  $("volume-options").hidden = state.view !== "volume";
   $("poem-controls").hidden = state.view !== "poems" || !poems.length;
   for (const tab of document.querySelectorAll("[data-view]")) tab.setAttribute("aria-pressed", String(tab.dataset.view === state.view));
   const scope = selectedChapters();
   const chart = $("chart");
   const footer = $("chart-footer");
   footer.replaceChildren();
+  if (state.view === "reader") {
+    chart.replaceChildren(renderReader());
+    return;
+  }
+  if (state.view === "errata") {
+    chart.replaceChildren(renderErrata());
+    return;
+  }
+  if (state.view === "volume") {
+    chart.replaceChildren(renderVolume());
+    footer.append(element("p", "small muted", "Zero means no tracked name matched, not that the character was absent."));
+    return;
+  }
   if (state.view === "poems") {
     chart.replaceChildren(renderPoems());
     footer.append(element("p", "small muted", "Selected poems and couplets. Chinese editions can differ from one another and from Hawkes’s text."));
@@ -628,7 +661,10 @@ function renderChart(counts = totals()) {
   const rows = rowsFor(counts);
   const shown = (state.view === "timeline" && state.showAllRows) ? rows : rows.slice(0, 12);
   if (state.view === "timeline") chart.replaceChildren(renderTimeline(shown));
-  else chart.replaceChildren(...scope.map((chapter) => renderMatrix(shown, chapter)));
+  else {
+    chart.replaceChildren(...scope.map((chapter) => renderMatrix(shown, chapter)));
+    if (state.partner) chart.append(renderPairHistory());
+  }
   if (state.view === "timeline") {
     if (state.partner) {
       const legend = element("span", "pair-key small", "Names both selected characters");
@@ -836,11 +872,9 @@ function flattenParagraph(node) {
 
 function chapterPassages(chapter) {
   if (!state.passages.has(chapter)) {
-    const promise = state.book.read(chapters[chapter].path).then((xml) => {
-      const doc = new DOMParser().parseFromString(xml, "application/xhtml+xml");
-      if (doc.querySelector("parsererror")) throw new Error("The EPUB chapter could not be read as XHTML.");
+    const promise = bookDocument(chapters[chapter].path).then((body) => {
       const paragraphs = new Map();
-      for (const node of doc.getElementsByTagNameNS("*", "p")) {
+      for (const node of body.getElementsByTagNameNS("*", "p")) {
         if (node.id) paragraphs.set(node.id, flattenParagraph(node).split("\n").map((line) => line.replace(/ +/g, " ").trim()).join("\n").trim());
       }
       return paragraphs;
@@ -886,7 +920,9 @@ async function renderPassage() {
   const next = button("→", "small-button", () => selectPassage(chapter, position + 1));
   next.setAttribute("aria-label", "Next prose paragraph");
   next.disabled = position === chapters[chapter].paragraphs.length - 1;
-  controls.append(previous, next);
+  const fullText = button("Full text", "small-button", () => openReader(chapter, locator));
+  fullText.setAttribute("aria-label", "Read this passage in the full text");
+  controls.append(previous, next, fullText);
   bar.append(controls);
   const text = element("div");
   const location = element("p", "small locator-code", `${chapters[chapter].path.split("/").at(-1)}#${locator}`);
@@ -932,20 +968,19 @@ function openZip(buffer) {
     });
     offset += 46 + nameLength + view.getUint16(offset + 30, true) + view.getUint16(offset + 32, true);
   }
-  return {
-    async read(path) {
-      const entry = entries.get(path);
-      if (!entry) throw new Error(`Chapter not found in the selected EPUB: ${path}`);
-      const { method, size, localOffset } = entry;
-      if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Unexpected EPUB chapter header.");
-      const start = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
-      const contents = bytes.subarray(start, start + size);
-      if (method === 0) return decoder.decode(contents);
-      if (method !== 8) throw new Error("Unsupported EPUB compression method.");
-      const stream = new Blob([contents]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-      return decoder.decode(await new Response(stream).arrayBuffer());
-    },
-  };
+  async function readBytes(path) {
+    const entry = entries.get(path);
+    if (!entry) throw new Error(`File not found in the selected EPUB: ${path}`);
+    const { method, size, localOffset } = entry;
+    if (view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("Unexpected EPUB file header.");
+    const start = localOffset + 30 + view.getUint16(localOffset + 26, true) + view.getUint16(localOffset + 28, true);
+    const contents = bytes.subarray(start, start + size);
+    if (method === 0) return contents;
+    if (method !== 8) throw new Error("Unsupported EPUB compression method.");
+    const stream = new Blob([contents]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  return { readBytes, read: async (path) => decoder.decode(await readBytes(path)) };
 }
 
 function render() {
@@ -1098,11 +1133,12 @@ $("chapter").addEventListener("change", (event) => setChapter(Number(event.targe
 $("compare").addEventListener("change", (event) => setChapter(Number(event.target.value) || null, true));
 $("focus").addEventListener("change", (event) => setPair(event.target.value, state.partner));
 $("partner").addEventListener("change", (event) => setPair(state.focus, event.target.value));
-for (const id of ["search", "group", "tag-filter"]) $(id).addEventListener("input", () => renderChart());
+for (const id of ["search", "group", "tag-filter", "volume-metric"]) $(id).addEventListener("input", () => renderChart());
 for (const tab of document.querySelectorAll("[data-view]")) {
   tab.addEventListener("click", () => {
     if (state.view === tab.dataset.view) return;
     const fromCast = state.view === "cast";
+    if (tab.dataset.view === "reader") state.readerReturn = state.view;
     state.view = tab.dataset.view;
     if (state.view === "family" && !branchPeople[state.branch].has(state.focus)) {
       state.branch = branchesFor(state.focus)[0] || state.branch;
@@ -1138,12 +1174,15 @@ $("epub-file").addEventListener("change", async (event) => {
     if (digest !== data.source.sha256) throw new Error(`This is not the indexed copy. Choose ${data.source.filename}.`);
     state.book = openZip(buffer);
     state.passages.clear();
+    state.bookDocuments.clear();
+    for (const image of state.bookImages.values()) image.then((url) => URL.revokeObjectURL(url)).catch(() => {});
+    state.bookImages.clear();
     $("book-status").textContent = "EPUB verified and loaded locally. Nothing was uploaded.";
     await renderPassage();
   } catch (error) {
     $("book-status").textContent = error.message;
   } finally {
-    if (state.view === "poems") renderChart();
+    if (["poems", "reader"].includes(state.view)) renderChart();
     input.value = "";
     input.disabled = false;
   }
