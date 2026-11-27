@@ -1,5 +1,6 @@
 const data = JSON.parse(document.querySelector("#corpus").textContent);
 const { chapters, characters, groups, collections, notes, family, poems } = data;
+const chapterNumbers = Object.keys(chapters).map(Number);
 const branchPeople = Object.fromEntries(Object.entries(family.branches).map(([key, [, root, units]]) => [
   key, new Set([root, ...units.flatMap((unit) => family.families[unit].slice(0, 2).flat())]),
 ]));
@@ -7,21 +8,25 @@ const $ = (id) => document.getElementById(id);
 const state = {
   chapter: 3,
   compare: null,
+  wholeVolume: false,
+  echoBase: 1,
+  echoCompare: null,
+  setPeople: ["bao-yu", "dai-yu", "bao-chai", ""],
+  setMask: 7,
   focus: "dai-yu",
   partner: "",
   view: "timeline",
   branch: "rong",
   poem: poems[0]?.id,
-  readerTarget: null,
-  readerReturn: null,
+  errataOpen: new Set(),
   volumeCell: null,
   showPairHistory: false,
   showAllRows: false,
   showAllEvidence: false,
+  evidenceChapter: null,
   passage: null,
   book: null,
   bookDocuments: new Map(),
-  bookImages: new Map(),
   passages: new Map(),
 };
 const tagStorageKey = "stone-atlas-tags-v1";
@@ -74,6 +79,7 @@ function titleLines(number) {
 }
 
 function setChapter(number, compare = false) {
+  state.wholeVolume = false;
   if (compare) state.compare = number === state.chapter ? null : number;
   else {
     if (number === state.compare) state.compare = state.chapter;
@@ -84,7 +90,8 @@ function setChapter(number, compare = false) {
 }
 
 function renderChapterHeadings() {
-  const headings = selectedChapters().map((number) => {
+  const scope = chapterViewport() && !wholeVolumeScope() ? chartScope() : [];
+  const headings = scope.map((number) => {
     const heading = element("div", "chapter-heading");
     const indexLabel = element("div", "chapter-label");
     indexLabel.append(element("strong", "eyebrow", chapterLabel(number)));
@@ -124,7 +131,7 @@ function populateChapterDirectory() {
   $("browse-chapters").addEventListener("click", () => {
     [...$("chapter-list").children].forEach((row, index) => {
       const current = index + 1 === state.chapter;
-      row.lastChild.disabled = current;
+      row.lastChild.disabled = current || state.view === "sets";
       row.firstChild.setAttribute("aria-current", current ? "true" : "false");
     });
     dialog.showModal();
@@ -135,9 +142,20 @@ function selectedChapters() {
   return state.compare ? [state.chapter, state.compare] : [state.chapter];
 }
 
+function wholeVolumeScope() {
+  return state.wholeVolume && chapterViewport();
+}
+
+function chartScope() {
+  if (state.view === "echoes") return [...new Set(echoScope())];
+  if (wholeVolumeScope()) return chapterNumbers;
+  return state.view === "sets" ? [state.chapter] : selectedChapters();
+}
+
 function resetEvidence() {
   state.passage = null;
   state.showAllEvidence = false;
+  state.evidenceChapter = null;
 }
 
 function pairKey(a, b) {
@@ -171,7 +189,7 @@ function positions(chapter, first, second = "") {
 
 function totals() {
   const counts = new Map();
-  for (const chapter of selectedChapters()) {
+  for (const chapter of chartScope()) {
     for (const [key, marks] of index[chapter].mentions) {
       counts.set(key, (counts.get(key) || 0) + marks.length);
     }
@@ -180,11 +198,11 @@ function totals() {
 }
 
 function renderSelectors(counts) {
-  const numbers = Object.keys(chapters).map(Number);
-  $("chapter").replaceChildren(...numbers.map(chapterOption));
+  $("analysis-scope").value = state.wholeVolume ? "volume" : "chapters";
+  $("chapter").replaceChildren(...chapterNumbers.map(chapterOption));
   $("chapter").value = state.chapter;
   $("compare").replaceChildren(new Option("No comparison", ""),
-    ...numbers.filter((n) => n !== state.chapter).map(chapterOption));
+    ...chapterNumbers.filter((n) => n !== state.chapter).map(chapterOption));
   $("compare").value = state.compare || "";
   const keys = [...new Set([state.focus, state.partner, ...counts.keys()])].filter(Boolean)
     .sort((a, b) => characters[a].name.localeCompare(characters[b].name));
@@ -206,7 +224,7 @@ function matchesFilters(key) {
 }
 
 function chapterViewport() {
-  return ["timeline", "matrix", "notes"].includes(state.view);
+  return ["timeline", "matrix", "notes", "sets"].includes(state.view);
 }
 
 function rowsFor(counts) {
@@ -233,16 +251,45 @@ function nameButton(key, action) {
   return control;
 }
 
+function timelineStrips() {
+  const byVolume = wholeVolumeScope();
+  const strips = byVolume ? [chapterNumbers] : selectedChapters().map((chapter) => [chapter]);
+  return strips.map((numbers) => {
+    let length = 0;
+    const segments = numbers.map((chapter) => {
+      const start = length;
+      length += chapters[chapter].paragraphs.length;
+      return { chapter, start };
+    });
+    return { segments, length, label: byVolume ? `Chapters 1–${numbers.at(-1)}` : `Ch. ${numbers[0]}` };
+  });
+}
+
+function volumeGuides(strip, header = false) {
+  return strip.segments.map(({ chapter, start }) => {
+    const guide = element("span", "chapter-guide", header ? chapter : undefined);
+    guide.style.left = `${100 * start / strip.length}%`;
+    if (header) {
+      const length = chapters[chapter].paragraphs.length;
+      guide.title = `${chapterLabel(chapter)} · ${length} prose paragraphs`;
+      guide.style.width = `${100 * length / strip.length}%`;
+    }
+    return guide;
+  });
+}
+
 function renderTimeline(rows) {
-  const chart = element("div", `timeline${state.compare ? " is-comparing" : ""}${state.partner ? " has-pair" : ""}`);
-  const chapterList = selectedChapters();
+  const byVolume = wholeVolumeScope();
+  const strips = timelineStrips();
+  const chart = element("div", `timeline${strips.length > 1 ? " is-comparing" : ""}${state.partner ? " has-pair" : ""}${byVolume ? " is-volume" : ""}`);
   const header = element("div", "timeline-grid track-header");
   header.append(element("div", "eyebrow row-caption", "CHARACTER"));
-  for (const chapter of chapterList) {
+  for (const strip of strips) {
     const head = element("div", "track-heading");
-    head.append(element("strong", "", `Ch. ${chapter}`));
-    const ruler = element("div", "ruler");
-    ruler.append(element("span", "", "Start"), element("span", "", "End"));
+    head.append(element("strong", "", strip.label));
+    const ruler = element("div", byVolume ? "chapter-ruler" : "ruler");
+    if (byVolume) ruler.append(...volumeGuides(strip, true));
+    else ruler.append(element("span", "", "Start"), element("span", "", "End"));
     head.append(ruler);
     header.append(head);
   }
@@ -253,41 +300,54 @@ function renderTimeline(rows) {
     const name = nameButton(key, () => setPair(key, state.partner));
     name.setAttribute("aria-pressed", String(key === state.focus));
     row.append(name);
-    for (const chapter of chapterList) {
+    for (const strip of strips) {
       const track = element("div", "track-cell");
       const marks = element("div", "track");
-      const hits = positions(chapter, key);
-      const shared = new Set(isPinned && state.partner ? positions(chapter, state.focus, state.partner) : []);
-      const paragraphCount = chapters[chapter].paragraphs.length;
-      for (const position of hits) {
-        const mark = button("", shared.has(position) ? "mark shared" : "mark", () => selectPassage(chapter, position));
-        mark.title = `${characters[key].name} · Ch. ${chapter}, prose ¶${position + 1}${shared.has(position) ? " · both selected names" : ""}`;
-        mark.setAttribute("aria-label", mark.title);
-        mark.tabIndex = -1; // The passage list exposes the same data as keyboard controls.
-        mark.dataset.chapter = chapter;
-        mark.dataset.position = position;
-        mark.style.left = `${100 * (position + 0.5) / paragraphCount}%`;
-        mark.style.setProperty("--mark", groups[characters[key].group][1]);
-        marks.append(mark);
+      if (byVolume) marks.append(...volumeGuides(strip));
+      let count = 0;
+      for (const { chapter, start } of strip.segments) {
+        const hits = positions(chapter, key);
+        count += hits.length;
+        const shared = new Set(isPinned && state.partner ? positions(chapter, state.focus, state.partner) : []);
+        for (const position of hits) {
+          const mark = button("", shared.has(position) ? "mark shared" : "mark", () => selectPassage(chapter, position));
+          mark.title = `${characters[key].name} · Ch. ${chapter}, prose ¶${position + 1}${shared.has(position) ? " · both selected names" : ""}`;
+          mark.setAttribute("aria-label", mark.title);
+          mark.tabIndex = -1; // Evidence provides keyboard access to the passage list.
+          mark.dataset.chapter = chapter;
+          mark.dataset.position = position;
+          mark.style.left = `${100 * (start + position + 0.5) / strip.length}%`;
+          mark.style.setProperty("--mark", groups[characters[key].group][1]);
+          marks.append(mark);
+        }
       }
-      const value = element("span", "track-count", hits.length);
-      value.setAttribute("aria-label", `${hits.length} named paragraphs in chapter ${chapter}`);
+      const value = element("span", "track-count", count);
+      value.setAttribute("aria-label", `${count} named paragraphs · ${strip.label}`);
       track.append(marks, value);
       row.append(track);
     }
     chart.append(row);
   }
-  return chart;
+  if (!byVolume) return chart;
+  const frame = element("div", "volume-timeline-scroll");
+  frame.setAttribute("role", "region");
+  frame.setAttribute("aria-label", "Whole-volume paragraph timeline");
+  frame.tabIndex = 0;
+  frame.append(chart);
+  return frame;
 }
 
-function renderMatrix(rows, chapter) {
+function renderMatrix(rows, chapterList) {
   const frame = element("div", "matrix-scroll");
   const matrix = element("table", "matrix");
-  matrix.dataset.chapter = chapter;
-  matrix.setAttribute("aria-label", `Chapter ${chapter}: named in the same paragraph`);
+  const chapter = chapterList[0];
+  const matrixId = chapterList.length > 1 ? "volume" : chapter;
+  const label = matrixId === "volume" ? `All ${chapterList.length} chapters` : `Ch. ${chapter}`;
+  matrix.dataset.chapter = matrixId;
+  matrix.setAttribute("aria-label", `${label}: paragraphs naming both characters`);
   const header = matrix.createTHead().insertRow();
-  header.append(element("th", "matrix-corner", `Ch. ${chapter}`));
-  const cells = rows.map((a) => rows.map((b) => positions(chapter, a, b).length));
+  header.append(element("th", "matrix-corner", label));
+  const cells = rows.map((a) => rows.map((b) => chapterList.reduce((sum, number) => sum + positions(number, a, b).length, 0)));
   const max = Math.max(1, ...cells.flatMap((row, i) => row.filter((_, j) => i !== j)));
   for (const key of rows) {
     const cell = element("th");
@@ -316,9 +376,10 @@ function renderMatrix(rows, chapter) {
       const cell = row.insertCell();
       const select = button(count || "·", `matrix-cell${diagonal ? " diagonal" : ""}${count ? " nonzero" : ""}`, () => {
         setPair(a, b);
-        const activeCell = $("chart").querySelector(`[data-chapter="${chapter}"] .matrix-cell[aria-pressed="true"]`);
+        const activeCell = $("chart").querySelector(`.matrix[data-chapter="${matrixId}"] .matrix-cell[aria-pressed="true"]`);
         activeCell?.focus({ preventScroll: true });
-        if (count) selectPassage(chapter, positions(chapter, a, b)[0]);
+        const firstChapter = chapterList.find((number) => positions(number, a, b).length);
+        if (firstChapter) selectPassage(firstChapter, positions(firstChapter, a, b)[0]);
       });
       select.style.setProperty("--strength", count ? (0.16 + 0.6 * Math.sqrt(Math.min(count / max, 1))) : 0);
       select.title = diagonal ? `${characters[a].name}: ${count} named paragraphs` :
@@ -334,15 +395,17 @@ function renderMatrix(rows, chapter) {
 
 function renderNotes(chapterList) {
   const panel = element("div", "notes");
+  const query = $("notes-query").value.trim().toLowerCase();
+  const kindFilter = $("notes-kind").value;
   for (const chapter of chapterList) {
     const section = element("section", "chapter-notes");
-    if (chapterList.length > 1) section.append(element("h3", "", chapterLabel(chapter)));
-    const examples = notes.filter(([number]) => number === chapter);
-    if (!examples.length) {
-      const annotated = [...new Set(notes.map(([number]) => number))].join(", ");
-      section.append(element("p", "empty", `No reading notes for this chapter. Annotated chapters: ${annotated}.`));
-    }
-    for (const [, locator, kind, actor, target, summary] of examples) {
+    const entries = notes.filter(([number, , kind, actor, target, summary]) => number === chapter &&
+      (!kindFilter || kind === kindFilter) &&
+      [fullName(actor), fullName(target), summary].some((text) => text.toLowerCase().includes(query)));
+    if (chapterList.length > 1 && !entries.length) continue;
+    section.append(element("h3", "", `${chapterLabel(chapter)} · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`));
+    if (!entries.length) section.append(element("p", "empty", "No catalogue entries match this chapter and filter."));
+    for (const [, locator, kind, actor, target, summary] of entries) {
       const note = element("article", "note");
       note.append(element("span", `note-badge ${kind}`, noteTypes[kind]));
       const people = element("h4");
@@ -353,6 +416,7 @@ function renderNotes(chapterList) {
     }
     panel.append(section);
   }
+  if (!panel.childElementCount) panel.append(element("p", "empty", "No catalogue entries match these filters."));
   return panel;
 }
 
@@ -386,9 +450,9 @@ function renderCast() {
     const grid = element("div", "cast-grid");
     for (const key of members) {
       const card = nameButton(key, () => {
-        const scroll = list.scrollTop;
+        const scroll = window.scrollY;
         setPair(key);
-        $("chart").querySelector(".cast-directory").scrollTop = scroll;
+        window.scrollTo(0, scroll);
         $("chart").querySelector(`[data-cast-person="${key}"]`)?.focus({ preventScroll: true });
       });
       card.dataset.castPerson = key;
@@ -605,28 +669,38 @@ function renderPoems() {
 function renderChart(counts = totals()) {
   clearCharacterTooltip();
   $("view-panel").setAttribute("aria-labelledby", `tab-${state.view}`);
+  const byVolume = wholeVolumeScope();
   $("chapter-controls").hidden = !chapterViewport();
-  for (const control of document.querySelectorAll(".pair-control")) control.hidden = state.view === "notes";
-  const singlePane = ["poems", "reader", "errata"].includes(state.view);
+  $("active-chapter-headings").hidden = byVolume;
+  for (const control of document.querySelectorAll(".pair-control")) control.hidden = ["notes", "sets"].includes(state.view);
+  for (const control of document.querySelectorAll(".chapter-picker")) control.hidden = byVolume;
+  if (state.view === "sets") $("compare-picker").hidden = true;
+  const singlePane = ["poems", "errata"].includes(state.view);
   $("rail").hidden = singlePane;
   $("workspace").classList.toggle("single-pane", singlePane);
   $("workspace").classList.toggle("family-workspace", state.view === "family");
-  $("evidence").hidden = !chapterViewport();
-  $("view-controls").hidden = ["notes", "family"].includes(state.view) || singlePane;
+  $("dossier").hidden = state.view === "sets";
+  $("evidence").hidden = !chapterViewport() && state.view !== "echoes";
+  $("view-controls").hidden = ["notes", "family", "echoes", "sets"].includes(state.view) || singlePane;
+  $("notes-controls").hidden = state.view !== "notes";
   $("matrix-options").hidden = state.view !== "matrix";
   $("volume-options").hidden = state.view !== "volume";
   $("poem-controls").hidden = state.view !== "poems" || !poems.length;
   for (const tab of document.querySelectorAll("[data-view]")) tab.setAttribute("aria-pressed", String(tab.dataset.view === state.view));
-  const scope = selectedChapters();
+  const scope = chartScope();
   const chart = $("chart");
   const footer = $("chart-footer");
   footer.replaceChildren();
-  if (state.view === "reader") {
-    chart.replaceChildren(renderReader());
-    return;
-  }
   if (state.view === "errata") {
     chart.replaceChildren(renderErrata());
+    return;
+  }
+  if (state.view === "echoes") {
+    chart.replaceChildren(renderEchoes());
+    return;
+  }
+  if (state.view === "sets") {
+    chart.replaceChildren(renderCombinations());
     return;
   }
   if (state.view === "volume") {
@@ -641,7 +715,7 @@ function renderChart(counts = totals()) {
   }
   if (state.view === "notes") {
     chart.replaceChildren(renderNotes(scope));
-    footer.append(element("p", "small muted", "Selected examples, not a complete record of interactions."));
+    footer.append(element("p", "small muted", "Repeated turns can share an entry. Entries are limited to exchanges that can be attributed to the tracked cast."));
     return;
   }
   if (state.view === "cast") {
@@ -662,7 +736,8 @@ function renderChart(counts = totals()) {
   const shown = (state.view === "timeline" && state.showAllRows) ? rows : rows.slice(0, 12);
   if (state.view === "timeline") chart.replaceChildren(renderTimeline(shown));
   else {
-    chart.replaceChildren(...scope.map((chapter) => renderMatrix(shown, chapter)));
+    const matrices = byVolume ? [scope] : scope.map((chapter) => [chapter]);
+    chart.replaceChildren(...matrices.map((numbers) => renderMatrix(shown, numbers)));
     if (state.partner) chart.append(renderPairHistory());
   }
   if (state.view === "timeline") {
@@ -671,6 +746,7 @@ function renderChart(counts = totals()) {
       legend.prepend(element("span", "pair-symbol"));
       footer.append(legend);
     } else footer.append(element("p", "small muted", "One tick per paragraph naming the character."));
+    if (byVolume) footer.append(element("p", "small muted", "Chapter widths are proportional to their prose paragraph counts."));
     if (rows.length > 12) footer.append(button(state.showAllRows ? "Show top 12" : `Show all ${rows.length} rows`, "text-button", () => {
       state.showAllRows = !state.showAllRows;
       renderChart(counts);
@@ -812,37 +888,70 @@ function evidenceButton(chapter, position) {
 
 function renderEvidence() {
   const container = $("evidence-list");
-  const hits = selectedChapters().map((chapter) => [chapter, positions(chapter, state.focus, state.partner)]);
+  if (state.view === "sets") {
+    renderCombinationEvidence(container);
+    return;
+  }
+  const scope = chartScope();
+  const partner = state.view === "echoes" ? "" : state.partner;
+  const byVolume = wholeVolumeScope();
+  const hits = scope.map((chapter) => [chapter, positions(chapter, state.focus, partner)]);
   const count = hits.reduce((total, [, list]) => total + list.length, 0);
-  const label = state.partner ? "Paragraphs naming both" : "Named paragraphs";
+  const label = partner ? "Paragraphs naming both" : "Named paragraphs";
   container.replaceChildren(element("h3", "evidence-subtitle", `${label} · ${count}`));
-  if (!count) container.append(element("p", "small muted", characters[state.focus].referenceOnly || characters[state.partner]?.referenceOnly
+  if (byVolume && count) {
+    const label = element("label", "evidence-chapter-label small muted", "Passage chapter");
+    const picker = element("select");
+    picker.id = "evidence-chapter";
+    picker.append(new Option("All chapters", ""), ...hits.filter(([, list]) => list.length).map(([chapter, list]) =>
+      new Option(`${chapterLabel(chapter)} (${list.length})`, chapter)));
+    picker.value = state.evidenceChapter || "";
+    picker.addEventListener("change", () => {
+      state.evidenceChapter = Number(picker.value) || null;
+      state.showAllEvidence = false;
+      renderEvidence();
+      updateActivePassages();
+      $(picker.id).focus({ preventScroll: true });
+    });
+    label.append(picker);
+    container.append(label);
+  }
+  if (!count) container.append(element("p", "small muted", characters[state.focus].referenceOnly || characters[partner]?.referenceOnly
     ? "This genealogy reference is not included in the name index."
     : "No alias matches for this selection. This doesn’t rule out a shared scene or interaction."));
-  for (const [chapter, list] of hits) {
-    if (hits.length > 1) container.append(element("p", "eyebrow", `CHAPTER ${chapter} · ${list.length} MATCHES`));
-    const shown = state.showAllEvidence ? list : list.slice(0, hits.length > 1 ? 4 : 8);
+  const listed = byVolume && state.evidenceChapter ? hits.filter(([chapter]) => chapter === state.evidenceChapter) : hits;
+  const isComparing = !byVolume && listed.length > 1;
+  const limit = isComparing ? 4 : 8;
+  const hasMore = isComparing ? listed.some(([, list]) => list.length > limit)
+    : listed.reduce((sum, [, list]) => sum + list.length, 0) > limit;
+  let remaining = limit;
+  for (const [chapter, list] of listed) {
+    if (isComparing) container.append(element("p", "eyebrow", `CHAPTER ${chapter} · ${list.length} MATCHES`));
+    const shown = state.showAllEvidence ? list : list.slice(0, isComparing ? limit : remaining);
+    remaining = Math.max(0, remaining - shown.length);
     container.append(...shown.map((position) => evidenceButton(chapter, position)));
   }
-  if (hits.some(([, list]) => list.length > (hits.length > 1 ? 4 : 8))) {
+  if (hasMore) {
     container.append(button(state.showAllEvidence ? "Show fewer" : "Show all matching paragraphs", "text-button more-evidence", () => {
       state.showAllEvidence = !state.showAllEvidence;
       renderEvidence();
       updateActivePassages();
     }));
   }
-  const selected = notes.filter(([chapter, , , actor, target]) => selectedChapters().includes(chapter) &&
-    (state.partner ? pairKey(actor, target) === pairKey(state.focus, state.partner) : [actor, target].includes(state.focus)));
-  if (selected.length && state.view !== "notes") {
-    const examples = element("div", "evidence-notes");
-    examples.append(element("h3", "evidence-subtitle", "Hand-checked examples"));
-    for (const [chapter, locator, kind, , , summary] of selected) {
+  const related = notes.filter(([chapter, , , actor, target]) => scope.includes(chapter) &&
+    (!byVolume || !state.evidenceChapter || chapter === state.evidenceChapter) &&
+    (partner ? pairKey(actor, target) === pairKey(state.focus, partner) : [actor, target].includes(state.focus)));
+  if (related.length && state.view !== "notes") {
+    const excerpts = element("div", "evidence-notes");
+    excerpts.append(element("h3", "evidence-subtitle", `Reading notes · ${related.length}`));
+    for (const [chapter, locator, kind, , , summary] of related.slice(0, 8)) {
       const position = chapters[chapter].paragraphs.findIndex(([anchor]) => anchor === locator);
       const control = button(`Ch. ${chapter} · ${noteTypes[kind]}`, "locator", () => selectPassage(chapter, position));
       control.append(element("span", "locator-names", summary));
-      examples.append(control);
+      excerpts.append(control);
     }
-    container.append(examples);
+    if (related.length > 8) excerpts.append(button("Open reading notes", "text-button small", () => $("tab-notes").click()));
+    container.append(excerpts);
   }
 }
 
@@ -850,8 +959,11 @@ function selectPassage(chapter, position) {
   state.passage = { chapter, position };
   updateActivePassages();
   void renderPassage();
-  if ($("view-panel").getBoundingClientRect().right > $("evidence-title").getBoundingClientRect().left) {
-    $("evidence-title").scrollIntoView({ block: "start" });
+  const evidence = $("evidence-title");
+  const bounds = evidence.getBoundingClientRect();
+  const stacked = $("view-panel").getBoundingClientRect().right > bounds.left;
+  if (stacked || bounds.top < 0 || bounds.bottom > innerHeight - 60) {
+    evidence.scrollIntoView({ block: "start" });
   }
 }
 
@@ -920,9 +1032,7 @@ async function renderPassage() {
   const next = button("→", "small-button", () => selectPassage(chapter, position + 1));
   next.setAttribute("aria-label", "Next prose paragraph");
   next.disabled = position === chapters[chapter].paragraphs.length - 1;
-  const fullText = button("Full text", "small-button", () => openReader(chapter, locator));
-  fullText.setAttribute("aria-label", "Read this passage in the full text");
-  controls.append(previous, next, fullText);
+  controls.append(previous, next);
   bar.append(controls);
   const text = element("div");
   const location = element("p", "small locator-code", `${chapters[chapter].path.split("/").at(-1)}#${locator}`);
@@ -1078,6 +1188,14 @@ function setupTooltips() {
   });
 }
 
+function setupRail() {
+  const rail = $("rail");
+  const update = () => rail.classList.toggle("is-sticky", rail.offsetHeight > 0 && rail.offsetHeight <= window.innerHeight - 24);
+  const observer = new ResizeObserver(update);
+  observer.observe(rail);
+  window.addEventListener("resize", update);
+}
+
 function setupDisplay() {
   const widthControl = $("page-width");
   const defaultWidth = Number(widthControl.defaultValue);
@@ -1129,25 +1247,29 @@ refreshTagFilter();
 populateChapterDirectory();
 setupDisplay();
 setupTooltips();
+setupRail();
+$("analysis-scope").addEventListener("change", (event) => {
+  state.wholeVolume = event.target.value === "volume";
+  resetEvidence();
+  render();
+});
 $("chapter").addEventListener("change", (event) => setChapter(Number(event.target.value)));
 $("compare").addEventListener("change", (event) => setChapter(Number(event.target.value) || null, true));
 $("focus").addEventListener("change", (event) => setPair(event.target.value, state.partner));
 $("partner").addEventListener("change", (event) => setPair(state.focus, event.target.value));
-for (const id of ["search", "group", "tag-filter", "volume-metric"]) $(id).addEventListener("input", () => renderChart());
+for (const id of ["search", "group", "tag-filter", "volume-metric", "notes-query", "notes-kind"]) $(id).addEventListener("input", () => renderChart());
 for (const tab of document.querySelectorAll("[data-view]")) {
   tab.addEventListener("click", () => {
     if (state.view === tab.dataset.view) return;
     const fromCast = state.view === "cast";
-    if (tab.dataset.view === "reader") state.readerReturn = state.view;
+    const wasWhole = wholeVolumeScope();
     state.view = tab.dataset.view;
+    if (wasWhole !== wholeVolumeScope()) resetEvidence();
     if (state.view === "family" && !branchPeople[state.branch].has(state.focus)) {
       state.branch = branchesFor(state.focus)[0] || state.branch;
     }
-    renderChart();
+    render();
     if (state.view === "family" && fromCast) revealTreeNode(state.focus);
-    renderDossier();
-    renderEvidence();
-    updateActivePassages();
   });
 }
 $("tag-form").addEventListener("submit", (event) => {
@@ -1175,14 +1297,13 @@ $("epub-file").addEventListener("change", async (event) => {
     state.book = openZip(buffer);
     state.passages.clear();
     state.bookDocuments.clear();
-    for (const image of state.bookImages.values()) image.then((url) => URL.revokeObjectURL(url)).catch(() => {});
-    state.bookImages.clear();
+
     $("book-status").textContent = "EPUB verified and loaded locally. Nothing was uploaded.";
     await renderPassage();
   } catch (error) {
     $("book-status").textContent = error.message;
   } finally {
-    if (["poems", "reader"].includes(state.view)) renderChart();
+    if (["poems", "errata"].includes(state.view)) renderChart();
     input.value = "";
     input.disabled = false;
   }

@@ -2,6 +2,7 @@
 function openTimelineChapter(chapter, focus, partner = "") {
   state.chapter = chapter;
   state.compare = null;
+  state.wholeVolume = false;
   state.view = "timeline";
   setPair(focus, partner);
   $("tab-timeline").focus({ preventScroll: true });
@@ -122,7 +123,7 @@ function renderPairHistory() {
     const marker = button("", "pair-bar", () => openTimelineChapter(chapter, focus, partner));
     marker.title = `Chapter ${chapter}: ${count} paragraphs naming both`;
     marker.setAttribute("aria-label", marker.title);
-    if (selectedChapters().includes(chapter)) marker.setAttribute("aria-current", "true");
+    if (!wholeVolumeScope() && selectedChapters().includes(chapter)) marker.setAttribute("aria-current", "true");
     const slot = element("span", "pair-bar-slot");
     if (count) {
       const fill = element("span", "pair-bar-fill");

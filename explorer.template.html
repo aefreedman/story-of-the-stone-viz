@@ -23,12 +23,13 @@
         <nav class="views" aria-label="Views">
           <button type="button" id="tab-timeline" data-view="timeline" aria-pressed="true" aria-controls="view-panel">Timeline</button>
           <button type="button" id="tab-volume" data-view="volume" aria-pressed="false" aria-controls="view-panel">By chapter</button>
+          <button type="button" id="tab-echoes" data-view="echoes" aria-pressed="false" aria-controls="view-panel">Chapter echoes</button>
           <button type="button" id="tab-matrix" data-view="matrix" aria-pressed="false" aria-controls="view-panel">Pair matrix</button>
+          <button type="button" id="tab-sets" data-view="sets" aria-pressed="false" aria-controls="view-panel">Name combinations</button>
           <button type="button" id="tab-notes" data-view="notes" aria-pressed="false" aria-controls="view-panel">Reading notes</button>
           <button type="button" id="tab-cast" data-view="cast" aria-pressed="false" aria-controls="view-panel">Cast</button>
           <button type="button" id="tab-family" data-view="family" aria-pressed="false" aria-controls="view-panel">Family tree</button>
           <button type="button" id="tab-poems" data-view="poems" aria-pressed="false" aria-controls="view-panel">Poems</button>
-          <button type="button" id="tab-reader" data-view="reader" aria-pressed="false" aria-controls="view-panel">Full text</button>
           <button type="button" id="tab-errata" data-view="errata" aria-pressed="false" aria-controls="view-panel">Errata</button>
         </nav>
         <details class="display" id="display-settings">
@@ -43,12 +44,15 @@
 
       <div id="chapter-controls">
         <section class="scope" aria-label="Chapter and character selection">
-          <label for="chapter">Chapter<select id="chapter"></select></label>
-          <label for="compare">Compare with<select id="compare"></select></label>
+          <label for="analysis-scope" id="analysis-scope-control">Scope<select id="analysis-scope">
+            <option value="chapters">Selected chapters</option><option value="volume">Whole volume</option>
+          </select></label>
+          <label for="chapter" class="chapter-picker">Chapter<select id="chapter"></select></label>
+          <label for="compare" class="chapter-picker" id="compare-picker">Compare with<select id="compare"></select></label>
           <label for="focus" class="pair-control">Focus character<select id="focus"></select></label>
           <label for="partner" class="pair-control">Pair with<select id="partner"></select></label>
         </section>
-        <section class="chapter-headings" aria-label="Hawkes’s chapter titles">
+        <section class="chapter-headings" id="active-chapter-headings" aria-label="Hawkes’s chapter titles">
           <div id="chapter-headings"></div>
           <button type="button" id="browse-chapters" class="text-button">Browse chapter titles</button>
         </section>
@@ -76,6 +80,12 @@
               <option value="rate">Per 100 paragraphs</option><option value="count">Paragraph count</option>
             </select></label>
           </div>
+          <div id="notes-controls" class="notes-controls" hidden>
+            <input id="notes-query" type="search" aria-label="Search reading notes" placeholder="Search names or notes">
+            <label for="notes-kind">Type<select id="notes-kind">
+              <option value="">All types</option><option value="speech">Speech</option><option value="action">Action</option><option value="about">Spoken about</option>
+            </select></label>
+          </div>
           <div id="poem-controls" class="poem-controls" hidden>
             <label for="poem-select">Poem<select id="poem-select"></select></label>
             <label for="poem-list-language">List language<select id="poem-list-language">
@@ -87,7 +97,7 @@
         </section>
 
         <aside class="rail" id="rail" aria-label="Cast and evidence">
-          <section class="panel dossier" aria-labelledby="cast-title">
+          <section class="panel dossier" id="dossier" aria-labelledby="cast-title">
             <h2 id="cast-title"></h2>
             <div id="cast-details"></div>
             <div id="cast-family"></div>
@@ -111,10 +121,9 @@
         <details>
           <summary>Sources and editorial choices</summary>
           <p><strong>From the book:</strong> David Hawkes’s translation of Cao Xueqin’s <i>The Story of the Stone</i>, Vol. I, <i>The Golden Days</i> (Penguin). The chapter headings are Hawkes’s, with line breaks normalized and a few obvious EPUB typos corrected. Passages are read directly from your EPUB.</p>
-          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations.</p>
+          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes catalogue attributable exchanges involving the tracked cast; ambiguous and untracked participants are not assigned.</p>
           <p><strong>Poems:</strong> each entry cites its Chinese edition. The Chinese text and Hawkes’s translation are matched by passage, not line by line.</p>
           <p><strong>How counts work:</strong> one mark per paragraph containing a matched Hawkes name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. Personal tags are separate from the book and the counts.</p>
-          <p><strong>Visual design:</strong> aligned chapter columns and compact bar charts draw on Edward Tufte’s <a class="text-button" href="https://www.edwardtufte.com/notebook/sparkline-theory-and-practice-edward-tufte/">work on small, comparable graphics</a>.</p>
         </details>
       </footer>
     </main>

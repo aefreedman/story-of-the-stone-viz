@@ -150,7 +150,7 @@ def edition_errata(book, chapters):
         chapter = chapters[number]
         location = f"{chapter['path']}#{chapter['titleAnchor']}"
         rows.append([f"Chapter heading · Ch. {number}", location, before, after,
-                     "Corrected in the atlas chapter listings; unchanged in Full text."])
+                     "Corrected in the atlas chapter listings; unchanged in EPUB excerpts."])
     for row in read_json("errata.json"):
         _, location, before, _, _ = row
         filename, anchor = location.split("#", 1)
@@ -222,11 +222,21 @@ def make_index(epub):
         raise ValueError("Expected chapters 1–26 in order; check your EPUB edition.")
 
     notes = read_json("reading-notes.json")
-    for number, locator, kind, actor, target, _ in notes:
-        if not any(p[0] == locator for p in chapters[number]["paragraphs"]):
+    if {note[0] for note in notes} != chapters.keys():
+        raise ValueError("Expected interaction catalogue entries for every chapter")
+    prose_anchors = {number: {paragraph[0] for paragraph in chapter["paragraphs"]}
+                     for number, chapter in chapters.items()}
+    note_keys = set()
+    for number, locator, kind, actor, target, summary in notes:
+        if locator not in prose_anchors[number]:
             raise ValueError(f"Reading note points outside indexed prose: {number}#{locator}")
-        if kind not in {"about", "action", "speech"} or actor not in characters or target not in characters:
-            raise ValueError(f"Invalid reading note: {number}#{locator}")
+        key = (number, locator, kind, actor, target)
+        if key in note_keys or kind not in {"about", "action", "speech"} or actor == target or not summary.strip():
+            raise ValueError(f"Invalid or duplicate reading note: {number}#{locator}")
+        for person in [actor, target]:
+            if person not in characters or characters[person].get("referenceOnly"):
+                raise ValueError(f"Untracked participant in reading note: {number}#{locator}: {person}")
+        note_keys.add(key)
 
     with epub.open("rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
@@ -281,7 +291,7 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (output / "index.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     template = (ROOT / "explorer.template.html").read_text(encoding="utf-8")
-    script_files = ("reader.js", "volume.js", "explorer.js")
+    script_files = ("sources.js", "volume.js", "comparisons.js", "explorer.js")
     script = '"use strict";\n\n' + "\n".join((ROOT / name).read_text(encoding="utf-8") for name in script_files)
     styles = (ROOT / "explorer.css").read_text(encoding="utf-8")
     html = template.replace("/* EXPLORER_STYLES */", styles).replace("/* EXPLORER_SCRIPT */", script)
