@@ -1,27 +1,121 @@
-﻿chapter,title_part_one,title_part_two,epub_document
-1,Zhen Shi-yin makes the Stone’s acquaintance in a dream,And Jia Yu-cun finds that poverty is not incompatible with romantic feelings,OPS/xhtml/chapter001.xhtml
-2,A daughter of the Jias ends her days in Yangchow city,And Leng Zi-xing discourses on the Jias of Rong-guo House,OPS/xhtml/chapter002.xhtml
-3,Lin Ru-hai recommends a private tutor to his brother-in-law,And old Lady Jia extends a compassionate welcome to the motherless child,OPS/xhtml/chapter003.xhtml
-4,The Bottle-gourd girl meets an unfortunate young man,And the Bottle-gourd monk settles a protracted lawsuit,OPS/xhtml/chapter004.xhtml
-5,Jia Bao-yu visits the Land of Illusion,And the fairy Disenchantment performs the ‘Dream of Golden Days’,OPS/xhtml/chapter005.xhtml
-6,Jia Bao-yu conducts his first experiment in the Art of Love,And Grannie Liu makes her first entry into the Rong-guo mansion,OPS/xhtml/chapter006.xhtml
-7,Zhou Rui’s wife delivers palace flowers and finds Jia Lian pursuing night sports by day,Jia Bao-yu visits the Ning-guo mansion and has an agreeable colloquy with Qin-shi’s brother,OPS/xhtml/chapter007.xhtml
-8,Jia Bao-yu is allowed to see the strangely corresponding golden locket,And Xue Bao-chai has a predestined encounter with the Magic Jade,OPS/xhtml/chapter008.xhtml
-9,A son is admonished and Li Gui receives an alarming warning,A pupil is abused and Tealeaf throws the classroom in an uproar,OPS/xhtml/chapter009.xhtml
-10,Widow Jin’s self-interest gets the better of her righteous indignation,And Doctor Zhang’s diagnosis reveals the origin of a puzzling disease,OPS/xhtml/chapter010.xhtml
-11,Ning-guo House celebrates the birthday of an absent member,And Jia Rui conceives an illicit passion for his attractive cousin,OPS/xhtml/chapter011.xhtml
-12,Wang Xi-feng sets a trap for her admirer,And Jia Rui looks into the wrong side of the mirror,OPS/xhtml/chapter012.xhtml
-13,Qin-shi posthumously acquires the status of a Noble Dame,And Xi-feng takes on the management of a neighbouring establishment,OPS/xhtml/chapter013.xhtml
-14,Lin Ru-hai is conveyed to his last resting-place in Soochow,And Jia Bao-yu is presented to the Prince of Bei-jing at a roadside halt,OPS/xhtml/chapter014.xhtml
-15,At Water-moon Priory Xi-feng finds how much profit may be procured by the abuse of power,And Qin Zhong discovers the pleasures that are to be had under the cover of darkness,OPS/xhtml/chapter015.xhtml
-16,Jia Yuan-chun is selected for glorious promotion to the Imperial Bedchamber,And Qin Zhong is summoned for premature departure on the Journey into Night,OPS/xhtml/chapter016.xhtml
-17,The inspection of the new garden becomes a test of talent,And Rong-guo House makes itself ready for an important visitor,OPS/xhtml/chapter017.xhtml
-18,A brief family reunion is permitted by the magnanimity of a gracious Emperor,And an Imperial Concubine takes pleasure in the literary progress of a younger brother,OPS/xhtml/chapter018.xhtml
-19,A very earnest young woman offers counsel by night,And a very endearing one is found to be a source of fragrance by day,OPS/xhtml/chapter019.xhtml
-20,Wang Xi-feng castigates a jealous attitude with some forthright speaking,And Lin Dai-yu makes a not unattractive speech impediment the subject of a jest,OPS/xhtml/chapter020.xhtml
-21,Righteous Aroma discovers how to rebuke her master by saying nothing,And artful Patience is able to rescue hers by being somewhat less than truthful,OPS/xhtml/chapter021.xhtml
-22,Bao-yu finds Zen enlightenment in an operatic aria,And Jia Zheng sees portents of doom in lantern riddles,OPS/xhtml/chapter022.xhtml
-23,Words from the ‘Western Chamber’ supply a joke that offends,And songs from the ‘Soul’s Return’ move a tender heart to anguish,OPS/xhtml/chapter023.xhtml
-24,The Drunken Diamond shows nobility of character in handling his money,And the Quiet-voiced Girl provides material for fantasy by losing her handkerchief,OPS/xhtml/chapter024.xhtml
-25,Two cousins are subjected by witchcraft to the assaults of demons,And the Magic Jade meets an old acquaintance while rather the worse for wear,OPS/xhtml/chapter025.xhtml
-26,A conversation on Wasp Waist Bridge is a cover for communication of a different kind,And a soliloquy overhead in the Naiad’s House reveals unsuspected depths of feeling.,OPS/xhtml/chapter026.xhtml
+﻿chapter,title_part_one,title_part_two,epub_document,volume
+1,Zhen Shi-yin makes the Stone’s acquaintance in a dream,And Jia Yu-cun finds that poverty is not incompatible with romantic feelings,OPS/xhtml/chapter001.xhtml,1
+2,A daughter of the Jias ends her days in Yangchow city,And Leng Zi-xing discourses on the Jias of Rong-guo House,OPS/xhtml/chapter002.xhtml,1
+3,Lin Ru-hai recommends a private tutor to his brother-in-law,And old Lady Jia extends a compassionate welcome to the motherless child,OPS/xhtml/chapter003.xhtml,1
+4,The Bottle-gourd girl meets an unfortunate young man,And the Bottle-gourd monk settles a protracted lawsuit,OPS/xhtml/chapter004.xhtml,1
+5,Jia Bao-yu visits the Land of Illusion,And the fairy Disenchantment performs the ‘Dream of Golden Days’,OPS/xhtml/chapter005.xhtml,1
+6,Jia Bao-yu conducts his first experiment in the Art of Love,And Grannie Liu makes her first entry into the Rong-guo mansion,OPS/xhtml/chapter006.xhtml,1
+7,Zhou Rui’s wife delivers palace flowers and finds Jia Lian pursuing night sports by day,Jia Bao-yu visits the Ning-guo mansion and has an agreeable colloquy with Qin-shi’s brother,OPS/xhtml/chapter007.xhtml,1
+8,Jia Bao-yu is allowed to see the strangely corresponding golden locket,And Xue Bao-chai has a predestined encounter with the Magic Jade,OPS/xhtml/chapter008.xhtml,1
+9,A son is admonished and Li Gui receives an alarming warning,A pupil is abused and Tealeaf throws the classroom in an uproar,OPS/xhtml/chapter009.xhtml,1
+10,Widow Jin’s self-interest gets the better of her righteous indignation,And Doctor Zhang’s diagnosis reveals the origin of a puzzling disease,OPS/xhtml/chapter010.xhtml,1
+11,Ning-guo House celebrates the birthday of an absent member,And Jia Rui conceives an illicit passion for his attractive cousin,OPS/xhtml/chapter011.xhtml,1
+12,Wang Xi-feng sets a trap for her admirer,And Jia Rui looks into the wrong side of the mirror,OPS/xhtml/chapter012.xhtml,1
+13,Qin-shi posthumously acquires the status of a Noble Dame,And Xi-feng takes on the management of a neighbouring establishment,OPS/xhtml/chapter013.xhtml,1
+14,Lin Ru-hai is conveyed to his last resting-place in Soochow,And Jia Bao-yu is presented to the Prince of Bei-jing at a roadside halt,OPS/xhtml/chapter014.xhtml,1
+15,At Water-moon Priory Xi-feng finds how much profit may be procured by the abuse of power,And Qin Zhong discovers the pleasures that are to be had under the cover of darkness,OPS/xhtml/chapter015.xhtml,1
+16,Jia Yuan-chun is selected for glorious promotion to the Imperial Bedchamber,And Qin Zhong is summoned for premature departure on the Journey into Night,OPS/xhtml/chapter016.xhtml,1
+17,The inspection of the new garden becomes a test of talent,And Rong-guo House makes itself ready for an important visitor,OPS/xhtml/chapter017.xhtml,1
+18,A brief family reunion is permitted by the magnanimity of a gracious Emperor,And an Imperial Concubine takes pleasure in the literary progress of a younger brother,OPS/xhtml/chapter018.xhtml,1
+19,A very earnest young woman offers counsel by night,And a very endearing one is found to be a source of fragrance by day,OPS/xhtml/chapter019.xhtml,1
+20,Wang Xi-feng castigates a jealous attitude with some forthright speaking,And Lin Dai-yu makes a not unattractive speech impediment the subject of a jest,OPS/xhtml/chapter020.xhtml,1
+21,Righteous Aroma discovers how to rebuke her master by saying nothing,And artful Patience is able to rescue hers by being somewhat less than truthful,OPS/xhtml/chapter021.xhtml,1
+22,Bao-yu finds Zen enlightenment in an operatic aria,And Jia Zheng sees portents of doom in lantern riddles,OPS/xhtml/chapter022.xhtml,1
+23,Words from the ‘Western Chamber’ supply a joke that offends,And songs from the ‘Soul’s Return’ move a tender heart to anguish,OPS/xhtml/chapter023.xhtml,1
+24,The Drunken Diamond shows nobility of character in handling his money,And the Quiet-voiced Girl provides material for fantasy by losing her handkerchief,OPS/xhtml/chapter024.xhtml,1
+25,Two cousins are subjected by witchcraft to the assaults of demons,And the Magic Jade meets an old acquaintance while rather the worse for wear,OPS/xhtml/chapter025.xhtml,1
+26,A conversation on Wasp Waist Bridge is a cover for communication of a different kind,And a soliloquy overhead in the Naiad’s House reveals unsuspected depths of feeling.,OPS/xhtml/chapter026.xhtml,1
+27,Beauty Perspiring sports with butterflies by the Raindrop Pavilion,And Beauty Suspiring weeps for fallen blossoms by the Flowers’ Grave,OEBPS/text00000.html,2
+28,A crimson cummerbund becomes a pledge of friendship,And a chaplet of medicine-beads becomes a source of embarrassment,OEBPS/text00000.html,2
+29,In which the greatly blessed pray for yet greater blessings,And the highly strung rise to new heights of passion,OEBPS/text00000.html,2
+30,Bao-chai speaks of a fan and castigates her deriders,Charmante scratches a ‘qiang’ and mystifies a beholder,OEBPS/text00001.html,2
+31,A torn fan is the price of silver laughter,And a lost kylin is the clue to a happy marriage,OEBPS/text00001.html,2
+32,Bao-yu demonstrates confusion of mind by making his declaration to the wrong person,And Golden shows an unconquerable spirit by ending her humiliation in death,OEBPS/text00001.html,2
+33,An envious younger brother puts in a malicious word or two,And a scapegrace elder brother receives a terrible chastisement,OEBPS/text00001.html,2
+34,A wordless message meets with silent understanding,And a groundless imputation leads to undeserved rebukes,OEBPS/text00001.html,2
+35,Sulky Silver tastes some lotus-leaf soup,And Golden Oriole knots a flower-patterned fringe,OEBPS/text00002.html,2
+36,Bao-chai visits Green Delights and hears strange words from a sleeper,Bao-yu visits Pear-tree Court and learns hard facts from a performer,OEBPS/text00002.html,2
+37,A happy inspiration prompts Tan-chun to found the Crab-flower Club,And an ingenious arrangement enables Bao-chai to settle the chrysanthemum poem titles,OEBPS/text00002.html,2
+38,River Queen triumphs in her treatment of chrysanthemum themes,And Lady Allspice is satirical on the subject of crabs,OEBPS/text00002.html,2
+39,An inventive old countrywoman tells a story of somewhat questionable veracity,And an impressionable young listener insists on getting to the bottom of the matter,OEBPS/text00003.html,2
+40,Lady Jia holds two feasts in one day in the Prospect Garden,And Faithful makes four calls on three dominoes in the Painted Chamber,OEBPS/text00003.html,2
+41,Jia Bao-yu tastes some superior tea at Green Bower Hermitage,And Grannie Liu samples the sleeping accommodation at Green Delights,OEBPS/text00003.html,2
+42,Lady Allspice wins over a suspicious nature with some well-intentioned advice,And River Queen enhances her reputation as a wit with some amusing sarcasms,OEBPS/text00003.html,2
+43,An old woman’s whim is the occasion of a birthday collection,And a young man’s remorse finds solace in a simple ceremony,OEBPS/text00004.html,2
+44,Xi-feng’s jealousy is the object of an unexpected provocation,And Patience’s toilet is a source of unexpected delight,OEBPS/text00004.html,2
+45,Sisterly understanding finds expression in words of sisterly frankness,And autumnal pluviousness is celebrated in verses of autumnal melancholy,OEBPS/text00004.html,2
+46,An awkward person is given an awkward mission,And a faithful maid vows faithfulness unto death,OEBPS/text00004.html,2
+47,In pursuit of love the Oaf King takes a fearful beating,And from fear of reprisal the Reluctant Playboy makes a hasty getaway,OEBPS/text00005.html,2
+48,The Love Deluded One turns his thoughts to trade and travel,And the Poetry Enthusiast applies herself to making verses,OEBPS/text00005.html,2
+49,Red flowers bloom brighter in dazzling snow,And venison reeks strangely on rosebud lips,OEBPS/text00005.html,2
+50,Linked verses in Snowy Rushes Retreat,And lantern riddles in the Spring In Winter Room,OEBPS/text00005.html,2
+51,A clever cousin composes some ingenious riddles,And an unskilful physician prescribes a barbarous remedy,OEBPS/text00006.html,2
+52,Kind Patience conceals the theft of a Shrimp Whisker bracelet,And brave Skybright repairs the hole in a Peacock Gold snowcape,OEBPS/text00006.html,2
+53,Ning-guo House sacrifices to the ancestors on New Year’s Eve,And Rong-guo House entertains the whole family on Fifteenth Night,OEBPS/text00006.html,2
+54,Lady Jia ridicules the clichés of romantic fiction,Wang Xi-feng emulates the filial antics of Lao Lai-zi,OEBPS/html/chapter54.html,3
+55,A foolish concubine seeks to humiliate her own daughter,an ill-natured stewardess tries to outwit her young mistress,OEBPS/html/chapter55.html,3
+56,Resourceful Tan-chun abolishes abuses in the interests of economy,sapient Baochai shows bow small concessions can be made without loss of dignity,OEBPS/html/chapter56.html,3
+57,Nightingale tests Jade Boy with a startling message,Aunt Xue comforts Frowner with words of loving kindness,OEBPS/html/chapter57.html,3
+58,In which the cock-bird who mourns his mate is found to be a hen,a true heart is able to sympathize with a strange kind of love,OEBPS/html/chapter58.html,3
+59,By Willow Walk the conservers of property resort to violence and abuse,at Green Delights the defenders of law and order invoke a higher authority,OEBPS/html/chapter59.html,3
+60,As a substitute for rose-orris Jia Huan is given jasmine face-powder,in return for rose essence Cook Liu is given lycoperdon snow,OEBPS/html/chapter60.html,3
+61,Bao-yu owns up to a crime he did not commit,Patience bends authority in order that the innocent may be spared,OEBPS/html/chapter61.html,3
+62,A tipsy Xiang-yun sleeps on a peony-petal pillow,a grateful Caltrop unfastens ber pomegranate skirt,OEBPS/html/chapter62.html,3
+63,Flower-maidens combine for nocturnal birthday revels,a grass widow copes with funeral arrangements single-handed,OEBPS/html/chapter63.html,3
+64,Five fair women make subjects for a chaste maid’s verse,nine jade dragons make a love-gift for a flirt,OEBPS/html/chapter64.html,3
+65,Jia Lian’s second marriage is celebrated in secret,the future marriage of San-jie becomes a matter of speculation,OEBPS/html/chapter65.html,3
+66,Shame drives a warm-hearted young woman to take her life,shock leads a cold-hearted young gentleman to renounce the world,OEBPS/html/chapter66.html,3
+67,Frowner sees something that makes her homesick,Xi-feng hears something that rouses her suspicions,OEBPS/html/chapter67.html,3
+68,Er-jie takes up residence in Prospect Garden,Xi-feng makes a disturbance in Ning-guo House,OEBPS/html/chapter68.html,3
+69,A scheming woman kills with a borrowed knife,one who has ceased to hope swallows gold and dies,OEBPS/html/chapter69.html,3
+70,Lin Dai-yu resuscitates the Poetry Club,Shi Xiang-yun tries her band at a song lyric,OEBPS/html/chapter70.html,3
+71,Lady Xing deliberately humiliates her daughter-in-law,Faithful inadvertently interrupts a pair of love-birds,OEBPS/html/chapter71.html,3
+72,Wang Xi-feng refuses to see a doctor,Brightie’s wife seeks help with a betrothal,OEBPS/html/chapter72.html,3
+73,A half-witted servant-girl picks up a highly embarrassing object,an easy-going young mistress refuses to inquire into a theft,OEBPS/html/chapter73.html,3
+74,Lady Wang authorizes a raid on Prospect Garden,Jia Xi-chun breaks off relations with Ning-guo House,OEBPS/html/chapter74.html,3
+75,Midnight revellers are startled by a sound of evil omen,Mid-Autumn moon-watchers listen to quatrains of unequal merit,OEBPS/html/chapter75.html,3
+76,Flute-playing at Convex Pavilion provokes too much melancholy,linked verses at Concave Pavilion betray a morbid sensitivity,OEBPS/html/chapter76.html,3
+77,A wronged maid takes a loving last leave of her master,three young actresses seek to escape matrimony in the cloister,OEBPS/html/chapter77.html,3
+78,Jia Zheng commissions the Ballad of the Winsome Colonel,Bao-yu composes an Invocation to the Hibiscus Spirit,OEBPS/html/chapter78.html,3
+79,Xue Pan finds to his sorrow that he is married to a termagant,Ying-ebun’s parents betroth her to a Zbong-shan wolf,OEBPS/html/chapter79.html,3
+80,Unfortunate Caltrop is battered by a philandering husband,One Plaster Wang prescribes for an insufferable wife,OEBPS/html/chapter80.html,3
+81,Four young ladies go fishing and divine the future,Bao-yu receives a homily and is re-enrolled in the Family School,OEBPS/Text/chapter001.html,4
+82,An old pedant tries to instil some Moral Philosophy into his incorrigible pupil,"And the ailing Naiad, in a nightmare, confronts the spectres of her fevered mind",OEBPS/Text/chapter002.html,4
+83,An Indisposition in the Imperial Bedchamber calls for a Family Visitation,While insubordination in the inner apartments reveals Bao-chai’s long-suffering nature,OEBPS/Text/chapter003.html,4
+84,"Bao-yu is given an impromptu examination, and his betrothal is discussed for the first time","Jia Huan visits a convulsive child, and old hostilities are resumed",OEBPS/Text/chapter004.html,4
+85,It is announced that Jia Zheng has been promoted to the rank of Permanent Secretary,And it is discovered that Xue Pan has once more brought upon himself the threat of exile,OEBPS/Text/chapter005.html,4
+86,Bribery induces an old mandarin to tamper with the course of justice,And a discourse on the Qin provides a young lady with a vehicle for romantic feelings,OEBPS/Text/chapter006.html,4
+87,Autumnal sounds combine with sad remembrances to inspire a composition on the Qin,And a flood of passion allows evil spirits to disturb the serenity of Zen,OEBPS/Text/chapter007.html,4
+88,Bao-yu gratifies his grandmother by praising a fatherless child,Cousin Zhen rectifies family discipline by chastising two unruly servants,OEBPS/Text/chapter008.html,4
+89,"Our hero sees the handiwork of a departed love, and is moved to write an ode",Frowner falls prey to hysterical fear and resolves to starve to death,OEBPS/Text/chapter009.html,4
+90,A poor girl loses a padded jacket and puts up with some obstreperous behaviour,A young man accepts a tray of sweetmeats and is put out by some devious goings-on,OEBPS/Text/chapter010.html,4
+91,"In the pursuance of lust, Moonbeam evolves an artful stratagem","In a flight of Zen, Bao-yu makes an enigmatic confession",OEBPS/Text/chapter011.html,4
+92,Qiao-jie studies the Lives of Noble Women and shows a precocious enthusiasm for Virtue,Jia Zheng admires a Mother Pearl and reflects on the vicissitudes of Life,OEBPS/Text/chapter012.html,4
+93,A Zhen retainer seeks shelter in the Jia household,And shady activities are revealed behind the Iron Threshold,OEBPS/Text/chapter013.html,4
+94,Grandmother Jia gives a crab-blossom party: a celebration of the ominous,Bao-yu loses his Magic Jade: a strange disappearance of the numinous,OEBPS/Text/chapter014.html,4
+95,A rumour comes true and the Imperial Consort passes away,"A counterfeit is deceptively like the real thing, and Bao-yu loses his wits",OEBPS/Text/chapter015.html,4
+96,Xi-feng conceives an ingenious plan of deception,And Frowner is deranged by an inadvertent disclosure,OEBPS/Text/chapter016.html,4
+97,Lin Dai-yu burns her poems to signal the end of her heart’s folly,And Xue Bao-chai leaves home to take part in a solemn rite,OEBPS/Text/chapter017.html,4
+98,Crimson Pearl’s suffering spirit returns to the Realm of Separation,And the convalescent Stone-in-waiting weeps at the scene of past affection,OEBPS/Text/chapter018.html,4
+99,Unscrupulous minions make use of their master’s virtue to conceal a multitude of sins,And Jia Zheng is alarmed to read his nephew’s name in the ‘Peking Gazette’,OEBPS/Text/chapter001.html,5
+100,Caltrop disturbs an elaborate seduction and inspires bitter resentment,Bao-yu learns of a distressing betrothal and laments an imminent departure,OEBPS/Text/chapter002.html,5
+101,In Prospect Garden a moonlit apparition repeats an ancient warning,And at Scattered Flowers Convent the fortune-sticks provide a strange omen,OEBPS/Text/chapter003.html,5
+102,Illness descends upon the Jia family in Ning-guo House,And charms and holy water are used to exorcize Prospect Garden,OEBPS/Text/chapter004.html,5
+103,"Jin-gui dies by her own hand, caught in a web of her own weaving","Yu-cun encounters an old friend in vain, blind to the higher truths of Zen",OEBPS/Text/chapter005.html,5
+104,Drunken Dime at large again – a small fish whips up a mighty storm,Our Besotted Hero in agony once more – a chance thrust quickens a numbed heart,OEBPS/Text/chapter006.html,5
+105,The Embroidered Jackets raid Ning-guo House,And Censor Li impeaches the Prefect of Ping-an,OEBPS/Text/chapter007.html,5
+106,Wang Xi-feng feels remorse for the consequences of her past misdeeds,And Grandmother Jia prays for the family’s deliverance from further calamity,OEBPS/Text/chapter008.html,5
+107,"Impelled by family devotion, Grandmother Jia distributes her personal possessions","Favoured with an Imperial dispensation, Jia Zheng receives his brother’s hereditary rank",OEBPS/Text/chapter009.html,5
+108,A birthday party held for Sister Allspice necessitates a false display of jollity,And ghostly weeping heard at the Naiad’s House provokes a fresh outburst of grief,OEBPS/Text/chapter010.html,5
+109,"Fivey shares a vigil, and receives affection meant for another","Ying-chun pays her debt to fate, and returns to the Realm of Primordial Truth",OEBPS/Text/chapter011.html,5
+110,"Lady Jia ends her days, and returns to the land of shades","Wang Xi-feng exhausts her strength, and forfeits the family’s esteem",OEBPS/Text/chapter012.html,5
+111,"A devoted maid renders a final service, and accompanies her mistress to the Great Void","A villainous slave takes his revenge, and betrays his masters into the hands of thieves",OEBPS/Text/chapter013.html,5
+112,Adamantina discharges a karmic debt and receives a blow from the Hand of Providence,Aunt Zhao concludes a deadly feud and sets out on the road to the Nether World,OEBPS/Text/chapter014.html,5
+113,"Xi-feng repents of her former misdeeds, and entrusts her child to a village dame","Nightingale softens a long-standing animosity, and warms to her besotted master",OEBPS/Text/chapter015.html,5
+114,Wang Xi-feng ends her life’s illusion and returns to Jinling,Zhen Ying-jia receives the Emperor’s favour and is summoned to the Palace,OEBPS/Text/chapter016.html,5
+115,A private obsession revived confirms Xi-chun in an ancient vow,A physical likeness verified deprives Bao-yu of an imagined friend,OEBPS/Text/chapter017.html,5
+116,"Human destinies are revealed in a fairy realm, and the Stone is restored to its rightful owner","Mortal remains are transported to their terrestrial home, and duty is discharged by a filial son",OEBPS/Text/chapter018.html,5
+117,"Two fair damsels conspire to save the jade, and forestall a flight from earthly bondage","An infamous rogue takes charge of the mansion, and assembles a gang of cronies",OEBPS/Text/chapter019.html,5
+118,"Provoked by a rankling antipathy, Uncle and Cousin plot the ruin of an innocent maid","Alarmed by riddling utterances, Wife and Concubine remonstrate with their idiot master",OEBPS/Text/chapter020.html,5
+119,Bao-yu becomes a Provincial Graduate and severs worldly ties,The House of Jia receives Imperial favour and renews ancestral glory,OEBPS/Text/chapter021.html,5
+120,Zhen Shi-yin expounds the Nature of Passion and Illusion,And Jia Yu-cun concludes the Dream of Golden Days,OEBPS/Text/chapter022.html,5

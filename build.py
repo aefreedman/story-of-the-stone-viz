@@ -400,7 +400,19 @@ def make_index(epubs, require_complete=False):
         if indexed != list(range(edition.first, edition.last + 1)):
             raise ValueError(f"Unexpected chapter order or coverage in Volume {volume}: {indexed}")
 
-    notes = [note for note in read_json("reading-notes.json") if len(volumes) > 1 or note[0] <= 26]
+    notes = read_json("reading-notes.json")
+    if any(not 1 <= note[0] <= 26 for note in notes):
+        raise ValueError("Volume I reading notes cite another volume")
+    for volume in volumes:
+        if volume == 1:
+            continue
+        filename = f"catalogue/volume-{volume}.json"
+        if not (ROOT / filename).exists():
+            continue
+        entries = read_json(filename)
+        if any(chapters.get(note[0], {}).get("volume") != volume for note in entries):
+            raise ValueError(f"Reading notes in {filename} cite another volume")
+        notes.extend(entries)
     covered = {note[0] for note in notes}
     if not set(range(1, 27)) <= covered or not covered <= chapters.keys():
         raise ValueError("Reading notes lack Volume I entries or cite an unknown chapter")
