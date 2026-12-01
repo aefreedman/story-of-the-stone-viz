@@ -1,6 +1,9 @@
 const data = JSON.parse(document.querySelector("#corpus").textContent);
-const { chapters, characters, groups, collections, notes, family, poems } = data;
+const { chapters, characters, groups, collections, notes, family, poems, volumes } = data;
 const chapterNumbers = Object.keys(chapters).map(Number);
+const volumeNumbers = Object.keys(volumes).map(Number);
+const notesByChapter = new Map(chapterNumbers.map((number) => [number, []]));
+for (const entry of notes) notesByChapter.get(entry[0]).push(entry);
 const branchPeople = Object.fromEntries(Object.entries(family.branches).map(([key, [, root, units]]) => [
   key, new Set([root, ...units.flatMap((unit) => family.families[unit].slice(0, 2).flat())]),
 ]));
@@ -8,7 +11,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   chapter: 3,
   compare: null,
-  wholeVolume: false,
+  volumeScope: null,
   notesKind: "",
   setPeople: ["bao-yu", "dai-yu", "bao-chai", ""],
   setMask: 7,
@@ -26,7 +29,7 @@ const state = {
   openEvidenceChapters: new Set(),
   passage: null,
   showPassageContext: true,
-  book: null,
+  books: new Map(),
   bookDocuments: new Map(),
   passages: new Map(),
 };
@@ -80,7 +83,7 @@ function titleLines(number) {
 }
 
 function setChapter(number, compare = false) {
-  state.wholeVolume = false;
+  if (state.view !== "echoes") state.volumeScope = null;
   if (compare) state.compare = number === state.chapter ? null : number;
   else {
     if (number === state.compare) state.compare = state.chapter;
@@ -92,12 +95,13 @@ function setChapter(number, compare = false) {
 function openChapterDirectory() {
   const dialog = $("chapter-directory");
   const canCompare = state.view !== "sets";
+  const canChooseVolume = state.view !== "echoes";
   const wholeVolume = wholeVolumeScope();
-  $("whole-volume").hidden = state.view === "echoes";
-  $("whole-volume").setAttribute("aria-pressed", String(wholeVolume));
+  $("all-volumes").hidden = !canChooseVolume || volumeNumbers.length === 1;
+  $("all-volumes").setAttribute("aria-pressed", String(state.volumeScope === "all"));
   $("clear-compare").hidden = !canCompare || !state.compare;
-  $("chapter-picker-actions").hidden = $("whole-volume").hidden && $("clear-compare").hidden;
-  const entries = chapterNumbers.map((number) => {
+  $("chapter-picker-actions").hidden = $("all-volumes").hidden && $("clear-compare").hidden;
+  function chapterRow(number) {
     const row = element("div", "directory-row");
     const primary = button(chapterLabel(number), "directory-main", () => {
       dialog.close();
@@ -128,8 +132,22 @@ function openChapterDirectory() {
       row.append(compare);
     }
     return row;
+  }
+  const groups = volumeNumbers.map((volume) => {
+    const edition = volumes[volume];
+    const group = element("details", "directory-volume");
+    group.open = volume === (typeof state.volumeScope === "number" && canChooseVolume
+      ? state.volumeScope : chapters[state.chapter].volume);
+    group.append(element("summary", "", `Volume ${volume} · ${edition.title}`));
+    if (canChooseVolume) {
+      const select = button(`Whole volume · ${edition.firstChapter}–${edition.lastChapter}`, "small-button volume-scope", () => selectVolume(volume));
+      select.setAttribute("aria-pressed", String(state.volumeScope === volume));
+      group.append(select);
+    }
+    group.append(...chaptersInVolume(volume).map(chapterRow));
+    return group;
   });
-  $("chapter-list").replaceChildren(...entries);
+  $("chapter-list").replaceChildren(...groups);
   dialog.showModal();
   dialog.scrollTop = 0;
   $("chapter-list").querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
@@ -146,13 +164,28 @@ function selectedChapters() {
   return state.compare ? [state.chapter, state.compare] : [state.chapter];
 }
 
+function selectVolume(volume) {
+  $("chapter-directory").close();
+  if (state.volumeScope === volume) return;
+  state.volumeScope = volume;
+  refreshInvestigation();
+}
+
+function chaptersInVolume(volume) {
+  return volume === "all" ? chapterNumbers : chapterNumbers.filter((number) => chapters[number].volume === volume);
+}
+
+function volumeScopeLabel() {
+  return state.volumeScope === "all" ? "All volumes" : `Volume ${state.volumeScope}`;
+}
+
 function wholeVolumeScope() {
-  return state.wholeVolume && ["timeline", "matrix", "notes", "sets"].includes(state.view);
+  return state.volumeScope !== null && ["timeline", "matrix", "notes", "sets"].includes(state.view);
 }
 
 function chartScope() {
   if (state.view === "echoes") return [...new Set(echoScope())];
-  if (wholeVolumeScope()) return chapterNumbers;
+  if (wholeVolumeScope()) return chaptersInVolume(state.volumeScope);
   return state.view === "sets" ? [state.chapter] : selectedChapters();
 }
 
@@ -262,7 +295,7 @@ function nameButton(key, action) {
 
 function timelineStrips() {
   const byVolume = wholeVolumeScope();
-  const strips = byVolume ? [chapterNumbers] : selectedChapters().map((chapter) => [chapter]);
+  const strips = byVolume ? [chartScope()] : selectedChapters().map((chapter) => [chapter]);
   return strips.map((numbers) => {
     let length = 0;
     const segments = numbers.map((chapter) => {
@@ -270,7 +303,7 @@ function timelineStrips() {
       length += chapters[chapter].paragraphs.length;
       return { chapter, start };
     });
-    return { segments, length, label: byVolume ? `Chapters 1–${numbers.at(-1)}` : `Ch. ${numbers[0]}` };
+    return { segments, length, label: byVolume ? `Chapters ${numbers[0]}–${numbers.at(-1)}` : `Ch. ${numbers[0]}` };
   });
 }
 
@@ -344,7 +377,8 @@ function renderTimeline(rows) {
   if (!byVolume) return chart;
   const frame = element("div", "volume-timeline-scroll");
   frame.setAttribute("role", "region");
-  frame.setAttribute("aria-label", "Whole-volume paragraph timeline");
+  frame.setAttribute("aria-label", `${volumeScopeLabel()} paragraph timeline`);
+  chart.style.minWidth = `${Math.max(895, chartScope().length * 31)}px`;
   frame.tabIndex = 0;
   frame.append(chart);
   return frame;
@@ -355,7 +389,7 @@ function renderMatrix(rows, chapterList) {
   const matrix = element("table", "matrix");
   const chapter = chapterList[0];
   const matrixId = chapterList.length > 1 ? "volume" : chapter;
-  const label = matrixId === "volume" ? `All ${chapterList.length} chapters` : `Ch. ${chapter}`;
+  const label = matrixId === "volume" ? volumeScopeLabel() : `Ch. ${chapter}`;
   matrix.dataset.chapter = matrixId;
   matrix.setAttribute("aria-label", `${label}: paragraphs naming both characters`);
   const header = matrix.createTHead().insertRow();
@@ -412,31 +446,59 @@ function renderNotes(chapterList) {
   const query = $("notes-query").value.trim().toLowerCase();
   const kindFilter = state.notesKind;
   const selected = $("notes-selected").checked ? [state.focus, state.partner].filter(Boolean) : [];
+  const inVolume = new Map();
   for (const chapter of chapterList) {
-    const section = element("section", "chapter-notes");
-    const entries = notes.filter((entry) => entry[0] === chapter && (!kindFilter || entry[2] === kindFilter) &&
+    const available = notesByChapter.get(chapter);
+    const entries = available.filter((entry) => (!kindFilter || entry[2] === kindFilter) &&
       selected.every((person) => notePeople(entry).includes(person)) &&
-      [...notePeople(entry).flatMap((person) => [fullName(person), ...characters[person].aliases]), entry[5]]
-        .some((value) => value.toLowerCase().includes(query)));
+      (!query || [...notePeople(entry).flatMap((person) => [fullName(person), ...characters[person].aliases]), entry[5]]
+        .some((value) => value.toLowerCase().includes(query))));
     if (chapterList.length > 1 && !entries.length) continue;
-    section.append(element("h3", "", `${chapterLabel(chapter)} · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`));
-    if (!entries.length) section.append(element("p", "empty", "No catalogue entries match this chapter and filter."));
-    for (const entry of entries) {
-      const kind = entry[2];
-      const note = element("article", "note");
-      note.append(element("span", `note-badge ${kind}`, noteTypes[kind]));
-      const people = element("h4");
-      notePeople(entry).forEach((person, i) => {
-        if (i) people.append(kind === "scene" ? " · " : " → ");
-        people.append(characterLink(person, () => setPair(person)));
-      });
-      note.append(people, element("p", "muted", entry[5]), noteCitations(entry));
-      section.append(note);
+    const label = `${chapterLabel(chapter)} · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`;
+    let section;
+    if (wholeVolumeScope()) {
+      const details = element("details", "chapter-notes");
+      details.append(element("summary", "", label));
+      const populate = () => {
+        if (!details.open || details.childElementCount > 1) return;
+        details.append(...entries.map(renderNoteEntry));
+        updateActivePassages();
+      };
+      details.open = chapter === state.passage?.chapter || chapter === state.chapter && state.volumeScope !== "all";
+      details.addEventListener("toggle", populate);
+      populate();
+      section = details;
+    } else {
+      section = element("section", "chapter-notes");
+      section.append(element("h3", "", label), ...entries.map(renderNoteEntry));
+      if (!entries.length) section.append(element("p", "empty", available.length ? "No matching notes." : "Not yet catalogued."));
     }
-    panel.append(section);
+    const volume = chapters[chapter].volume;
+    if (state.volumeScope === "all" && wholeVolumeScope()) {
+      if (!inVolume.has(volume)) {
+        const group = element("section", "volume-notes");
+        group.append(element("h3", "", `Volume ${volume} · ${volumes[volume].title}`));
+        inVolume.set(volume, group);
+        panel.append(group);
+      }
+      inVolume.get(volume).append(section);
+    } else panel.append(section);
   }
   if (!panel.childElementCount) panel.append(element("p", "empty", "No catalogue entries match these filters."));
   return panel;
+}
+
+function renderNoteEntry(entry) {
+  const kind = entry[2];
+  const note = element("article", "note");
+  note.append(element("span", `note-badge ${kind}`, noteTypes[kind]));
+  const people = element("h4");
+  notePeople(entry).forEach((person, i) => {
+    if (i) people.append(kind === "scene" ? " · " : " → ");
+    people.append(characterLink(person, () => setPair(person)));
+  });
+  note.append(people, element("p", "muted", entry[5]), noteCitations(entry));
+  return note;
 }
 
 function characterLink(key, action) {
@@ -712,7 +774,7 @@ function renderPoems() {
   original.append(element("h2", "poem-language", "Chinese text"), verse, source);
   translation.append(element("h2", "poem-language", "David Hawkes translation"));
   const english = element("div", "poem-english");
-  if (state.book) {
+  if (state.books.has(chapters[poem.chapter].volume)) {
     english.append(element("p", "small muted", "Loading verse…"));
     chapterPassages(poem.chapter).then((paragraphs) => {
       if (!english.isConnected) return;
@@ -746,7 +808,7 @@ function renderChart(counts = totals()) {
   const usesChapterScope = ["timeline", "matrix", "notes", "sets", "echoes"].includes(state.view);
   const scopeChoice = $("scope-choice");
   scopeChoice.hidden = !usesChapterScope;
-  scopeChoice.textContent = byVolume ? "Whole volume"
+  scopeChoice.textContent = byVolume ? volumeScopeLabel()
     : state.compare && state.view !== "sets" ? `Chapters ${state.chapter} + ${state.compare}` : chapterLabel(state.chapter);
   scopeChoice.setAttribute("aria-label", `${scopeChoice.textContent}: choose chapters`);
   $("view-controls").hidden = !usesChapterScope && !["cast", "volume"].includes(state.view);
@@ -986,12 +1048,12 @@ function evidenceSelection() {
     const cell = state.volumeCell;
     return { scope: cell ? [cell.chapter] : [], people: cell ? [cell.person] : [] };
   }
-  const scope = hasEvidenceRail() ? chartScope() : state.wholeVolume ? chapterNumbers : selectedChapters();
+  const scope = hasEvidenceRail() ? chartScope() : state.volumeScope ? chaptersInVolume(state.volumeScope) : selectedChapters();
   return { scope, people: [state.focus, state.view === "echoes" ? "" : state.partner].filter(Boolean) };
 }
 
 function notesForPeople(scope, people) {
-  return notes.filter((entry) => scope.includes(entry[0]) && people.every((person) => notePeople(entry).includes(person)));
+  return scope.flatMap((chapter) => notesByChapter.get(chapter)).filter((entry) => people.every((person) => notePeople(entry).includes(person)));
 }
 
 function passageFitsInvestigation({ chapter, position, end }) {
@@ -1043,7 +1105,7 @@ function renderEvidence() {
     actions.append(button("Open chapter in Timeline", "text-button small", () => openTimelineChapter(scope[0], focus)));
   }
   container.replaceChildren(element("h3", "evidence-subtitle", `${label} · ${evidenceCount}`),
-    element("p", "small muted evidence-selection", `${people.map((person) => characters[person].name).join(" + ")} · ${scope.length === chapterNumbers.length ? "Whole volume" : scope.map(chapterLabel).join(" + ")}`));
+    element("p", "small muted evidence-selection", `${people.map((person) => characters[person].name).join(" + ")} · ${wholeVolumeScope() ? volumeScopeLabel() : scope.map(chapterLabel).join(" + ")}`));
   if (characters[focus].referenceOnly) container.append(element("p", "small muted", "Genealogy reference · not indexed"));
   if (wholeVolumeScope()) {
     const initialChapter = hits.find(([chapter, list]) => chapter === state.chapter && list.length)?.[0]
@@ -1153,11 +1215,20 @@ function flattenParagraph(node) {
 
 function chapterPassages(chapter) {
   if (!state.passages.has(chapter)) {
-    const promise = bookDocument(chapters[chapter].path).then((body) => {
+    const { volume, path, paragraphs: indexed } = chapters[chapter];
+    const locators = new Set(indexed.map(([locator]) => locator));
+    for (const poem of poems) if (poem.chapter === chapter) for (const locator of poem.anchors) locators.add(locator);
+    const promise = bookDocument(volume, path).then((body) => {
       const paragraphs = new Map();
-      for (const node of body.getElementsByTagNameNS("*", "p")) {
-        if (node.id) paragraphs.set(node.id, flattenParagraph(node).split("\n").map((line) => line.replace(/ +/g, " ").trim()).join("\n").trim());
-      }
+      Array.from(body.getElementsByTagName("*")).forEach((node, offset) => {
+        if (node.localName !== "p") return;
+        const locator = node.getAttribute("id") || `e:${offset + 1}`;
+        if (!locators.has(locator)) return;
+        if (paragraphs.has(locator)) throw new Error(`Duplicate source locator in Volume ${volume}, chapter ${chapter}: ${locator}`);
+        const lines = flattenParagraph(node).split("\n").map((line) => line.replace(/ +/g, " ").trim());
+        paragraphs.set(locator, lines.join("\n").trim());
+      });
+      if (paragraphs.size !== locators.size) throw new Error(`Missing source locators in Volume ${volume}, chapter ${chapter}.`);
       return paragraphs;
     });
     state.passages.set(chapter, promise);
@@ -1187,10 +1258,12 @@ async function renderPassage() {
   const selected = state.passage;
   if (!selected) return;
   const { chapter, position, end } = selected;
-  const { path, paragraphs: indexed } = chapters[chapter];
+  const { volume, path, paragraphs: indexed } = chapters[chapter];
+  const hasBook = state.books.has(volume);
   const startAnchor = indexed[position][0];
   const endAnchor = indexed[end][0];
-  const locationSuffix = `#${startAnchor}${end === position ? "" : ` – #${endAnchor}`}`;
+  const formatAnchor = (anchor) => anchor.startsWith("e:") ? ` · source element ${anchor.slice(2)}` : `#${anchor}`;
+  const locationSuffix = `${formatAnchor(startAnchor)}${end === position ? "" : ` – ${formatAnchor(endAnchor)}`}`;
   const card = element("div", "passage-card");
   const bar = element("div", "passage-bar");
   bar.append(element("strong", "", `Ch. ${chapter} · ${paragraphLabel(position, end)}`));
@@ -1207,7 +1280,7 @@ async function renderPassage() {
   const before = Math.max(0, position - 1);
   const after = Math.min(indexed.length - 1, end + 1);
   const text = element("div", "passage-excerpt");
-  if (state.book && (before < position || after > end)) {
+  if (hasBook && (before < position || after > end)) {
     const context = button("Context", "small-button passage-context-toggle", () => {
       state.showPassageContext = !state.showPassageContext;
       context.setAttribute("aria-pressed", String(state.showPassageContext));
@@ -1235,13 +1308,13 @@ async function renderPassage() {
   location.title = `${path}${locationSuffix}`;
   card.append(bar, text, location);
   container.append(card);
-  if (!state.book) {
+  if (!hasBook) {
     const matches = new Set();
     for (const [, spans] of indexed.slice(position, end + 1)) {
       for (const [, , , surface] of spans) matches.add(surface);
     }
     if (matches.size) text.append(element("p", "small muted", `Matched names: ${[...matches].join(" · ")}`));
-    text.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
+    text.append(button(`Open Volume ${volume} EPUB`, "text-button small", () => $("epub-file").click()));
     return;
   }
   try {
@@ -1461,13 +1534,7 @@ setupDisplay();
 setupTooltips();
 setupRail();
 $("scope-choice").addEventListener("click", openChapterDirectory);
-$("whole-volume").addEventListener("click", () => {
-  $("chapter-directory").close();
-  if (!state.wholeVolume) {
-    state.wholeVolume = true;
-    refreshInvestigation();
-  }
-});
+$("all-volumes").addEventListener("click", () => selectVolume("all"));
 $("clear-compare").addEventListener("click", () => {
   $("chapter-directory").close();
   state.compare = null;
@@ -1518,21 +1585,25 @@ $("tag-form").addEventListener("submit", (event) => {
 });
 $("epub-file").addEventListener("change", async (event) => {
   const input = event.target;
-  const file = input.files[0];
-  if (!file) return;
+  const files = [...input.files];
+  if (!files.length) return;
   input.disabled = true;
   $("book-status").textContent = "Checking the selected EPUB…";
   try {
     if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream) throw new Error("Open this page in a current version of Edge or Chrome to load the EPUB.");
-    const buffer = await file.arrayBuffer();
-    const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
-    const digest = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
-    if (digest !== data.source.sha256) throw new Error(`This is not the indexed copy. Choose ${data.source.filename}.`);
-    state.book = openZip(buffer);
-    state.passages.clear();
-    state.bookDocuments.clear();
-
-    $("book-status").textContent = "EPUB loaded locally";
+    let rejected = 0;
+    for (const file of files) {
+      const buffer = await file.arrayBuffer();
+      const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
+      const digest = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+      const volume = volumeNumbers.find((number) => volumes[number].sha256 === digest);
+      if (volume) state.books.set(volume, openZip(buffer));
+      else rejected++;
+    }
+    const loaded = volumeNumbers.filter((volume) => state.books.has(volume));
+    const success = loaded.length ? `${loaded.length === 1 ? "Volume" : "Volumes"} ${loaded.join(", ")} loaded locally.` : "";
+    const error = rejected ? `${rejected} ${rejected === 1 ? "EPUB does" : "EPUBs do"} not match an indexed edition.` : "";
+    $("book-status").textContent = [success, error].filter(Boolean).join(" ");
     await renderPassage();
   } catch (error) {
     $("book-status").textContent = error.message;

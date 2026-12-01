@@ -1,23 +1,20 @@
-"""Build an offline, text-free visualization index for this Hawkes EPUB."""
+"""Build the atlas from the five pinned Stone EPUBs without embedding narrative prose."""
 
 import argparse
 from collections import Counter
 import csv
-import hashlib
 from itertools import combinations
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import re
-from urllib.parse import unquote
 from xml.etree import ElementTree as XML
-from zipfile import ZipFile
+
+from editions import epub_xml, open_editions, paragraph_locators, spine_paths
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_EDITION = Path(
-    r"F:\Calibre\Calibre Portable\Calibre Library\Cao Xueqin"
-    r"\The Story of the Stone_ The Golden D (49)"
-)
+DEFAULT_LIBRARY = Path(r"F:\Calibre\Calibre Portable\Calibre Library\Cao Xueqin")
+DEFAULT_EDITION = DEFAULT_LIBRARY / "The Story of the Stone_ The Golden D (49)"
 PROSE_CLASSES = {
     "EB01BodyTextLineSpace", "EB02BodyTextFullOut", "EB03BodyTextIndented",
     "EB29BodyTextIndentLineSpace",
@@ -102,15 +99,9 @@ def load_family(characters, groups):
 
 
 def chapter_paths(book):
-    container = XML.fromstring(book.read("META-INF/container.xml"))
-    package_path = PurePosixPath(container.find(".//{*}rootfile").attrib["full-path"])
-    package = XML.fromstring(book.read(str(package_path)))
-    items = {item.attrib["id"]: unquote(item.attrib["href"])
-             for item in package.findall("{*}manifest/{*}item")}
-    for ref in package.findall("{*}spine/{*}itemref"):
-        href = items[ref.attrib["idref"]]
-        if match := re.fullmatch(r"chapter(\d{3})\.xhtml", PurePosixPath(href).name):
-            yield int(match[1]), str(package_path.parent / href)
+    for path in spine_paths(book):
+        if match := re.search(r"/chapter(\d{3})\.xhtml$", path):
+            yield int(match[1]), path
 
 
 def paragraph_text(element, line_break=" "):
@@ -162,7 +153,138 @@ def edition_errata(book, chapters):
     return rows
 
 
-def make_index(epub):
+def volume_one_chapters(book):
+    for number, path in chapter_paths(book):
+        root = XML.fromstring(book.read(path))
+        heading = root.find(".//{*}h2")
+        if heading is None or " ".join(heading.itertext()).strip() != f"Chapter {number}":
+            raise ValueError(f"Unexpected chapter heading in {path}")
+        body = root.find("{*}body")
+        title, title_anchor = chapter_title(body, number)
+        source_ids = {element.get("id") for element in body.iterfind(".//{*}p")}
+        prose = ((element.attrib["id"], element) for element in body.findall("{*}p")
+                 if element.get("class") in PROSE_CLASSES)
+        yield number, path, title, title_anchor, source_ids, prose
+
+
+def plain_text(node):
+    return " ".join(paragraph_text(node).split())
+
+
+def later_chapters(edition, book, entities):
+    for path in spine_paths(book):
+        member = path.rsplit("/", 1)[-1]
+        pattern = {2: r"text\d+\.html", 3: r"chapter\d+\.html",
+                   4: r"chapter\d{3}\.html", 5: r"chapter\d{3}\.html"}[edition.volume]
+        if not re.fullmatch(pattern, member):
+            continue
+        root = epub_xml(book, path, entities)
+        body = root.find("{*}body")
+        locators = dict(paragraph_locators(body))
+        locators_in_member = set(locators.values())
+        if len(locators_in_member) != len(locators):
+            raise ValueError(f"Duplicate paragraph locators in Volume {edition.volume}: {path}")
+        if edition.volume == 2:
+            for number, title, title_node, paragraphs in crab_flower_chapters(body, locators):
+                yield number, path, title, locators[title_node], locators_in_member, (
+                    (locators[node], node) for node in paragraphs)
+            continue
+
+        heading, title_node = list(body)[:2]
+        number = re.fullmatch(r"Chapter (\d+)", plain_text(heading), re.IGNORECASE)
+        if not number or heading.tag.rsplit("}", 1)[-1] != "h2":
+            raise ValueError(f"Cannot identify chapter in {path}")
+        number = int(number[1])
+        if edition.volume == 3:
+            title = plain_text(title_node).split(" And ")
+            paragraphs = warning_prose(body, number)
+        else:
+            italic = title_node.find("{*}em")
+            if italic is None or sum(node.tag.endswith("}br") for node in italic) != 1:
+                raise ValueError(f"Unexpected title break in chapter {number}")
+            title = [" ".join(part.split()) for part in paragraph_text(italic, "\0").split("\0")]
+            paragraphs = minford_prose(body, edition.volume)
+        if len(title) != 2 or not all(title):
+            raise ValueError(f"Unexpected title structure in chapter {number}")
+        yield number, path, title, locators[title_node], locators_in_member, ((locators[node], node) for node in paragraphs)
+
+
+def crab_flower_chapters(body, locators):
+    children = list(body)
+    starts = []
+    for offset, node in enumerate(children):
+        if node.tag.rsplit("}", 1)[-1] != "p":
+            continue
+        if node.get("height") != "4em" or node.get("align") != "center":
+            continue
+        heading = plain_text(node)
+        if match := re.fullmatch(r"Chapter (\d+)", heading, re.IGNORECASE):
+            starts.append((offset, int(match[1])))
+        elif heading == "Appendix I" and starts:
+            starts.append((offset, None))
+            break
+    for (offset, number), (stop, _) in zip(starts, [*starts[1:], (len(children), None)]):
+        if number is None:
+            break
+        title_node = children[offset + 1]
+        lines = [plain_text(node) for node in title_node.findall("{*}i")]
+        if len(lines) != (4 if number == 27 else 2):
+            raise ValueError(f"Unexpected title structure in chapter {number}")
+        title = lines if len(lines) == 2 else [" ".join(lines[:2]), " ".join(lines[2:])]
+        # The typographic prose is left aligned. A few chapter 50 verse lines and
+        # labels use the same alignment; the verified edition fixes their locators.
+        verse = {"e:936", "e:950", "e:1265", "e:1293", "e:1321"} if number == 50 else set()
+        paragraphs = (node for node in children[offset + 2:stop]
+                      if node in locators and node.get("align") == "left" and locators[node] not in verse)
+        yield number, title, title_node, paragraphs
+
+
+# Verse breaks and labels occasionally use a prose style in this EPUB.
+WARNING_DISPLAYS = {
+    64: {"27", "29", "30", "33", "34"},
+    70: {"24"},
+    76: {"69.1", "90"},
+    78: {str(number) for number in (6, 12, 18, 19, 21, 23, *range(29, 33),
+                                     *range(34, 38), *range(39, 43), *range(46, 50))},
+}
+
+
+def warning_prose(body, chapter):
+    displayed = WARNING_DISPLAYS.get(chapter, set())
+    for position, node in enumerate(body, 1):
+        if node.tag.endswith("}p"):
+            paragraphs = [(str(position), node)]
+        elif node.tag.endswith("}div") and node.get("class") == "indent":
+            paragraphs = [(f"{position}.{child}", paragraph) for child, paragraph in enumerate(node, 1)
+                          if paragraph.tag.endswith("}p")]
+        else:
+            continue
+        for position_key, paragraph in paragraphs:
+            if position_key in displayed or paragraph.get("class") not in {None, "noindent"}:
+                continue
+            if chapter == 76 and re.fullmatch(r"\S+:", plain_text(paragraph)):
+                continue
+            yield paragraph
+
+
+def minford_prose(body, volume):
+    headings = {"sto0000844", "sto0000851", "sto0001534", "sto0001542", "sto0001546"} if volume == 4 else set()
+    classes = PROSE_CLASSES | {"BodyTextIndentedLineSpace"}
+    for node in body:
+        if node.tag.endswith("}p"):
+            paragraphs = [node]
+        elif node.tag.endswith("}div") and node.get("class") == "section":
+            paragraphs = node.findall("{*}p")
+        elif node.tag.endswith("}div") and node.get("class") == "dialog":
+            yield from node.findall("{*}div[@class='speechgroup']/{*}div[@class='speech']/{*}p[@class='EB26SmallTextHangingIndent']")
+            continue
+        else:
+            continue
+        yield from (paragraph for paragraph in paragraphs if paragraph.get("class") in classes
+                    and paragraph.get("id") not in headings)
+
+
+def make_index(epubs, require_complete=False):
     groups, collections, characters, aliases, matcher = load_roster()
     family = load_family(characters, groups)
     poems = read_json("poems.json")
@@ -176,28 +298,30 @@ def make_index(epub):
     mentions = []
     pair_rows = []
     chapters = {}
-    with ZipFile(epub) as book:
-        for number, path in chapter_paths(book):
-            root = XML.fromstring(book.read(path))
-            heading = root.find(".//{*}h2")
-            if heading is None or " ".join(heading.itertext()).strip() != f"Chapter {number}":
-                raise ValueError(f"Unexpected chapter heading in {path}")
-            body = root.find("{*}body")
-            paragraph_ids = {element.get("id") for element in body.iterfind(".//{*}p")}
+    volumes = {}
+    entities = {}
+    for volume, (edition, book) in open_editions(epubs).items():
+        volumes[volume] = dict(title=edition.title, translator=edition.translator, sha256=edition.sha256,
+                               firstChapter=edition.first, lastChapter=edition.last)
+        indexed = []
+        entries = volume_one_chapters(book) if volume == 1 else later_chapters(edition, book, entities)
+        for number, path, title, title_anchor, paragraph_ids, prose in entries:
+            if number in chapters:
+                raise ValueError(f"Duplicate chapter {number} in Volume {volume}")
+            indexed.append(number)
             for poem in poems:
                 if poem["chapter"] == number and not set(poem["anchors"]) <= paragraph_ids:
                     raise ValueError(f"Poem points to an unknown EPUB anchor: {poem['id']}")
-            # Use this edition’s top-level prose classes. Verse/letters in blockquotes,
-            # chapter couplets, and notes are excluded; editorial divisions aren't scenes.
             paragraphs = []
             pairs = Counter()
-            for element in body.findall("{*}p"):
-                if element.get("class") not in PROSE_CLASSES:
-                    continue
+            seen = set()
+            for locator, element in prose:
                 text = " ".join(paragraph_text(element).split())
                 if not text:
                     continue
-                locator = element.attrib["id"]
+                if locator in seen or locator not in paragraph_ids:
+                    raise ValueError(f"Duplicate or unknown prose locator: Volume {volume}, chapter {number}#{locator}")
+                seen.add(locator)
                 paragraph_number = len(paragraphs) + 1
                 spans = []
                 blocked = [phrase.span() for phrase in NON_PERSON.finditer(text)]
@@ -208,22 +332,29 @@ def make_index(epub):
                     key = aliases[match.group()]
                     surface = text[start:end]
                     spans.append([key, start, end, surface])
-                    mentions.append([number, paragraph_number, locator, key, characters[key]["name"],
-                                     characters[key]["chinese"][0], groups[characters[key]["group"]][0],
-                                     surface, start, end])
+                    person = characters[key]
+                    chinese_name = person["chinese"][0] if person["chinese"] else ""
+                    mentions.append([number, paragraph_number, locator, key, person["name"],
+                                     chinese_name, groups[person["group"]][0], surface, start, end])
                 paragraphs.append([locator, spans])
                 pairs.update(combinations(sorted({span[0] for span in spans}), 2))
-            title, title_anchor = chapter_title(body, number)
-            chapters[number] = dict(path=path, title=title, titleAnchor=title_anchor,
+            if not paragraphs:
+                raise ValueError(f"No prose in Volume {volume}, chapter {number}")
+            chapters[number] = dict(volume=volume, path=path, title=title, titleAnchor=title_anchor,
                                     titleCorrected=number in TITLE_CORRECTIONS, paragraphs=paragraphs)
             pair_rows.extend([number, a, b, count] for (a, b), count in sorted(pairs.items()))
-        errata = edition_errata(book, chapters)
-    if list(chapters) != list(range(1, 27)):
-        raise ValueError("Expected chapters 1–26 in order; check your EPUB edition.")
+        if volume == 1:
+            errata = edition_errata(book, chapters)
+        book.close()
+        if indexed != list(range(edition.first, edition.last + 1)):
+            raise ValueError(f"Unexpected chapter order or coverage in Volume {volume}: {indexed}")
 
-    notes = read_json("reading-notes.json")
-    if {note[0] for note in notes} != chapters.keys():
-        raise ValueError("Expected interaction catalogue entries for every chapter")
+    notes = [note for note in read_json("reading-notes.json") if len(volumes) > 1 or note[0] <= 26]
+    covered = {note[0] for note in notes}
+    if not set(range(1, 27)) <= covered or not covered <= chapters.keys():
+        raise ValueError("Reading notes lack Volume I entries or cite an unknown chapter")
+    if require_complete and covered != chapters.keys():
+        raise ValueError(f"Missing catalogue chapters: {sorted(chapters.keys() - covered)}")
     prose_positions = {number: {paragraph[0]: position for position, paragraph in enumerate(chapter["paragraphs"])}
                        for number, chapter in chapters.items()}
     def check_note_range(number, start, end):
@@ -258,11 +389,8 @@ def make_index(epub):
                 raise ValueError(f"Untracked participant in reading note: {number}#{locator}: {person}")
         note_keys.add(key)
 
-    with epub.open("rb") as source:
-        digest = hashlib.file_digest(source, "sha256").hexdigest()
     data = dict(groups=groups, collections=collections, characters=characters, chapters=chapters,
-                notes=notes, family=family, poems=poems, errata=errata,
-                source=dict(filename=epub.name, sha256=digest))
+                notes=notes, family=family, poems=poems, errata=errata, volumes=volumes, entities=entities)
     return data, mentions, pair_rows
 
 
@@ -285,21 +413,25 @@ def note_csv_rows(notes):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("epub", nargs="?", type=Path, default=DEFAULT_EDITION,
-                        help="Hawkes Volume I EPUB or its Calibre folder")
+    parser.add_argument("sources", nargs="*", type=Path,
+                        help="EPUB files or folders containing the five pinned editions")
+    parser.add_argument("--output", type=Path, default=ROOT, help="Directory for the generated atlas and data")
+    parser.add_argument("--require-complete", action="store_true", help="Reject a build with uncatalogued chapters")
     args = parser.parse_args()
-    epub = args.epub
-    if epub.is_dir():
-        files = list(epub.glob("*.epub"))
-        if len(files) != 1:
-            parser.error(f"Expected one EPUB in {epub}, found {len(files)}")
-        epub = files[0]
-    if not epub.is_file():
-        parser.error(f"EPUB not found: {epub}")
+    epubs = []
+    for source in args.sources or [DEFAULT_LIBRARY]:
+        if source.is_dir():
+            epubs.extend(source.rglob("*.epub"))
+        elif source.is_file():
+            epubs.append(source)
+        else:
+            parser.error(f"Source not found: {source}")
+    if not epubs:
+        parser.error("No EPUB files found")
 
-    data, mentions, pairs = make_index(epub)
-    output = ROOT / "data"
-    output.mkdir(exist_ok=True)
+    data, mentions, pairs = make_index(epubs, require_complete=args.require_complete)
+    output = args.output / "data"
+    output.mkdir(parents=True, exist_ok=True)
     write_csv(output / "mentions.csv",
               ["chapter", "prose_paragraph", "epub_anchor", "character_id", "hawkes_name",
                "chinese_name", "group", "matched_text", "start", "end"], mentions)
@@ -310,8 +442,9 @@ def main():
                 person["description"], " / ".join(person["aliases"]), person.get("referenceOnly", False),
                 " / ".join(label for label, people in data["collections"].values() if key in people)]
                for key, person in data["characters"].items()))
-    write_csv(output / "chapters.csv", ["chapter", "title_part_one", "title_part_two", "epub_document"],
-              ([number, *chapter["title"], chapter["path"]] for number, chapter in data["chapters"].items()))
+    write_csv(output / "chapters.csv", ["chapter", "title_part_one", "title_part_two", "epub_document", "volume"],
+              ([number, *chapter["title"], chapter["path"], chapter["volume"]]
+               for number, chapter in data["chapters"].items()))
     write_csv(output / "family.csv", ["family_id", "relationship", "parent_or_partner_ids", "child_ids"],
               ([key, kind, " / ".join(parents), " / ".join(children)]
                for key, (parents, children, kind) in data["family"]["families"].items()))
@@ -327,7 +460,7 @@ def main():
     styles = (ROOT / "explorer.css").read_text(encoding="utf-8")
     html = template.replace("/* EXPLORER_STYLES */", styles).replace("/* EXPLORER_SCRIPT */", script)
     html = html.replace("<!-- CORPUS_DATA -->", payload.replace("<", "\\u003c"))
-    (ROOT / "index.html").write_text(html, encoding="utf-8", newline="\n")
+    (args.output / "index.html").write_text(html, encoding="utf-8", newline="\n")
     paragraphs = sum(len(chapter["paragraphs"]) for chapter in data["chapters"].values())
     print(f"Built index.html: {len(data['chapters'])} chapters, {paragraphs:,} prose paragraphs, "
           f"{len({row[3] for row in mentions})} named characters, {len(mentions):,} alias matches.")

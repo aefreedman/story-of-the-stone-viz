@@ -3,7 +3,7 @@ function openTimelineChapter(chapter, focus, partner = state.partner) {
   if ($("passage-dialog").open) $("passage-dialog").close();
   if (state.compare === chapter) state.compare = state.chapter;
   state.chapter = chapter;
-  state.wholeVolume = false;
+  state.volumeScope = null;
   state.view = "timeline";
   setPair(focus, partner);
   $("tab-timeline").focus({ preventScroll: true });
@@ -47,8 +47,28 @@ function renderVolume() {
   panel.append(legend);
   const frame = element("div", "volume-scroll");
   const table = element("table", "volume-table");
+  table.style.minWidth = `${155 + chapterNumbers.length * 26}px`;
   table.setAttribute("aria-label", perHundred ? "Named paragraphs per 100, by character and chapter" : "Named paragraphs by character and chapter");
-  const header = table.createTHead().insertRow();
+  const characterColumn = element("colgroup");
+  characterColumn.append(element("col", "volume-character-column"));
+  table.append(characterColumn);
+  for (const volume of volumeNumbers) {
+    const chapterColumns = element("colgroup");
+    chapterColumns.span = chaptersInVolume(volume).length;
+    table.append(chapterColumns);
+  }
+  const headingRows = table.createTHead();
+  if (volumeNumbers.length > 1) {
+    const volumeRow = headingRows.insertRow();
+    volumeRow.append(element("th"));
+    for (const volume of volumeNumbers) {
+      const heading = element("th", "volume-group", `Volume ${volume}`);
+      heading.colSpan = chaptersInVolume(volume).length;
+      heading.scope = "colgroup";
+      volumeRow.append(heading);
+    }
+  }
+  const header = headingRows.insertRow();
   header.append(element("th", "", "Character"));
   for (const chapter of numbers) {
     const heading = element("th", "", chapter);

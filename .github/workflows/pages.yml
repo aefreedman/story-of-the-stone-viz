@@ -25,6 +25,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Stage the public atlas
         run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          site = Path('index.html').read_text(encoding='utf-8')
+          payload = site.split('<script type="application/json" id="corpus">', 1)[1].split('</script>', 1)[0]
+          atlas = json.loads(payload)
+          if {int(chapter) for chapter in atlas['chapters']} != {note[0] for note in atlas['notes']}:
+              raise SystemExit('Refusing to deploy an atlas preview with uncatalogued chapters.')
+          PY
           mkdir site
           cp index.html site/index.html
           touch site/.nojekyll

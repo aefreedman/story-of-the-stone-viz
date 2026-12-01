@@ -1,15 +1,20 @@
 // Read source excerpts only from the verified local EPUB.
-function bookDocument(path) {
-  if (!state.bookDocuments.has(path)) {
-    const promise = state.book.read(path).then((xml) => {
-      const doc = new DOMParser().parseFromString(xml, "application/xhtml+xml");
+function bookDocument(volume, path) {
+  const key = `${volume}/${path}`;
+  if (!state.bookDocuments.has(key)) {
+    const book = state.books.get(volume);
+    if (!book) return Promise.reject(new Error(`Open the indexed EPUB for Volume ${volume}.`));
+    const promise = book.read(path).then((xml) => {
+      const normalized = xml.replace(/&([A-Za-z][A-Za-z0-9]+);/g,
+        (source, entity) => Object.hasOwn(data.entities, entity) ? data.entities[entity] : source);
+      const doc = new DOMParser().parseFromString(normalized, "application/xhtml+xml");
       const body = doc.getElementsByTagNameNS("*", "body")[0];
-      if (!body || doc.querySelector("parsererror")) throw new Error(`Could not read ${path} as EPUB XHTML.`);
+      if (!body || doc.querySelector("parsererror")) throw new Error(`Could not read Volume ${volume}, ${path} as EPUB XHTML.`);
       return body;
     });
-    state.bookDocuments.set(path, promise);
+    state.bookDocuments.set(key, promise);
   }
-  return state.bookDocuments.get(path);
+  return state.bookDocuments.get(key);
 }
 
 function erratumExcerpt(location) {
@@ -22,14 +27,14 @@ function erratumExcerpt(location) {
   function load() {
     if (requested) return;
     requested = true;
-    if (!state.book) {
+    if (!state.books.has(1)) {
       if ($("book-status").textContent) content.append(element("p", "small muted", $("book-status").textContent));
       content.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
       return;
     }
     const status = element("p", "small muted", "Loading excerpt…");
     content.append(status);
-    void bookDocument(path).then((body) => {
+    void bookDocument(1, path).then((body) => {
       const source = body.ownerDocument.getElementById(anchor);
       if (!source || !body.contains(source)) throw new Error("The excerpt was not found in this EPUB.");
       status.replaceWith(element("blockquote", "", flattenParagraph(source).trim()));
