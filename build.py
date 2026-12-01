@@ -436,6 +436,18 @@ def main():
               ["chapter", "prose_paragraph", "epub_anchor", "character_id", "hawkes_name",
                "chinese_name", "group", "matched_text", "start", "end"], mentions)
     write_csv(output / "pairs.csv", ["chapter", "character_a", "character_b", "shared_paragraphs"], pairs)
+    volumes = data["volumes"]
+    chapters = data["chapters"]
+    paragraphs_by_volume = Counter()
+    for chapter in chapters.values():
+        paragraphs_by_volume[chapter["volume"]] += len(chapter["paragraphs"])
+    matches_by_volume = Counter(chapters[mention[0]]["volume"] for mention in mentions)
+    notes_by_volume = Counter(chapters[note[0]]["volume"] for note in data["notes"])
+    write_csv(output / "volumes.csv",
+              ["volume", "title", "translator", "first_chapter", "last_chapter", "prose_paragraphs", "name_matches", "reading_notes"],
+              ([number, volume["title"], volume["translator"], volume["firstChapter"], volume["lastChapter"],
+                paragraphs_by_volume[number], matches_by_volume[number], notes_by_volume[number]]
+               for number, volume in volumes.items()))
     write_csv(output / "characters.csv",
               ["character_id", "hawkes_name", "chinese_names", "group", "description", "matched_aliases", "reference_only", "categories"],
               ([key, person["name"], " / ".join(person["chinese"]), data["groups"][person["group"]][0],
