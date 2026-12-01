@@ -63,19 +63,27 @@ def load_roster():
 
 def load_later_cast(characters, groups):
     names = []
+    seen = set()
     for item in read_json("later-cast.json"):
         key, name, group, description = (item[field] for field in ("id", "name", "group", "description"))
-        if key in characters or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or group not in groups:
+        if key in seen or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or group not in groups:
             raise ValueError(f"Invalid later cast ID or group: {key}")
-        aliases = []
+        if not name.strip() or not description.strip():
+            raise ValueError(f"Later cast entry lacks a name or description: {key}")
+        seen.add(key)
+        person = characters.get(key)
+        if person and (person["name"] != name or person["group"] != group):
+            raise ValueError(f"Later alias extension changed a reviewed name or group: {key}")
+        aliases = person["aliases"] if person else []
         for alias, first, last in item["matches"]:
             if not alias.strip() or not 27 <= first <= last <= 120:
                 raise ValueError(f"Invalid scope for later cast alias: {key}, {alias}")
             names.append((alias.translate(NAME_PUNCTUATION), key, first, last))
             if alias not in aliases:
                 aliases.append(alias)
-        characters[key] = dict(name=name, chinese=item["chinese"], group=group,
-                               description=description, aliases=aliases)
+        if not person:
+            characters[key] = dict(name=name, chinese=item["chinese"], group=group,
+                                   description=description, aliases=aliases)
     return names
 
 
