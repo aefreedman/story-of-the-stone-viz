@@ -13,6 +13,7 @@ const state = {
   compare: null,
   volumeScope: null,
   notesKind: "",
+  openNoteChapters: new Map(),
   setPeople: ["bao-yu", "dai-yu", "bao-chai", ""],
   setMask: 7,
   focus: "dai-yu",
@@ -464,8 +465,13 @@ function renderNotes(chapterList) {
         details.append(...entries.map(renderNoteEntry));
         updateActivePassages();
       };
-      details.open = chapter === state.passage?.chapter || chapter === state.chapter && state.volumeScope !== "all";
-      details.addEventListener("toggle", populate);
+      const defaultOpen = chapter === state.passage?.chapter || chapter === state.chapter && state.volumeScope !== "all";
+      details.open = state.openNoteChapters.get(chapter) ?? defaultOpen;
+      details.addEventListener("toggle", () => {
+        if (!details.isConnected) return;
+        state.openNoteChapters.set(chapter, details.open);
+        populate();
+      });
       populate();
       section = details;
     } else {

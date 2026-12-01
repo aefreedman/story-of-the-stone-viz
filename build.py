@@ -39,7 +39,7 @@ def load_roster():
     roster = read_json("roster.json")
     chinese = read_json("chinese-names.json")
     characters = {}
-    aliases = {}
+    base_aliases = {}
     for key, name, group, description, *other_names in roster["characters"]:
         if key in characters or group not in roster["groups"]:
             raise ValueError(f"Invalid character ID or group: {key}")
@@ -48,27 +48,68 @@ def load_roster():
                                description=description, aliases=names)
         for alias in names:
             normalized = alias.translate(NAME_PUNCTUATION)
-            if normalized in aliases:
+            if normalized in base_aliases:
                 raise ValueError(f"Alias must be unique: {alias}")
-            aliases[normalized] = key
+            base_aliases[normalized] = key
     if characters.keys() != chinese.keys():
         raise ValueError("Chinese names and roster must have the same IDs")
-    # Consume the longest whole name first (e.g. Zhou Rui’s wife, not Zhou Rui).
-    alternatives = "|".join(re.escape(alias) for alias in sorted(aliases, key=len, reverse=True))
+    later_aliases = load_later_cast(characters, roster["groups"])
     collections = roster["collections"]
     for key, (_, people) in collections.items():
         if key in roster["groups"] or len(people) != len(set(people)) or not set(people) <= characters.keys():
             raise ValueError(f"Invalid category: {key}")
-    return roster["groups"], collections, characters, aliases, re.compile(rf"(?<![\w-])(?:{alternatives})(?![\w-])")
+    return roster["groups"], collections, characters, base_aliases, later_aliases
+
+
+def load_later_cast(characters, groups):
+    names = []
+    for item in read_json("later-cast.json"):
+        key, name, group, description = (item[field] for field in ("id", "name", "group", "description"))
+        if key in characters or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or group not in groups:
+            raise ValueError(f"Invalid later cast ID or group: {key}")
+        aliases = []
+        for alias, first, last in item["matches"]:
+            if not alias.strip() or not 27 <= first <= last <= 120:
+                raise ValueError(f"Invalid scope for later cast alias: {key}, {alias}")
+            names.append((alias.translate(NAME_PUNCTUATION), key, first, last))
+            if alias not in aliases:
+                aliases.append(alias)
+        characters[key] = dict(name=name, chinese=item["chinese"], group=group,
+                               description=description, aliases=aliases)
+    return names
+
+
+def name_matchers(base_aliases, later_aliases):
+    """Scope later aliases narrowly without changing the reviewed Volume I index."""
+    selectors = {}
+    cache = {}
+    for chapter in range(1, 121):
+        aliases = dict(base_aliases)
+        for name, person, first, last in later_aliases:
+            if first <= chapter <= last:
+                if name in aliases and aliases[name] != person:
+                    raise ValueError(f"Ambiguous alias in chapter {chapter}: {name}")
+                aliases[name] = person
+        key = tuple(aliases.items())
+        if key not in cache:
+            # Prefer the longest whole name (e.g. Zhou Rui’s wife, not Zhou Rui).
+            alternatives = "|".join(re.escape(alias) for alias in sorted(aliases, key=len, reverse=True))
+            cache[key] = (aliases, re.compile(rf"(?<![\w-])(?:{alternatives})(?![\w-])"))
+        selectors[chapter] = cache[key]
+    return selectors
 
 
 def load_family(characters, groups):
     family = read_json("family.json")
     for key, (name, chinese, group, description) in family.pop("people").items():
-        if key in characters or group not in groups:
-            raise ValueError(f"Invalid genealogy-only entry: {key}")
-        characters[key] = dict(name=name, chinese=[chinese] if chinese else [], group=group,
-                               description=description, aliases=[], referenceOnly=True)
+        if group not in groups:
+            raise ValueError(f"Invalid genealogy entry: {key}")
+        if key in characters:
+            if characters[key]["name"] != name or characters[key]["group"] != group:
+                raise ValueError(f"Promoted genealogy entry changed name or group: {key}")
+        else:
+            characters[key] = dict(name=name, chinese=[chinese] if chinese else [], group=group,
+                                   description=description, aliases=[], referenceOnly=True)
     families = family["families"]
     for key, (parents, children, kind) in families.items():
         people = parents + children
@@ -285,7 +326,8 @@ def minford_prose(body, volume):
 
 
 def make_index(epubs, require_complete=False):
-    groups, collections, characters, aliases, matcher = load_roster()
+    groups, collections, characters, base_aliases, later_aliases = load_roster()
+    matchers = name_matchers(base_aliases, later_aliases)
     family = load_family(characters, groups)
     poems = read_json("poems.json")
     poem_ids = set()
@@ -315,6 +357,7 @@ def make_index(epubs, require_complete=False):
             paragraphs = []
             pairs = Counter()
             seen = set()
+            aliases, matcher = matchers[number]
             for locator, element in prose:
                 text = " ".join(paragraph_text(element).split())
                 if not text:
