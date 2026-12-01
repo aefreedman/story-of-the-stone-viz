@@ -1151,9 +1151,18 @@ function renderEvidence() {
   const related = notesForPeople(scope, people);
   if (related.length && state.view !== "notes") {
     const excerpts = element("div", "evidence-notes");
-    excerpts.append(element("h3", "evidence-subtitle", `Reading notes · ${related.length}`));
-    excerpts.append(...related.slice(0, 8).map((entry) => noteCitations(entry, true)));
-    if (related.length > 8 && !["volume", "echoes"].includes(state.view)) {
+    let listed = Math.min(related.length, 8);
+    if (partner) {
+      const attributed = related.filter((entry) => entry[2] !== "scene");
+      const scenes = related.filter((entry) => entry[2] === "scene");
+      listed = Math.min(attributed.length, 6) + Math.min(scenes.length, 2);
+      if (attributed.length) excerpts.append(element("h3", "evidence-subtitle", `Attributed notes · ${attributed.length}`),
+        ...attributed.slice(0, 6).map((entry) => noteCitations(entry, true)));
+      if (scenes.length) excerpts.append(element("h3", "evidence-subtitle", `Scene context · ${scenes.length}`),
+        ...scenes.slice(0, 2).map((entry) => noteCitations(entry, true)));
+    } else excerpts.append(element("h3", "evidence-subtitle", `Reading notes · ${related.length}`),
+      ...related.slice(0, 8).map((entry) => noteCitations(entry, true)));
+    if (related.length > listed && !["volume", "echoes"].includes(state.view)) {
       excerpts.append(button("Open notes for selected cast", "text-button small", () => {
         $("notes-selected").checked = true;
         openView("notes");
