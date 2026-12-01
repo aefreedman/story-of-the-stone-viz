@@ -1,12 +1,26 @@
 // Across-chapter views use the same paragraph-level index as the timeline.
-function openTimelineChapter(chapter, focus, partner = "") {
+function openTimelineChapter(chapter, focus, partner = state.partner) {
+  if ($("passage-dialog").open) $("passage-dialog").close();
+  if (state.compare === chapter) state.compare = state.chapter;
   state.chapter = chapter;
-  state.compare = null;
   state.wholeVolume = false;
   state.view = "timeline";
   setPair(focus, partner);
   $("tab-timeline").focus({ preventScroll: true });
   document.querySelector(".view-bar").scrollIntoView({ block: "start" });
+}
+
+function inspectVolumeCell(chapter, person, table) {
+  state.volumeCell = { person, chapter };
+  if (state.passage && !passageFitsInvestigation(state.passage)) resetEvidence();
+  for (const control of table.querySelectorAll(".volume-cell")) {
+    control.setAttribute("aria-pressed", String(control.dataset.person === person && Number(control.dataset.chapter) === chapter));
+  }
+  renderEvidence();
+  updateActivePassages();
+  void renderPassage();
+  if (compactReader) openPassageReader();
+  else revealEvidence();
 }
 
 function renderVolume() {
@@ -18,7 +32,7 @@ function renderVolume() {
       if (!firstChapter.has(person)) firstChapter.set(person, chapter);
     }
   }
-  const people = [...firstChapter.keys()].filter(matchesFilters).sort((a, b) =>
+  const people = [...firstChapter.keys()].sort((a, b) =>
     firstChapter.get(a) - firstChapter.get(b) || characters[a].name.localeCompare(characters[b].name));
   const perHundred = $("volume-metric").value === "rate";
   const thresholds = perHundred ? [2, 5, 10, 20] : [5, 10, 20, 40];
@@ -31,12 +45,6 @@ function renderVolume() {
     legend.append(swatch);
   });
   panel.append(legend);
-  if (!people.length) {
-    panel.append(element("p", "empty", "No tracked characters match these filters."));
-    return panel;
-  }
-  const detail = element("p", "volume-detail small muted", "Select a cell to open the chapter timeline.");
-  panel.append(detail);
   const frame = element("div", "volume-scroll");
   const table = element("table", "volume-table");
   table.setAttribute("aria-label", perHundred ? "Named paragraphs per 100, by character and chapter" : "Named paragraphs by character and chapter");
@@ -51,13 +59,14 @@ function renderVolume() {
   }
   const body = table.createTBody();
   const controls = [];
-  const active = state.volumeCell || { person: state.focus, chapter: state.chapter };
+  const active = state.volumeCursor || state.volumeCell || { person: state.focus, chapter: state.chapter };
   const startRow = Math.max(0, people.indexOf(active.person));
   const startColumn = Math.max(0, numbers.indexOf(active.chapter));
   for (const [rowIndex, person] of people.entries()) {
     const row = body.insertRow();
     const heading = element("th");
     heading.scope = "row";
+    if (person === state.focus || person === state.partner) row.classList.add("pinned");
     heading.append(nameButton(person, () => {
       setPair(person);
       $("chart").querySelector(`.volume-table [data-character="${person}"]`)?.focus({ preventScroll: true });
@@ -72,19 +81,20 @@ function renderVolume() {
       const level = count ? 1 + thresholds.filter((threshold) => value >= threshold).length : 0;
       const caption = `${characters[person].name} · Ch. ${chapter}: ${count} of ${paragraphs} prose paragraphs (${rate.toFixed(1)} per 100)`;
       const cell = row.insertCell();
-      const control = button("", "volume-cell", () => openTimelineChapter(chapter, person));
+      const control = button("", "volume-cell", () => inspectVolumeCell(chapter, person, table));
+      control.dataset.person = person;
+      control.dataset.chapter = chapter;
+      control.setAttribute("aria-pressed", String(state.volumeCell?.person === person && state.volumeCell?.chapter === chapter));
       control.tabIndex = rowIndex === startRow && column === startColumn ? 0 : -1;
       control.dataset.row = rowIndex;
       control.dataset.column = column;
       control.dataset.level = level;
       control.title = caption;
       control.setAttribute("aria-label", caption);
-      control.addEventListener("pointerenter", () => { detail.textContent = caption; });
       control.addEventListener("focus", () => {
         table.querySelector('.volume-cell[tabindex="0"]')?.setAttribute("tabindex", "-1");
         control.tabIndex = 0;
-        state.volumeCell = { person, chapter };
-        detail.textContent = caption;
+        state.volumeCursor = { person, chapter };
       });
       cell.append(control);
       rowControls.push(control);
@@ -115,8 +125,9 @@ function renderPairHistory() {
   const partner = state.partner;
   const counts = numbers.map((chapter) => positions(chapter, focus, partner).length);
   const max = Math.max(1, ...counts);
-  details.append(element("p", "small muted", `${characters[focus].name} + ${characters[partner].name} · 0–${max} shared paragraphs per chapter`));
   const frame = element("div", "pair-history-scroll");
+  frame.setAttribute("role", "region");
+  frame.setAttribute("aria-label", `${characters[focus].name} and ${characters[partner].name}: 0–${max} co-mentions per chapter`);
   const series = element("div", "pair-series");
   for (const [offset, chapter] of numbers.entries()) {
     const count = counts[offset];

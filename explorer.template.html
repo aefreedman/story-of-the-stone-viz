@@ -31,6 +31,7 @@
           <button type="button" id="tab-family" data-view="family" aria-pressed="false" aria-controls="view-panel">Family tree</button>
           <button type="button" id="tab-poems" data-view="poems" aria-pressed="false" aria-controls="view-panel">Poems</button>
           <button type="button" id="tab-errata" data-view="errata" aria-pressed="false" aria-controls="view-panel">Errata</button>
+          <button type="button" id="tab-sources" data-view="sources" aria-pressed="false" aria-controls="view-panel">Sources &amp; methods</button>
         </nav>
         <details class="display" id="display-settings">
           <summary>Page width</summary>
@@ -42,36 +43,49 @@
         </details>
       </div>
 
-      <div id="chapter-controls">
-        <section class="scope" aria-label="Chapter and character selection">
-          <label for="analysis-scope" id="analysis-scope-control">Scope<select id="analysis-scope">
-            <option value="chapters">Selected chapters</option><option value="volume">Whole volume</option>
-          </select></label>
-          <label for="chapter" class="chapter-picker">Chapter<select id="chapter"></select></label>
-          <label for="compare" class="chapter-picker" id="compare-picker">Compare with<select id="compare"></select></label>
-          <label for="focus" class="pair-control">Focus character<select id="focus"></select></label>
-          <label for="partner" class="pair-control">Pair with<select id="partner"></select></label>
-        </section>
-        <section class="chapter-headings" id="active-chapter-headings" aria-label="Hawkes’s chapter titles">
-          <div id="chapter-headings"></div>
-          <button type="button" id="browse-chapters" class="text-button">Browse chapter titles</button>
-        </section>
-      </div>
-      <dialog id="chapter-directory" aria-labelledby="chapter-directory-title">
-        <div class="directory-heading">
-          <h2 id="chapter-directory-title">Chapter titles</h2>
-          <form method="dialog"><button class="small-button" aria-label="Close chapter titles" autofocus>Close</button></form>
+      <dialog id="chapter-directory" class="picker-dialog" aria-labelledby="chapter-directory-title">
+        <div class="directory-heading chapter-picker-heading">
+          <div class="picker-title-row">
+            <h2 id="chapter-directory-title">Chapters</h2>
+            <form method="dialog"><button class="small-button" autofocus>Close</button></form>
+          </div>
+          <div class="scope-actions" id="chapter-picker-actions">
+            <button type="button" id="whole-volume" class="small-button" aria-pressed="false">Whole volume</button>
+            <button type="button" id="clear-compare" class="text-button small" hidden>Clear comparison</button>
+          </div>
         </div>
         <div id="chapter-list" class="chapter-list"></div>
+      </dialog>
+      <dialog id="cast-picker" class="picker-dialog" aria-labelledby="cast-picker-title">
+        <div class="directory-heading cast-picker-heading">
+          <div class="picker-title-row">
+            <h2 id="cast-picker-title">Choose from Cast</h2>
+            <form method="dialog"><button class="small-button">Close</button></form>
+          </div>
+          <div id="picker-filter-slot"></div>
+        </div>
+        <div id="cast-picker-list" class="chapter-list"></div>
+      </dialog>
+      <button type="button" id="open-passages" class="small-button mobile-passages" aria-haspopup="dialog" hidden>Passages</button>
+      <dialog id="passage-dialog" class="picker-dialog" aria-labelledby="passage-dialog-title">
+        <div class="directory-heading">
+          <h2 id="passage-dialog-title">Passage reader</h2>
+          <form method="dialog"><button class="small-button" autofocus>Close</button></form>
+        </div>
+        <div id="mobile-evidence-slot"></div>
       </dialog>
 
       <div class="workspace" id="workspace">
         <section id="view-panel" class="panel viz" aria-labelledby="tab-timeline">
           <div id="view-controls" class="view-controls">
-            <div id="filters" class="filters">
-              <input id="search" type="search" aria-label="Find a character" placeholder="Find a name">
-              <select id="group" aria-label="Category"><option value="">All categories</option></select>
-              <select id="tag-filter" aria-label="Personal tags"><option value="">All my tags</option></select>
+            <button type="button" id="scope-choice" class="small-button picker-trigger" aria-haspopup="dialog" aria-controls="chapter-directory"></button>
+            <div id="cast-filter-slot">
+              <div id="filters" class="filters">
+                <input id="search" type="search" aria-label="Find a character" placeholder="Find a name or alias">
+                <select id="group" aria-label="Cast category"><option value="">All categories</option></select>
+                <select id="tag-filter" aria-label="Personal tags"><option value="">All my tags</option></select>
+                <button type="button" id="clear-cast-filters" class="text-button small" hidden>Clear filters</button>
+              </div>
             </div>
             <label id="matrix-options" for="matrix-language" hidden>Column names<select id="matrix-language">
               <option value="both">English + 中文</option><option value="english">English</option><option value="chinese">中文</option>
@@ -79,12 +93,16 @@
             <label id="volume-options" for="volume-metric" hidden>Scale<select id="volume-metric">
               <option value="rate">Per 100 paragraphs</option><option value="count">Paragraph count</option>
             </select></label>
-          </div>
-          <div id="notes-controls" class="notes-controls" hidden>
-            <input id="notes-query" type="search" aria-label="Search reading notes" placeholder="Search names or notes">
-            <label for="notes-kind">Type<select id="notes-kind">
-              <option value="">All types</option><option value="speech">Speech</option><option value="action">Action</option><option value="about">Spoken about</option>
-            </select></label>
+            <div id="notes-controls" class="notes-controls" hidden>
+              <input id="notes-query" type="search" aria-label="Search reading notes" placeholder="Search notes">
+              <div id="notes-kind" class="segmented" role="group" aria-label="Reading note type">
+                <button type="button" data-type="" aria-pressed="true">All types</button>
+                <button type="button" data-type="speech" aria-pressed="false">Speech</button>
+                <button type="button" data-type="action" aria-pressed="false">Action</button>
+                <button type="button" data-type="about" aria-pressed="false">About</button>
+                <button type="button" data-type="scene" aria-pressed="false">Scene</button>
+              </div>
+            </div>
           </div>
           <div id="poem-controls" class="poem-controls" hidden>
             <label for="poem-select">Poem<select id="poem-select"></select></label>
@@ -98,34 +116,46 @@
 
         <aside class="rail" id="rail" aria-label="Cast and evidence">
           <section class="panel dossier" id="dossier" aria-labelledby="cast-title">
-            <h2 id="cast-title"></h2>
+            <div class="dossier-heading">
+              <h2 id="cast-title"><button type="button" id="focus-choice" class="dossier-person picker-trigger" aria-haspopup="dialog" aria-controls="cast-picker">Choose from Cast</button></h2>
+              <button type="button" id="clear-people" class="small-button" hidden aria-label="Clear cast selection">×</button>
+            </div>
+            <div class="dossier-controls">
+              <div class="selection-chip" id="partner-control" hidden>
+                <button type="button" id="partner-choice" class="small-button picker-trigger" aria-haspopup="dialog" aria-controls="cast-picker">Pair with…</button>
+                <button type="button" id="clear-partner" class="chip-clear" hidden aria-label="Clear partner">×</button>
+              </div>
+              <label id="notes-people-filter" hidden><input type="checkbox" id="notes-selected"> Filter notes to this cast</label>
+            </div>
             <div id="cast-details"></div>
             <div id="cast-family"></div>
             <form id="tag-form" class="tag-form">
               <label for="tag-input" class="eyebrow">MY TAGS</label>
               <div id="tag-list" class="tag-list"></div>
               <div class="tag-input-row"><input id="tag-input" maxlength="40" placeholder="e.g. outsider"><button>Add</button></div>
-              <p id="tag-status" role="status" class="small muted">Personal tags don’t affect counts.</p>
+              <p id="tag-status" role="status" class="small muted"></p>
             </form>
           </section>
-
-          <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
-            <h2 id="evidence-title">Passages</h2>
-            <p id="book-status" class="small muted" role="status">Open the indexed EPUB to read passages here.</p>
-            <div id="passage" aria-live="polite"></div>
-            <div id="evidence-list"></div>
-          </section>
+          <div id="evidence-slot">
+            <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
+              <h2 id="evidence-title">Passages</h2>
+              <div class="evidence-actions" id="evidence-actions"></div>
+              <p id="book-status" class="small muted" role="status"></p>
+              <div id="passage" aria-live="polite"></div>
+              <div id="evidence-list"></div>
+            </section>
+          </div>
         </aside>
       </div>
-      <footer class="footer">
-        <details>
-          <summary>Sources and editorial choices</summary>
+      <template id="sources-content">
+        <article class="sources-view">
+          <h2>Sources &amp; methods</h2>
           <p><strong>From the book:</strong> David Hawkes’s translation of Cao Xueqin’s <i>The Story of the Stone</i>, Vol. I, <i>The Golden Days</i> (Penguin). The chapter headings are Hawkes’s, with line breaks normalized and a few obvious EPUB typos corrected. Passages are read directly from your EPUB.</p>
-          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes catalogue attributable exchanges involving the tracked cast; ambiguous and untracked participants are not assigned.</p>
+          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes distinguish attributable exchanges from scene observations. Scene names do not imply a directed exchange; supporting citations are shown separately from the main passage.</p>
           <p><strong>Poems:</strong> each entry cites its Chinese edition. The Chinese text and Hawkes’s translation are matched by passage, not line by line.</p>
-          <p><strong>How counts work:</strong> one mark per paragraph containing a matched Hawkes name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. Personal tags are separate from the book and the counts.</p>
-        </details>
-      </footer>
+          <p><strong>How counts work:</strong> one mark per paragraph containing a matched Hawkes name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. The whole-volume timeline scales chapters by their prose paragraph counts. Personal tags are separate from the book and the counts.</p>
+        </article>
+      </template>
     </main>
   </div>
   <div id="character-tooltip" class="character-tooltip" role="tooltip" hidden></div>

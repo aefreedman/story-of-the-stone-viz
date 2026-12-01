@@ -9,8 +9,7 @@ const state = {
   chapter: 3,
   compare: null,
   wholeVolume: false,
-  echoBase: 1,
-  echoCompare: null,
+  notesKind: "",
   setPeople: ["bao-yu", "dai-yu", "bao-chai", ""],
   setMask: 7,
   focus: "dai-yu",
@@ -20,11 +19,13 @@ const state = {
   poem: poems[0]?.id,
   errataOpen: new Set(),
   volumeCell: null,
+  volumeCursor: null,
   showPairHistory: false,
   showAllRows: false,
   showAllEvidence: false,
-  evidenceChapter: null,
+  openEvidenceChapters: new Set(),
   passage: null,
+  showPassageContext: true,
   book: null,
   bookDocuments: new Map(),
   passages: new Map(),
@@ -37,7 +38,11 @@ try {
     Object.hasOwn(characters, key) && Array.isArray(tags) && tags.every((tag) => typeof tag === "string")));
 } catch { /* Local storage is optional. */ }
 
-const noteTypes = { about: "Spoken about", action: "Action", speech: "Speech" };
+const noteTypes = { about: "About", action: "Action", speech: "Speech", scene: "Scene" };
+
+function notePeople([, , kind, actor, target]) {
+  return kind === "scene" ? actor : [actor, target];
+}
 
 function element(tag, className = "", text) {
   const node = document.createElement(tag);
@@ -68,10 +73,6 @@ function chapterLabel(number) {
   return `Chapter ${number}`;
 }
 
-function chapterOption(number) {
-  return new Option(`${chapterLabel(number)} — ${chapters[number].title.join(" / ")}`, number);
-}
-
 function titleLines(number) {
   const lines = element("span", "title-lines");
   lines.append(...chapters[number].title.map((line) => element("span", "", line)));
@@ -85,57 +86,60 @@ function setChapter(number, compare = false) {
     if (number === state.compare) state.compare = state.chapter;
     state.chapter = number;
   }
-  resetEvidence();
-  render();
+  refreshInvestigation();
 }
 
-function renderChapterHeadings() {
-  const scope = chapterViewport() && !wholeVolumeScope() ? chartScope() : [];
-  const headings = scope.map((number) => {
-    const heading = element("div", "chapter-heading");
-    const indexLabel = element("div", "chapter-label");
-    indexLabel.append(element("strong", "eyebrow", chapterLabel(number)));
-    if (chapters[number].titleCorrected) {
-      const link = button("Erratum", "text-button small", () => {
-        $("tab-errata").click();
-        const entry = $(`erratum-${chapters[number].titleAnchor}`);
-        entry?.focus({ preventScroll: true });
-        entry?.scrollIntoView({ block: "nearest" });
-      });
-      link.setAttribute("aria-label", `See the chapter ${number} title correction`);
-      indexLabel.append(link);
-    }
-    heading.append(indexLabel, titleLines(number));
-    return heading;
-  });
-  $("chapter-headings").replaceChildren(...headings);
-}
-
-function populateChapterDirectory() {
+function openChapterDirectory() {
   const dialog = $("chapter-directory");
-  for (const number of Object.keys(chapters).map(Number)) {
+  const canCompare = state.view !== "sets";
+  const wholeVolume = wholeVolumeScope();
+  $("whole-volume").hidden = state.view === "echoes";
+  $("whole-volume").setAttribute("aria-pressed", String(wholeVolume));
+  $("clear-compare").hidden = !canCompare || !state.compare;
+  $("chapter-picker-actions").hidden = $("whole-volume").hidden && $("clear-compare").hidden;
+  const entries = chapterNumbers.map((number) => {
     const row = element("div", "directory-row");
-    const main = button(chapterLabel(number), "directory-main", () => {
+    const primary = button(chapterLabel(number), "directory-main", () => {
       dialog.close();
       setChapter(number);
     });
-    main.append(titleLines(number));
-    const compare = button("Compare", "small-button", () => {
-      dialog.close();
-      setChapter(number, true);
-    });
-    compare.setAttribute("aria-label", `Compare with ${chapterLabel(number)}`);
-    row.append(main, compare);
-    $("chapter-list").append(row);
-  }
-  $("browse-chapters").addEventListener("click", () => {
-    [...$("chapter-list").children].forEach((row, index) => {
-      const current = index + 1 === state.chapter;
-      row.lastChild.disabled = current || state.view === "sets";
-      row.firstChild.setAttribute("aria-current", current ? "true" : "false");
-    });
-    dialog.showModal();
+    primary.append(titleLines(number));
+    if (!wholeVolume && number === state.chapter) primary.setAttribute("aria-current", "true");
+    row.append(primary);
+    if (chapters[number].titleCorrected) {
+      const erratum = button("†", "text-button chapter-erratum", () => {
+        dialog.close();
+        openTitleErratum(number);
+      });
+      erratum.setAttribute("aria-label", `Chapter ${number} title correction`);
+      row.append(erratum);
+    }
+    if (canCompare && number !== state.chapter) {
+      const compared = !wholeVolume && number === state.compare;
+      const compare = button(compared ? "Comparing" : "Compare", "small-button chapter-compare", () => {
+        dialog.close();
+        if (compared) {
+          state.compare = null;
+          refreshInvestigation();
+        } else setChapter(number, true);
+      });
+      compare.setAttribute("aria-label", compared ? `Stop comparing with chapter ${number}` : `Compare with chapter ${number}`);
+      compare.setAttribute("aria-pressed", String(compared));
+      row.append(compare);
+    }
+    return row;
   });
+  $("chapter-list").replaceChildren(...entries);
+  dialog.showModal();
+  dialog.scrollTop = 0;
+  $("chapter-list").querySelector('[aria-current="true"]')?.scrollIntoView({ block: "nearest" });
+}
+
+function openTitleErratum(number) {
+  openView("errata");
+  const entry = $(`erratum-${chapters[number].titleAnchor}`);
+  entry?.focus({ preventScroll: true });
+  entry?.scrollIntoView({ block: "nearest" });
 }
 
 function selectedChapters() {
@@ -143,7 +147,7 @@ function selectedChapters() {
 }
 
 function wholeVolumeScope() {
-  return state.wholeVolume && chapterViewport();
+  return state.wholeVolume && ["timeline", "matrix", "notes", "sets"].includes(state.view);
 }
 
 function chartScope() {
@@ -155,7 +159,7 @@ function chartScope() {
 function resetEvidence() {
   state.passage = null;
   state.showAllEvidence = false;
-  state.evidenceChapter = null;
+  state.openEvidenceChapters.clear();
 }
 
 function pairKey(a, b) {
@@ -178,7 +182,8 @@ for (const [chapter, { paragraphs }] of Object.entries(chapters)) {
       }
     }
   });
-  index[chapter] = { mentions, pairs };
+  const paragraphPositions = new Map(paragraphs.map(([anchor], position) => [anchor, position]));
+  index[chapter] = { mentions, pairs, paragraphPositions };
 }
 
 function positions(chapter, first, second = "") {
@@ -197,22 +202,6 @@ function totals() {
   return counts;
 }
 
-function renderSelectors(counts) {
-  $("analysis-scope").value = state.wholeVolume ? "volume" : "chapters";
-  $("chapter").replaceChildren(...chapterNumbers.map(chapterOption));
-  $("chapter").value = state.chapter;
-  $("compare").replaceChildren(new Option("No comparison", ""),
-    ...chapterNumbers.filter((n) => n !== state.chapter).map(chapterOption));
-  $("compare").value = state.compare || "";
-  const keys = [...new Set([state.focus, state.partner, ...counts.keys()])].filter(Boolean)
-    .sort((a, b) => characters[a].name.localeCompare(characters[b].name));
-  $("focus").replaceChildren(...keys.map((key) => new Option(fullName(key), key)));
-  $("focus").value = state.focus;
-  $("partner").replaceChildren(new Option("No second character", ""),
-    ...keys.filter((key) => key !== state.focus).map((key) => new Option(fullName(key), key)));
-  $("partner").value = state.partner;
-}
-
 function matchesFilters(key) {
   const query = $("search").value.trim().toLowerCase();
   const category = $("group").value;
@@ -223,23 +212,43 @@ function matchesFilters(key) {
     [person.name, ...person.chinese, ...person.aliases].some((name) => name.toLowerCase().includes(query));
 }
 
-function chapterViewport() {
-  return ["timeline", "matrix", "notes", "sets"].includes(state.view);
+function isReferenceView() {
+  return ["poems", "errata", "sources"].includes(state.view);
+}
+
+function hasEvidenceRail() {
+  return !isReferenceView() && !["cast", "family"].includes(state.view);
 }
 
 function rowsFor(counts) {
-  const pinned = [state.focus, state.partner].filter(Boolean);
-  const otherRows = [...counts.keys()].filter((key) => !pinned.includes(key) && matchesFilters(key));
+  const pinned = [state.focus, state.partner].filter((key) => key && !characters[key].referenceOnly);
+  const otherRows = [...counts.keys()].filter((key) => !pinned.includes(key));
   otherRows.sort((a, b) => counts.get(b) - counts.get(a) || characters[a].name.localeCompare(characters[b].name));
   return [...pinned, ...otherRows];
 }
 
-function setPair(focus, partner = "") {
+function setPair(focus, partner = state.partner) {
   state.focus = focus;
-  state.partner = partner === focus ? "" : partner;
+  state.partner = focus && !characters[focus].referenceOnly && partner !== focus ? partner : "";
   $("tag-input").value = "";
+  refreshInvestigation();
+  $("rail").scrollTop = 0;
+}
+
+function refreshInvestigation() {
+  const saved = state.passage;
   resetEvidence();
+  if (saved && passageFitsInvestigation(saved)) state.passage = saved;
   render();
+}
+
+function openView(view) {
+  if (state.view === view) return;
+  if ($("passage-dialog").open) $("passage-dialog").close();
+  state.view = view;
+  render();
+  $("rail").scrollTop = 0;
+  if (view === "family") revealTreeNode(state.focus);
 }
 
 function nameButton(key, action) {
@@ -286,7 +295,11 @@ function renderTimeline(rows) {
   header.append(element("div", "eyebrow row-caption", "CHARACTER"));
   for (const strip of strips) {
     const head = element("div", "track-heading");
-    head.append(element("strong", "", strip.label));
+    const labels = element("div", "track-labels");
+    const unit = element("abbr", "track-unit", "Named ¶");
+    unit.title = "Paragraphs naming the character";
+    labels.append(element("strong", "", strip.label), unit);
+    head.append(labels);
     const ruler = element("div", byVolume ? "chapter-ruler" : "ruler");
     if (byVolume) ruler.append(...volumeGuides(strip, true));
     else ruler.append(element("span", "", "Start"), element("span", "", "End"));
@@ -346,7 +359,9 @@ function renderMatrix(rows, chapterList) {
   matrix.dataset.chapter = matrixId;
   matrix.setAttribute("aria-label", `${label}: paragraphs naming both characters`);
   const header = matrix.createTHead().insertRow();
-  header.append(element("th", "matrix-corner", label));
+  const corner = element("th", "matrix-corner");
+  corner.append(element("span", "", label), element("span", "matrix-unit", "Co-mentions"));
+  header.append(corner);
   const cells = rows.map((a) => rows.map((b) => chapterList.reduce((sum, number) => sum + positions(number, a, b).length, 0)));
   const max = Math.max(1, ...cells.flatMap((row, i) => row.filter((_, j) => i !== j)));
   for (const key of rows) {
@@ -378,8 +393,7 @@ function renderMatrix(rows, chapterList) {
         setPair(a, b);
         const activeCell = $("chart").querySelector(`.matrix[data-chapter="${matrixId}"] .matrix-cell[aria-pressed="true"]`);
         activeCell?.focus({ preventScroll: true });
-        const firstChapter = chapterList.find((number) => positions(number, a, b).length);
-        if (firstChapter) selectPassage(firstChapter, positions(firstChapter, a, b)[0]);
+
       });
       select.style.setProperty("--strength", count ? (0.16 + 0.6 * Math.sqrt(Math.min(count / max, 1))) : 0);
       select.title = diagonal ? `${characters[a].name}: ${count} named paragraphs` :
@@ -396,22 +410,27 @@ function renderMatrix(rows, chapterList) {
 function renderNotes(chapterList) {
   const panel = element("div", "notes");
   const query = $("notes-query").value.trim().toLowerCase();
-  const kindFilter = $("notes-kind").value;
+  const kindFilter = state.notesKind;
+  const selected = $("notes-selected").checked ? [state.focus, state.partner].filter(Boolean) : [];
   for (const chapter of chapterList) {
     const section = element("section", "chapter-notes");
-    const entries = notes.filter(([number, , kind, actor, target, summary]) => number === chapter &&
-      (!kindFilter || kind === kindFilter) &&
-      [fullName(actor), fullName(target), summary].some((text) => text.toLowerCase().includes(query)));
+    const entries = notes.filter((entry) => entry[0] === chapter && (!kindFilter || entry[2] === kindFilter) &&
+      selected.every((person) => notePeople(entry).includes(person)) &&
+      [...notePeople(entry).flatMap((person) => [fullName(person), ...characters[person].aliases]), entry[5]]
+        .some((value) => value.toLowerCase().includes(query)));
     if (chapterList.length > 1 && !entries.length) continue;
     section.append(element("h3", "", `${chapterLabel(chapter)} · ${entries.length} ${entries.length === 1 ? "entry" : "entries"}`));
     if (!entries.length) section.append(element("p", "empty", "No catalogue entries match this chapter and filter."));
-    for (const [, locator, kind, actor, target, summary] of entries) {
+    for (const entry of entries) {
+      const kind = entry[2];
       const note = element("article", "note");
       note.append(element("span", `note-badge ${kind}`, noteTypes[kind]));
       const people = element("h4");
-      people.append(characterLink(actor, () => setPair(actor)), " → ", characterLink(target, () => setPair(target)));
-      const position = chapters[chapter].paragraphs.findIndex(([anchor]) => anchor === locator);
-      note.append(people, element("p", "muted", summary), button(`Read ¶${position + 1} ↗`, "text-button", () => selectPassage(chapter, position)));
+      notePeople(entry).forEach((person, i) => {
+        if (i) people.append(kind === "scene" ? " · " : " → ");
+        people.append(characterLink(person, () => setPair(person)));
+      });
+      note.append(people, element("p", "muted", entry[5]), noteCitations(entry));
       section.append(note);
     }
     panel.append(section);
@@ -428,9 +447,57 @@ function characterLink(key, action) {
   return link;
 }
 
-function renderCast() {
+const castFilterIds = ["search", "group", "tag-filter"];
+let castPickerMode = null;
+
+function refreshCastFilters() {
+  $("clear-cast-filters").hidden = !castFilterIds.some((id) => $(id).value);
+  if ($("cast-picker").open) renderCastPicker();
+  else if (state.view === "cast") renderChart();
+}
+
+function restoreCastFilters() {
+  if (!castPickerMode) return;
+  const { previousFilters } = castPickerMode;
+  castPickerMode = null;
+  $("cast-filter-slot").append($("filters"));
+  previousFilters.forEach((value, i) => { $(castFilterIds[i]).value = value; });
+  refreshCastFilters();
+}
+
+function openCastPicker(mode, slot) {
+  if ($("cast-picker").open) return;
+  restoreCastFilters();
+  castPickerMode = { mode, slot, previousFilters: castFilterIds.map((id) => $(id).value) };
+  for (const id of castFilterIds) $(id).value = "";
+  $("clear-cast-filters").hidden = true;
+  $("cast-picker-title").textContent = mode === "focus" ? "Focus on a character"
+    : mode === "partner" ? "Pair with a character" : `Choose combination name ${slot + 1}`;
+  $("picker-filter-slot").append($("filters"));
+  renderCastPicker();
+  $("cast-picker").showModal();
+  $("search").focus();
+  $("search").select();
+}
+
+function renderCastPicker() {
+  const { mode, slot } = castPickerMode;
+  const excluded = mode === "partner" ? [state.focus]
+    : mode === "combination" ? state.setPeople.filter((_, index) => index !== slot) : [];
+  const selected = mode === "focus" ? state.focus : mode === "partner" ? state.partner : state.setPeople[slot];
+  $("cast-picker-list").replaceChildren(renderCast((key) => {
+    $("cast-picker").close();
+    if (mode === "combination") {
+      setCombinationPerson(slot, key);
+      $(`combination-person-${slot}`)?.focus({ preventScroll: true });
+    } else if (mode === "partner") setPair(state.focus, key);
+    else setPair(key);
+  }, selected, (key) => !excluded.includes(key) && (mode === "focus" || !characters[key].referenceOnly)));
+}
+
+function renderCast(onChoose = focusCastCard, selectedPerson = state.focus, include = () => true) {
   const list = element("div", "cast-directory");
-  const people = Object.keys(characters).filter(matchesFilters)
+  const people = Object.keys(characters).filter((key) => include(key) && matchesFilters(key))
     .sort((a, b) => characters[a].name.localeCompare(characters[b].name));
   if (!people.length) list.append(element("p", "empty", "No cast entries match these filters."));
   const selected = $("group").value;
@@ -449,14 +516,9 @@ function renderCast() {
     bucket.append(element("h3", "", `${label} · ${members.length}`));
     const grid = element("div", "cast-grid");
     for (const key of members) {
-      const card = nameButton(key, () => {
-        const scroll = window.scrollY;
-        setPair(key);
-        window.scrollTo(0, scroll);
-        $("chart").querySelector(`[data-cast-person="${key}"]`)?.focus({ preventScroll: true });
-      });
+      const card = nameButton(key, () => onChoose(key));
       card.dataset.castPerson = key;
-      card.setAttribute("aria-pressed", String(key === state.focus));
+      card.setAttribute("aria-pressed", String(key === selectedPerson));
       if (characters[key].referenceOnly) card.append(element("span", "cast-subtitle", "Genealogy reference"));
       grid.append(card);
     }
@@ -464,6 +526,13 @@ function renderCast() {
     list.append(bucket);
   }
   return list;
+}
+
+function focusCastCard(key) {
+  const scroll = window.scrollY;
+  setPair(key);
+  window.scrollTo(0, scroll);
+  $("chart").querySelector(`[data-cast-person="${key}"]`)?.focus({ preventScroll: true });
 }
 
 function branchesFor(person) {
@@ -643,8 +712,6 @@ function renderPoems() {
   original.append(element("h2", "poem-language", "Chinese text"), verse, source);
   translation.append(element("h2", "poem-language", "David Hawkes translation"));
   const english = element("div", "poem-english");
-  const status = element("p", "small muted", $("book-status").textContent);
-  status.setAttribute("role", "status");
   if (state.book) {
     english.append(element("p", "small muted", "Loading verse…"));
     chapterPassages(poem.chapter).then((paragraphs) => {
@@ -656,7 +723,8 @@ function renderPoems() {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
     });
   } else {
-    english.append(status, button("Open EPUB", "text-button small", () => $("epub-file").click()));
+    if ($("book-status").textContent) english.append(element("p", "small muted", $("book-status").textContent));
+    english.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
   }
   const locator = element("p", "small locator-code", `Ch. ${poem.chapter} · ${poem.anchors.join(" · ")}`);
   locator.title = chapters[poem.chapter].path;
@@ -670,18 +738,19 @@ function renderChart(counts = totals()) {
   clearCharacterTooltip();
   $("view-panel").setAttribute("aria-labelledby", `tab-${state.view}`);
   const byVolume = wholeVolumeScope();
-  $("chapter-controls").hidden = !chapterViewport();
-  $("active-chapter-headings").hidden = byVolume;
-  for (const control of document.querySelectorAll(".pair-control")) control.hidden = ["notes", "sets"].includes(state.view);
-  for (const control of document.querySelectorAll(".chapter-picker")) control.hidden = byVolume;
-  if (state.view === "sets") $("compare-picker").hidden = true;
-  const singlePane = ["poems", "errata"].includes(state.view);
+  const singlePane = isReferenceView();
   $("rail").hidden = singlePane;
   $("workspace").classList.toggle("single-pane", singlePane);
   $("workspace").classList.toggle("family-workspace", state.view === "family");
-  $("dossier").hidden = state.view === "sets";
-  $("evidence").hidden = !chapterViewport() && state.view !== "echoes";
-  $("view-controls").hidden = ["notes", "family", "echoes", "sets"].includes(state.view) || singlePane;
+  $("evidence-slot").hidden = !hasEvidenceRail();
+  const usesChapterScope = ["timeline", "matrix", "notes", "sets", "echoes"].includes(state.view);
+  const scopeChoice = $("scope-choice");
+  scopeChoice.hidden = !usesChapterScope;
+  scopeChoice.textContent = byVolume ? "Whole volume"
+    : state.compare && state.view !== "sets" ? `Chapters ${state.chapter} + ${state.compare}` : chapterLabel(state.chapter);
+  scopeChoice.setAttribute("aria-label", `${scopeChoice.textContent}: choose chapters`);
+  $("view-controls").hidden = !usesChapterScope && !["cast", "volume"].includes(state.view);
+  $("cast-filter-slot").hidden = state.view !== "cast";
   $("notes-controls").hidden = state.view !== "notes";
   $("matrix-options").hidden = state.view !== "matrix";
   $("volume-options").hidden = state.view !== "volume";
@@ -691,6 +760,10 @@ function renderChart(counts = totals()) {
   const chart = $("chart");
   const footer = $("chart-footer");
   footer.replaceChildren();
+  if (state.view === "sources") {
+    chart.replaceChildren($("sources-content").content.cloneNode(true));
+    return;
+  }
   if (state.view === "errata") {
     chart.replaceChildren(renderErrata());
     return;
@@ -705,17 +778,15 @@ function renderChart(counts = totals()) {
   }
   if (state.view === "volume") {
     chart.replaceChildren(renderVolume());
-    footer.append(element("p", "small muted", "Zero means no tracked name matched, not that the character was absent."));
     return;
   }
   if (state.view === "poems") {
     chart.replaceChildren(renderPoems());
-    footer.append(element("p", "small muted", "Selected poems and couplets. Chinese editions can differ from one another and from Hawkes’s text."));
     return;
   }
   if (state.view === "notes") {
     chart.replaceChildren(renderNotes(scope));
-    footer.append(element("p", "small muted", "Repeated turns can share an entry. Entries are limited to exchanges that can be attributed to the tracked cast."));
+    updateActivePassages();
     return;
   }
   if (state.view === "cast") {
@@ -725,11 +796,10 @@ function renderChart(counts = totals()) {
   if (state.view === "family") {
     chart.replaceChildren(renderFamily());
     const legend = element("p", "family-legend small muted");
-    legend.append("Partial genealogy · Ancestors on the left");
     const kinds = family.branches[state.branch][2].map((unit) => family.families[unit][2]);
-    if (kinds.includes("adoption")) legend.append(element("span", "adoption-key", "Dashed line: adoption"));
-    if (kinds.includes("concubinage")) legend.append(element("span", "concubinage-key", "Dotted line: concubinage"));
-    footer.append(legend);
+    if (kinds.includes("adoption")) legend.append(element("span", "adoption-key", "Adoption"));
+    if (kinds.includes("concubinage")) legend.append(element("span", "concubinage-key", "Concubinage"));
+    if (legend.childElementCount) footer.append(legend);
     return;
   }
   const rows = rowsFor(counts);
@@ -742,35 +812,17 @@ function renderChart(counts = totals()) {
   }
   if (state.view === "timeline") {
     if (state.partner) {
-      const legend = element("span", "pair-key small", "Names both selected characters");
+      const legend = element("span", "pair-key small", "Both names");
       legend.prepend(element("span", "pair-symbol"));
       footer.append(legend);
-    } else footer.append(element("p", "small muted", "One tick per paragraph naming the character."));
-    if (byVolume) footer.append(element("p", "small muted", "Chapter widths are proportional to their prose paragraph counts."));
+    }
     if (rows.length > 12) footer.append(button(state.showAllRows ? "Show top 12" : `Show all ${rows.length} rows`, "text-button", () => {
       state.showAllRows = !state.showAllRows;
       renderChart(counts);
     }));
-    if (($("search").value || $("group").value || $("tag-filter").value) && rows.length === (state.partner ? 2 : 1)) {
-      footer.append(element("p", "small muted", "No other characters match the filters in the selected chapters."));
-    }
-    const legend = element("div", "legend");
-    for (const [key, [label, color]] of Object.entries(groups)) {
-      const filter = button(label, "legend-item", () => {
-        $("group").value = $("group").value === key ? "" : key;
-        renderChart(counts);
-        $("chart-footer").querySelector(`[data-group="${key}"]`)?.focus({ preventScroll: true });
-      });
-      filter.dataset.group = key;
-      filter.style.setProperty("--person", color);
-      filter.setAttribute("aria-pressed", String($("group").value === key));
-      legend.append(filter);
-    }
-    footer.append(legend);
     updateActivePassages();
-  } else {
-    footer.append(element("p", "small muted", "Cells count paragraphs naming both characters. The diagonal counts paragraphs naming that one character."));
-    if (rows.length > 12) footer.append(element("p", "small muted", "Showing 12 characters. Search or filter to see others."));
+  } else if (rows.length > shown.length) {
+    footer.append(element("p", "small muted", `${shown.length} of ${rows.length} characters`));
   }
 }
 
@@ -780,12 +832,13 @@ function refreshTagFilter() {
   const tags = [...new Set(Object.values(personalTags).flat())].sort((a, b) => a.localeCompare(b));
   filter.replaceChildren(new Option("All my tags", ""), ...tags.map((tag) => new Option(tag, tag)));
   filter.value = tags.includes(previous) ? previous : "";
+  filter.hidden = !tags.length;
 }
 
 function saveTags() {
   try {
     localStorage.setItem(tagStorageKey, JSON.stringify(personalTags));
-    $("tag-status").textContent = "Saved in this browser. Tags don’t affect counts.";
+    $("tag-status").textContent = "Saved";
   } catch {
     $("tag-status").textContent = "Browser storage is unavailable; tags last until you close this page.";
   }
@@ -838,10 +891,28 @@ function renderFamilyLinks(person) {
 function renderDossier() {
   const { focus } = state;
   const person = characters[focus];
+  const choice = $("focus-choice");
+  choice.textContent = person?.name || "Choose from Cast";
+  if (person?.chinese.length) choice.append(" ", chinese(person.chinese[0]));
+  if (person) {
+    choice.dataset.character = focus;
+    choice.setAttribute("aria-label", `${fullName(focus)}: choose a character`);
+  } else {
+    delete choice.dataset.character;
+    choice.removeAttribute("aria-label");
+  }
+  $("clear-people").hidden = !person;
+  $("partner-control").hidden = !person || person.referenceOnly || ["echoes", "family"].includes(state.view);
+  $("partner-choice").textContent = state.partner ? `With ${fullName(state.partner)}` : "Pair with…";
+  $("clear-partner").hidden = !state.partner;
+  $("notes-people-filter").hidden = !person || state.view !== "notes";
+  $("tag-form").hidden = !person;
+  if (!person) {
+    $("cast-details").replaceChildren();
+    $("cast-family").replaceChildren();
+    return;
+  }
   const [label, color] = groups[person.group];
-  $("cast-title").textContent = person.name;
-  if (person.chinese.length) $("cast-title").append(" ", chinese(person.chinese[0]));
-  $("cast-title").dataset.character = focus;
   const badge = element("span", "group-badge", label);
   badge.style.setProperty("--person", color);
   const details = $("cast-details");
@@ -851,12 +922,11 @@ function renderDossier() {
     if (people.includes(focus)) badges.append(element("span", "group-badge category-badge", category));
   }
   details.replaceChildren(badges, element("p", "bio", person.description));
-  if (person.referenceOnly) details.append(element("p", "small muted", "Genealogy reference · not counted in the name index"));
+  if (person.referenceOnly) details.append(element("p", "small muted", "Genealogy reference"));
   else {
     details.append(element("p", "small aliases", `Matched names: ${person.aliases.join(" · ")}`));
     if (["cast", "family"].includes(state.view)) details.append(button("Show on timeline ↗", "text-button timeline-jump", () => {
-      state.view = "timeline";
-      render();
+      openView("timeline");
       $("chart").querySelector(".pinned .name-button")?.focus({ preventScroll: true });
     }));
   }
@@ -876,6 +946,31 @@ function renderDossier() {
   }));
 }
 
+function paragraphLabel(position, end = position) {
+  return position === end ? `¶${position + 1}` : `¶${position + 1}–${end + 1}`;
+}
+
+function noteCitations(entry, inSidebar = false) {
+  const [chapter, anchor, kind, , , summary, endAnchor = anchor, references = []] = entry;
+  const group = element("div", "note-citations");
+  for (const [indexInNote, [number, first, last = first]] of [[chapter, anchor, endAnchor], ...references].entries()) {
+    const positions = index[number].paragraphPositions;
+    const position = positions.get(first);
+    const end = positions.get(last);
+    const span = paragraphLabel(position, end);
+    const primary = indexInNote === 0;
+    const label = !primary ? `Supporting passage · Ch. ${number} ${span} ↗`
+      : inSidebar ? `Ch. ${number} · ${span} · ${noteTypes[kind]}` : `Read ${span} ↗`;
+    const control = button(label, inSidebar && primary ? "locator" : "text-button", () => selectPassage(number, position, end));
+    control.dataset.chapter = number;
+    control.dataset.position = position;
+    control.dataset.endPosition = end;
+    if (inSidebar && primary) control.append(element("span", "locator-names", summary));
+    group.append(control);
+  }
+  return group;
+}
+
 function evidenceButton(chapter, position) {
   const [, spans] = chapters[chapter].paragraphs[position];
   const names = [...new Set(spans.map(([, , , surface]) => surface))];
@@ -886,90 +981,164 @@ function evidenceButton(chapter, position) {
   return control;
 }
 
+function evidenceSelection() {
+  if (state.view === "volume") {
+    const cell = state.volumeCell;
+    return { scope: cell ? [cell.chapter] : [], people: cell ? [cell.person] : [] };
+  }
+  const scope = hasEvidenceRail() ? chartScope() : state.wholeVolume ? chapterNumbers : selectedChapters();
+  return { scope, people: [state.focus, state.view === "echoes" ? "" : state.partner].filter(Boolean) };
+}
+
+function notesForPeople(scope, people) {
+  return notes.filter((entry) => scope.includes(entry[0]) && people.every((person) => notePeople(entry).includes(person)));
+}
+
+function passageFitsInvestigation({ chapter, position, end }) {
+  if (state.view === "sets") return position === end &&
+    combinationGroups().groups[state.setMask]?.some(([number, mark]) => number === chapter && mark === position);
+  const { scope, people } = evidenceSelection();
+  if (scope.includes(chapter) && (!people.length || (position === end && positions(chapter, ...people).includes(position)))) return true;
+  return notesForPeople(scope, people).some(([number, first, , , , , last = first, refs = []]) =>
+    [[number, first, last], ...refs].some(([refChapter, start, finish = start]) => refChapter === chapter &&
+      index[chapter].paragraphPositions.get(start) === position && index[chapter].paragraphPositions.get(finish) === end));
+}
+
+let evidenceCount = 0;
+let compactReader = false;
+
+function updatePassageLauncher() {
+  const launcher = $("open-passages");
+  launcher.hidden = !compactReader || !hasEvidenceRail();
+  launcher.textContent = evidenceCount ? `Passages (${evidenceCount})` : "Passages";
+}
+
 function renderEvidence() {
   const container = $("evidence-list");
-  if (state.view === "sets") {
-    renderCombinationEvidence(container);
+  const actions = $("evidence-actions");
+  actions.replaceChildren();
+  evidenceCount = 0;
+  if (!hasEvidenceRail()) {
+    updatePassageLauncher();
     return;
   }
-  const scope = chartScope();
-  const partner = state.view === "echoes" ? "" : state.partner;
-  const byVolume = wholeVolumeScope();
-  const hits = scope.map((chapter) => [chapter, positions(chapter, state.focus, partner)]);
-  const count = hits.reduce((total, [, list]) => total + list.length, 0);
+  if (state.view === "sets") {
+    evidenceCount = renderCombinationEvidence(container);
+    updatePassageLauncher();
+    return;
+  }
+  const { scope, people } = evidenceSelection();
+  if (!people.length) {
+    container.replaceChildren();
+    if (state.view === "volume" && !state.passage) container.append(element("p", "small muted", "No chapter cell selected."));
+    updatePassageLauncher();
+    return;
+  }
+  const [focus, partner] = people;
+  const hits = scope.map((chapter) => [chapter, positions(chapter, focus, partner)]);
+  evidenceCount = hits.reduce((total, [, list]) => total + list.length, 0);
+  updatePassageLauncher();
   const label = partner ? "Paragraphs naming both" : "Named paragraphs";
-  container.replaceChildren(element("h3", "evidence-subtitle", `${label} · ${count}`));
-  if (byVolume && count) {
-    const label = element("label", "evidence-chapter-label small muted", "Passage chapter");
-    const picker = element("select");
-    picker.id = "evidence-chapter";
-    picker.append(new Option("All chapters", ""), ...hits.filter(([, list]) => list.length).map(([chapter, list]) =>
-      new Option(`${chapterLabel(chapter)} (${list.length})`, chapter)));
-    picker.value = state.evidenceChapter || "";
-    picker.addEventListener("change", () => {
-      state.evidenceChapter = Number(picker.value) || null;
-      state.showAllEvidence = false;
-      renderEvidence();
-      updateActivePassages();
-      $(picker.id).focus({ preventScroll: true });
-    });
-    label.append(picker);
-    container.append(label);
+  if (state.view === "volume") {
+    actions.append(button("Open chapter in Timeline", "text-button small", () => openTimelineChapter(scope[0], focus)));
   }
-  if (!count) container.append(element("p", "small muted", characters[state.focus].referenceOnly || characters[partner]?.referenceOnly
-    ? "This genealogy reference is not included in the name index."
-    : "No alias matches for this selection. This doesn’t rule out a shared scene or interaction."));
-  const listed = byVolume && state.evidenceChapter ? hits.filter(([chapter]) => chapter === state.evidenceChapter) : hits;
-  const isComparing = !byVolume && listed.length > 1;
-  const limit = isComparing ? 4 : 8;
-  const hasMore = isComparing ? listed.some(([, list]) => list.length > limit)
-    : listed.reduce((sum, [, list]) => sum + list.length, 0) > limit;
-  let remaining = limit;
-  for (const [chapter, list] of listed) {
-    if (isComparing) container.append(element("p", "eyebrow", `CHAPTER ${chapter} · ${list.length} MATCHES`));
-    const shown = state.showAllEvidence ? list : list.slice(0, isComparing ? limit : remaining);
-    remaining = Math.max(0, remaining - shown.length);
-    container.append(...shown.map((position) => evidenceButton(chapter, position)));
+  container.replaceChildren(element("h3", "evidence-subtitle", `${label} · ${evidenceCount}`),
+    element("p", "small muted evidence-selection", `${people.map((person) => characters[person].name).join(" + ")} · ${scope.length === chapterNumbers.length ? "Whole volume" : scope.map(chapterLabel).join(" + ")}`));
+  if (characters[focus].referenceOnly) container.append(element("p", "small muted", "Genealogy reference · not indexed"));
+  if (wholeVolumeScope()) {
+    const initialChapter = hits.find(([chapter, list]) => chapter === state.chapter && list.length)?.[0]
+      ?? hits.find(([, list]) => list.length)?.[0];
+    if (state.openEvidenceChapters.size === 0 && initialChapter) state.openEvidenceChapters.add(initialChapter);
+    for (const [chapter, list] of hits) {
+      if (!list.length) continue;
+      const group = element("details", "evidence-chapter");
+      group.open = state.openEvidenceChapters.has(chapter) || state.passage?.chapter === chapter;
+      group.append(element("summary", "", `${chapterLabel(chapter)} · ${list.length}`));
+      const populate = () => {
+        if (group.childElementCount === 1 && group.open) {
+          group.append(...list.map((position) => evidenceButton(chapter, position)));
+          if (group.isConnected) updateActivePassages();
+        }
+      };
+      group.addEventListener("toggle", () => {
+        if (!group.isConnected) return;
+        if (group.open) state.openEvidenceChapters.add(chapter);
+        else state.openEvidenceChapters.delete(chapter);
+        populate();
+      });
+      populate();
+      container.append(group);
+    }
+  } else {
+    const limit = scope.length > 1 ? 4 : 8;
+    for (const [chapter, list] of hits) {
+      if (scope.length > 1) container.append(element("p", "eyebrow", `CHAPTER ${chapter} · ${list.length} MATCHES`));
+      const shown = state.showAllEvidence ? list : list.slice(0, limit);
+      container.append(...shown.map((position) => evidenceButton(chapter, position)));
+    }
+    if (hits.some(([, list]) => list.length > limit)) {
+      const more = button(state.showAllEvidence ? "Show fewer" : "Show all matching paragraphs", "text-button more-evidence", () => {
+        state.showAllEvidence = !state.showAllEvidence;
+        renderEvidence();
+        updateActivePassages();
+        container.querySelector(".more-evidence")?.focus({ preventScroll: true });
+      });
+      container.append(more);
+    }
   }
-  if (hasMore) {
-    container.append(button(state.showAllEvidence ? "Show fewer" : "Show all matching paragraphs", "text-button more-evidence", () => {
-      state.showAllEvidence = !state.showAllEvidence;
-      renderEvidence();
-      updateActivePassages();
-    }));
-  }
-  const related = notes.filter(([chapter, , , actor, target]) => scope.includes(chapter) &&
-    (!byVolume || !state.evidenceChapter || chapter === state.evidenceChapter) &&
-    (partner ? pairKey(actor, target) === pairKey(state.focus, partner) : [actor, target].includes(state.focus)));
+  const related = notesForPeople(scope, people);
   if (related.length && state.view !== "notes") {
     const excerpts = element("div", "evidence-notes");
     excerpts.append(element("h3", "evidence-subtitle", `Reading notes · ${related.length}`));
-    for (const [chapter, locator, kind, , , summary] of related.slice(0, 8)) {
-      const position = chapters[chapter].paragraphs.findIndex(([anchor]) => anchor === locator);
-      const control = button(`Ch. ${chapter} · ${noteTypes[kind]}`, "locator", () => selectPassage(chapter, position));
-      control.append(element("span", "locator-names", summary));
-      excerpts.append(control);
+    excerpts.append(...related.slice(0, 8).map((entry) => noteCitations(entry, true)));
+    if (related.length > 8 && !["volume", "echoes"].includes(state.view)) {
+      excerpts.append(button("Open notes for selected cast", "text-button small", () => {
+        $("notes-selected").checked = true;
+        openView("notes");
+        $("tab-notes").focus({ preventScroll: true });
+      }));
     }
-    if (related.length > 8) excerpts.append(button("Open reading notes", "text-button small", () => $("tab-notes").click()));
     container.append(excerpts);
   }
 }
 
-function selectPassage(chapter, position) {
-  state.passage = { chapter, position };
+function openPassageReader() {
+  const dialog = $("passage-dialog");
+  if (!compactReader || dialog.open || !hasEvidenceRail()) return;
+  $("mobile-evidence-slot").append($("evidence"));
+  dialog.showModal();
+}
+
+function selectPassage(chapter, position, end = position) {
+  state.passage = { chapter, position, end };
   updateActivePassages();
   void renderPassage();
-  const evidence = $("evidence-title");
-  const bounds = evidence.getBoundingClientRect();
-  const stacked = $("view-panel").getBoundingClientRect().right > bounds.left;
-  if (stacked || bounds.top < 0 || bounds.bottom > innerHeight - 60) {
-    evidence.scrollIntoView({ block: "start" });
+  if (compactReader) {
+    const dialog = $("passage-dialog");
+    openPassageReader();
+    dialog.scrollTop = 0;
+  } else revealEvidence();
+}
+
+function revealEvidence() {
+  const rail = $("rail");
+  const title = $("evidence-title");
+  const bounds = rail.getBoundingClientRect();
+  const top = title.getBoundingClientRect().top;
+  if (top < bounds.top || top + 100 > bounds.bottom) rail.scrollTop += top - bounds.top - 8;
+  if (title.getBoundingClientRect().top < 0 || title.getBoundingClientRect().bottom > innerHeight) {
+    title.scrollIntoView({ block: "start" });
   }
 }
 
 function updateActivePassages() {
+  const selected = state.passage;
   for (const control of document.querySelectorAll("[data-position][data-chapter]")) {
-    const active = Number(control.dataset.chapter) === state.passage?.chapter && Number(control.dataset.position) === state.passage?.position;
+    const position = Number(control.dataset.position);
+    const end = control.dataset.endPosition;
+    const active = selected && Number(control.dataset.chapter) === selected.chapter &&
+      (end === undefined ? position >= selected.position && position <= selected.end
+        : position === selected.position && Number(end) === selected.end);
     if (active) control.setAttribute("aria-current", "true");
     else control.removeAttribute("aria-current");
   }
@@ -1016,40 +1185,81 @@ async function renderPassage() {
   const container = $("passage");
   container.replaceChildren();
   const selected = state.passage;
-  if (!selected) {
-    container.append(element("p", "small muted", "No passage selected."));
-    return;
-  }
-  const { chapter, position } = selected;
-  const [locator, spans] = chapters[chapter].paragraphs[position];
+  if (!selected) return;
+  const { chapter, position, end } = selected;
+  const { path, paragraphs: indexed } = chapters[chapter];
+  const startAnchor = indexed[position][0];
+  const endAnchor = indexed[end][0];
+  const locationSuffix = `#${startAnchor}${end === position ? "" : ` – #${endAnchor}`}`;
   const card = element("div", "passage-card");
   const bar = element("div", "passage-bar");
-  bar.append(element("strong", "", `Ch. ${chapter} · ¶${position + 1}`));
+  bar.append(element("strong", "", `Ch. ${chapter} · ${paragraphLabel(position, end)}`));
   const controls = element("div", "passage-controls");
-  const previous = button("←", "small-button", () => selectPassage(chapter, position - 1));
-  previous.setAttribute("aria-label", "Previous prose paragraph");
-  previous.disabled = position === 0;
-  const next = button("→", "small-button", () => selectPassage(chapter, position + 1));
-  next.setAttribute("aria-label", "Next prose paragraph");
-  next.disabled = position === chapters[chapter].paragraphs.length - 1;
-  controls.append(previous, next);
+  const clear = button("×", "small-button", () => {
+    state.passage = null;
+    updateActivePassages();
+    void renderPassage();
+    const first = $("evidence-list").querySelector(".locator, summary");
+    const root = $("passage-dialog").open ? $("passage-dialog") : $("evidence");
+    (first || root.querySelector("button") || $("focus-choice")).focus({ preventScroll: true });
+  });
+  clear.setAttribute("aria-label", "Clear selected passage");
+  const before = Math.max(0, position - 1);
+  const after = Math.min(indexed.length - 1, end + 1);
+  const text = element("div", "passage-excerpt");
+  if (state.book && (before < position || after > end)) {
+    const context = button("Context", "small-button passage-context-toggle", () => {
+      state.showPassageContext = !state.showPassageContext;
+      context.setAttribute("aria-pressed", String(state.showPassageContext));
+      for (const row of text.querySelectorAll(".passage-context")) row.hidden = !state.showPassageContext;
+    });
+    context.setAttribute("aria-label", "Show surrounding prose paragraphs");
+    context.setAttribute("aria-pressed", String(state.showPassageContext));
+    controls.append(context);
+  }
+  function step(label, name, nextPosition, destination) {
+    const control = button(label, "small-button", () => {
+      selectPassage(chapter, nextPosition);
+      const sibling = $("passage").querySelector(`[data-step="${destination}"]:not(:disabled)`);
+      (sibling || $("passage").querySelector("[data-step]:not(:disabled)"))?.focus({ preventScroll: true });
+    });
+    control.dataset.step = destination;
+    control.setAttribute("aria-label", name);
+    control.disabled = nextPosition < 0 || nextPosition >= indexed.length;
+    return control;
+  }
+  controls.append(step("←", "Previous prose paragraph", position - 1, "previous"),
+    step("→", "Next prose paragraph", end + 1, "next"), clear);
   bar.append(controls);
-  const text = element("div");
-  const location = element("p", "small locator-code", `${chapters[chapter].path.split("/").at(-1)}#${locator}`);
-  location.title = `${chapters[chapter].path}#${locator}`;
+  const location = element("p", "small locator-code", `${path.split("/").at(-1)}${locationSuffix}`);
+  location.title = `${path}${locationSuffix}`;
   card.append(bar, text, location);
   container.append(card);
   if (!state.book) {
-    const matches = [...new Set(spans.map(([, , , surface]) => surface))];
-    if (matches.length) text.append(element("p", "small muted", `Matched here: ${matches.join(" · ")}`));
+    const matches = new Set();
+    for (const [, spans] of indexed.slice(position, end + 1)) {
+      for (const [, , , surface] of spans) matches.add(surface);
+    }
+    if (matches.size) text.append(element("p", "small muted", `Matched names: ${[...matches].join(" · ")}`));
+    text.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
     return;
   }
   try {
     const paragraphs = await chapterPassages(chapter);
     if (state.passage !== selected || !text.isConnected) return;
-    const paragraph = paragraphs.get(locator);
-    if (!paragraph) throw new Error("This paragraph anchor could not be found.");
-    text.append(passageText(paragraph.replace(/\s+/gu, " "), spans));
+    const excerpt = document.createDocumentFragment();
+    for (let offset = before; offset <= after; offset++) {
+      const [locator, spans] = indexed[offset];
+      const paragraph = paragraphs.get(locator);
+      if (!paragraph) throw new Error(`Paragraph ${offset + 1} could not be found.`);
+      const cited = offset >= position && offset <= end;
+      const row = element("div", cited ? "passage-paragraph passage-cited" : "passage-paragraph passage-context");
+      row.hidden = !cited && !state.showPassageContext;
+      const label = `${cited ? "" : "Context · "}${paragraphLabel(offset)}`;
+      row.append(element("span", "passage-number", label), passageText(paragraph.replace(/\s+/gu, " "), spans));
+      excerpt.append(row);
+    }
+    text.append(excerpt);
   } catch (error) {
     text.append(element("p", "small muted", error.message));
   }
@@ -1094,10 +1304,7 @@ function openZip(buffer) {
 }
 
 function render() {
-  const counts = totals();
-  renderSelectors(counts);
-  renderChapterHeadings();
-  renderChart(counts);
+  renderChart();
   renderDossier();
   renderEvidence();
   updateActivePassages();
@@ -1189,11 +1396,17 @@ function setupTooltips() {
 }
 
 function setupRail() {
-  const rail = $("rail");
-  const update = () => rail.classList.toggle("is-sticky", rail.offsetHeight > 0 && rail.offsetHeight <= window.innerHeight - 24);
-  const observer = new ResizeObserver(update);
-  observer.observe(rail);
-  window.addEventListener("resize", update);
+  const dialog = $("passage-dialog");
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) $("evidence-slot").append($("evidence"));
+  });
+  $("open-passages").addEventListener("click", openPassageReader);
+  const observer = new ResizeObserver(([entry]) => {
+    compactReader = entry.contentRect.width <= 930;
+    if (!compactReader && dialog.open) dialog.close();
+    updatePassageLauncher();
+  });
+  observer.observe(document.querySelector(".page"));
 }
 
 function setupDisplay() {
@@ -1244,33 +1457,54 @@ function setupDisplay() {
 
 populateCategories();
 refreshTagFilter();
-populateChapterDirectory();
 setupDisplay();
 setupTooltips();
 setupRail();
-$("analysis-scope").addEventListener("change", (event) => {
-  state.wholeVolume = event.target.value === "volume";
-  resetEvidence();
-  render();
+$("scope-choice").addEventListener("click", openChapterDirectory);
+$("whole-volume").addEventListener("click", () => {
+  $("chapter-directory").close();
+  if (!state.wholeVolume) {
+    state.wholeVolume = true;
+    refreshInvestigation();
+  }
 });
-$("chapter").addEventListener("change", (event) => setChapter(Number(event.target.value)));
-$("compare").addEventListener("change", (event) => setChapter(Number(event.target.value) || null, true));
-$("focus").addEventListener("change", (event) => setPair(event.target.value, state.partner));
-$("partner").addEventListener("change", (event) => setPair(state.focus, event.target.value));
-for (const id of ["search", "group", "tag-filter", "volume-metric", "notes-query", "notes-kind"]) $(id).addEventListener("input", () => renderChart());
-for (const tab of document.querySelectorAll("[data-view]")) {
-  tab.addEventListener("click", () => {
-    if (state.view === tab.dataset.view) return;
-    const fromCast = state.view === "cast";
-    const wasWhole = wholeVolumeScope();
-    state.view = tab.dataset.view;
-    if (wasWhole !== wholeVolumeScope()) resetEvidence();
-    if (state.view === "family" && !branchPeople[state.branch].has(state.focus)) {
-      state.branch = branchesFor(state.focus)[0] || state.branch;
+$("clear-compare").addEventListener("click", () => {
+  $("chapter-directory").close();
+  state.compare = null;
+  refreshInvestigation();
+});
+$("focus-choice").addEventListener("click", () => openCastPicker("focus"));
+$("partner-choice").addEventListener("click", () => openCastPicker("partner"));
+$("clear-partner").addEventListener("click", () => {
+  setPair(state.focus, "");
+  $("partner-choice").focus();
+});
+$("clear-people").addEventListener("click", () => {
+  $("notes-selected").checked = false;
+  setPair("", "");
+  $("focus-choice").focus();
+});
+$("cast-picker").addEventListener("close", () => {
+  if (!$("cast-picker").open) restoreCastFilters();
+});
+for (const id of castFilterIds) $(id).addEventListener("input", refreshCastFilters);
+$("clear-cast-filters").addEventListener("click", () => {
+  for (const id of castFilterIds) $(id).value = "";
+  refreshCastFilters();
+  $("search").focus();
+});
+for (const id of ["volume-metric", "notes-query", "notes-selected"]) $(id).addEventListener("input", () => renderChart());
+for (const control of $("notes-kind").querySelectorAll("[data-type]")) {
+  control.addEventListener("click", () => {
+    state.notesKind = control.dataset.type;
+    for (const item of $("notes-kind").querySelectorAll("[data-type]")) {
+      item.setAttribute("aria-pressed", String(item === control));
     }
-    render();
-    if (state.view === "family" && fromCast) revealTreeNode(state.focus);
+    renderChart();
   });
+}
+for (const tab of document.querySelectorAll("[data-view]")) {
+  tab.addEventListener("click", () => openView(tab.dataset.view));
 }
 $("tag-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -1298,7 +1532,7 @@ $("epub-file").addEventListener("change", async (event) => {
     state.passages.clear();
     state.bookDocuments.clear();
 
-    $("book-status").textContent = "EPUB verified and loaded locally. Nothing was uploaded.";
+    $("book-status").textContent = "EPUB loaded locally";
     await renderPassage();
   } catch (error) {
     $("book-status").textContent = error.message;

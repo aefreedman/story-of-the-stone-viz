@@ -23,8 +23,8 @@ function erratumExcerpt(location) {
     if (requested) return;
     requested = true;
     if (!state.book) {
-      content.append(element("p", "small muted", $("book-status").textContent),
-        button("Open EPUB", "text-button small", () => $("epub-file").click()));
+      if ($("book-status").textContent) content.append(element("p", "small muted", $("book-status").textContent));
+      content.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
       return;
     }
     const status = element("p", "small muted", "Loading excerpt…");
@@ -50,7 +50,6 @@ function erratumExcerpt(location) {
 
 function renderErrata() {
   const panel = element("div", "errata-view");
-  panel.append(element("p", "small muted", "This log records atlas corrections and other noticed discrepancies. EPUB excerpts preserve the book’s wording. Chapter listings join line breaks within each half."));
   const frame = element("div", "errata-scroll");
   const table = element("table", "errata-table");
   table.setAttribute("aria-label", "EPUB corrections and discrepancies");

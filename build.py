@@ -224,16 +224,36 @@ def make_index(epub):
     notes = read_json("reading-notes.json")
     if {note[0] for note in notes} != chapters.keys():
         raise ValueError("Expected interaction catalogue entries for every chapter")
-    prose_anchors = {number: {paragraph[0] for paragraph in chapter["paragraphs"]}
-                     for number, chapter in chapters.items()}
+    prose_positions = {number: {paragraph[0]: position for position, paragraph in enumerate(chapter["paragraphs"])}
+                       for number, chapter in chapters.items()}
+    def check_note_range(number, start, end):
+        positions = prose_positions.get(number, {})
+        if start not in positions or end not in positions or positions[end] < positions[start]:
+            raise ValueError(f"Invalid reading note range: {number}#{start}–{end}")
+
     note_keys = set()
-    for number, locator, kind, actor, target, summary in notes:
-        if locator not in prose_anchors[number]:
-            raise ValueError(f"Reading note points outside indexed prose: {number}#{locator}")
-        key = (number, locator, kind, actor, target)
-        if key in note_keys or kind not in {"about", "action", "speech"} or actor == target or not summary.strip():
+    for number, locator, kind, actor, target, summary, *citation in notes:
+        if len(citation) > 2:
+            raise ValueError(f"Unexpected reading note citation fields: {number}#{locator}")
+        check_note_range(number, locator, citation[0] if citation else locator)
+        if len(citation) == 2:
+            for ref_chapter, ref_start, *ref_end in citation[1]:
+                if len(ref_end) > 1:
+                    raise ValueError(f"Unexpected supporting citation fields: {number}#{locator}")
+                check_note_range(ref_chapter, ref_start, ref_end[0] if ref_end else ref_start)
+        if kind == "scene":
+            if not isinstance(actor, list) or not actor or target or len(set(actor)) != len(actor):
+                raise ValueError(f"Invalid scene participants: {number}#{locator}")
+            people = actor
+            key = (number, locator, kind, tuple(sorted(people)))
+        else:
+            if kind not in {"about", "action", "speech"} or actor == target:
+                raise ValueError(f"Invalid directed reading note: {number}#{locator}")
+            people = [actor, target]
+            key = (number, locator, kind, actor, target)
+        if key in note_keys or not summary.strip():
             raise ValueError(f"Invalid or duplicate reading note: {number}#{locator}")
-        for person in [actor, target]:
+        for person in people:
             if person not in characters or characters[person].get("referenceOnly"):
                 raise ValueError(f"Untracked participant in reading note: {number}#{locator}: {person}")
         note_keys.add(key)
@@ -251,6 +271,16 @@ def write_csv(path, columns, rows):
         writer = csv.writer(stream)
         writer.writerow(columns)
         writer.writerows(rows)
+
+
+def note_csv_rows(notes):
+    for chapter, start, kind, actor, target, summary, *citation in notes:
+        end = citation[0] if citation else ""
+        references = json.dumps(citation[1], separators=(",", ":")) if len(citation) == 2 else ""
+        if kind == "scene":
+            yield [chapter, start, kind, "", "", summary, end, " / ".join(actor), references]
+        else:
+            yield [chapter, start, kind, actor, target, summary, end, "", references]
 
 
 def main():
@@ -286,7 +316,8 @@ def main():
               ([key, kind, " / ".join(parents), " / ".join(children)]
                for key, (parents, children, kind) in data["family"]["families"].items()))
     write_csv(output / "reading-notes.csv",
-              ["chapter", "epub_anchor", "type", "actor_id", "target_id", "summary"], data["notes"])
+              ["chapter", "epub_anchor", "type", "actor_id", "target_id", "summary", "epub_end_anchor",
+               "scene_character_ids", "supporting_citations"], note_csv_rows(data["notes"]))
     write_csv(output / "errata.csv", ["section", "epub_location", "epub_reading", "atlas_reading", "handling"], data["errata"])
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (output / "index.json").write_text(payload + "\n", encoding="utf-8", newline="\n")

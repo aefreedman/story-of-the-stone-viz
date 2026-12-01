@@ -24,7 +24,7 @@ function closestChapters(chapter) {
 }
 
 function echoScope() {
-  return [state.echoBase, state.echoCompare ?? closestChapters(state.echoBase)[0].number];
+  return [state.chapter, state.compare ?? closestChapters(state.chapter)[0].number];
 }
 
 function percent(share) {
@@ -36,46 +36,28 @@ function renderEchoes() {
   const [first, second] = echoScope();
   const a = chapterProfile(first);
   const b = chapterProfile(second);
-  const controls = element("div", "comparison-controls");
-  for (const [key, value, title] of [["echoBase", first, "Chapter"], ["echoCompare", second, "Compare with"]]) {
-    const label = element("label", "", title);
-    const picker = element("select");
-    picker.id = key;
-    picker.append(...chapterNumbers.map(chapterOption));
-    picker.value = value;
-    picker.addEventListener("change", () => {
-      state[key] = Number(picker.value);
-      if (key === "echoBase") state.echoCompare = null;
-      resetEvidence();
-      render();
-      $(key).focus({ preventScroll: true });
-    });
-    label.append(picker);
-    controls.append(label);
-  }
   const matches = element("div", "echo-matches");
-  matches.append(element("span", "small muted", "Closest by overlap"));
+  matches.append(element("span", "small muted", "Suggested comparisons"));
   for (const { number, overlap } of closestChapters(first).slice(0, 3)) {
     const match = button(`Ch. ${number} · ${percent(overlap)}`, "small-button", () => {
-      state.echoCompare = number;
-      resetEvidence();
-      render();
-      $("echoCompare").focus({ preventScroll: true });
+      setChapter(number, true);
+      $("scope-choice").focus({ preventScroll: true });
     });
-    match.setAttribute("aria-pressed", String(number === second));
+    match.setAttribute("aria-pressed", String(number === state.compare));
     matches.append(match);
   }
-  panel.append(controls, matches);
+  panel.append(matches);
   const titles = element("div", "echo-titles");
   for (const chapter of [first, second]) {
     const card = element("div", "echo-title");
-    card.append(element("strong", "small", chapterLabel(chapter)), titleLines(chapter),
+    const label = chapter === second && !state.compare ? `Suggested · ${chapterLabel(chapter)}` : chapterLabel(chapter);
+    card.append(element("strong", "small", label), titleLines(chapter),
       element("p", "small muted", `${chapterProfile(chapter).total} character–paragraph matches`));
     titles.append(card);
   }
   panel.append(titles);
   const overlap = element("p", "echo-overlap", `${percent(chapterOverlap(first, second))} overlap`);
-  panel.append(overlap, element("p", "small muted", "Solid bars are the share both chapters have in common. Outlined bars show the excess in one chapter."));
+  panel.append(overlap);
 
   const people = [...new Set([...a.shares.keys(), ...b.shares.keys()])].map((person) => {
     const firstShare = a.shares.get(person) || 0;
@@ -87,9 +69,18 @@ function renderEchoes() {
   const table = element("table", "echo-table");
   table.setAttribute("aria-label", "Shares of character–paragraph matches by chapter");
   const header = table.createTHead().insertRow();
-  for (const label of ["Character", "0–100% of matches", `Ch. ${first}`, `Ch. ${second}`]) {
+  for (const [column, label] of ["Character", "Share of matches", `Ch. ${first}`, `Ch. ${second}`].entries()) {
     const heading = element("th", "", label);
     heading.scope = "col";
+    if (column === 1) {
+      const key = element("span", "echo-key");
+      for (const [className, caption] of [["echo-shared", "Shared"], ["echo-excess", "Excess"]]) {
+        const item = element("span");
+        item.append(element("i", className), caption);
+        key.append(item);
+      }
+      heading.append(key);
+    }
     header.append(heading);
   }
   const body = table.createTBody();
@@ -145,30 +136,41 @@ function combinationLabel(people, mask) {
   return people.filter((_, index) => mask & (1 << index)).map((person) => characters[person].name).join(" + ");
 }
 
+function setCombinationPerson(slot, person) {
+  state.setPeople[slot] = person;
+  state.setMask = 2 ** state.setPeople.filter(Boolean).length - 1;
+  refreshInvestigation();
+}
+
 function renderCombinations() {
   const panel = element("div", "set-view");
-  const controls = element("div", "comparison-controls");
-  const roster = Object.keys(characters).filter((key) => !characters[key].referenceOnly)
-    .sort((a, b) => characters[a].name.localeCompare(characters[b].name));
-  for (const [index, person] of state.setPeople.entries()) {
-    const label = element("label", "", `Character ${index + 1}`);
-    const picker = element("select");
-    picker.id = `set-person-${index}`;
-    if (index >= 2) picker.append(new Option("None", ""));
-    const used = state.setPeople.filter((_, other) => other !== index);
-    picker.append(...roster.filter((key) => !used.includes(key)).map((key) => new Option(fullName(key), key)));
-    picker.value = person;
-    picker.addEventListener("change", () => {
-      state.setPeople[index] = picker.value;
-      state.setMask = 2 ** state.setPeople.filter(Boolean).length - 1;
-      resetEvidence();
-      render();
-      $(picker.id).focus({ preventScroll: true });
-    });
-    label.append(picker);
-    controls.append(label);
+  const controls = element("div", "scope-actions combination-controls");
+  for (const [slot, person] of state.setPeople.entries()) {
+    const chip = element("div", "selection-chip");
+    const choice = button(person ? fullName(person) : `Add name ${slot + 1}`, "small-button", () => openCastPicker("combination", slot));
+    choice.id = `combination-person-${slot}`;
+    choice.setAttribute("aria-haspopup", "dialog");
+    chip.append(choice);
+    if (slot >= 2 && person) {
+      const clear = button("×", "chip-clear", () => {
+        setCombinationPerson(slot, "");
+        $(choice.id).focus({ preventScroll: true });
+      });
+      clear.setAttribute("aria-label", `Remove ${characters[person].name} from combination`);
+      chip.append(clear);
+    }
+    controls.append(chip);
   }
-  panel.append(controls, element("p", "small muted", "Filled dots mark the selected names found together. Empty dots mark selected names not found in those paragraphs. Other names may also occur."));
+  if (state.focus && state.partner) {
+    const copy = button("Use selected pair", "text-button small", () => {
+      state.setPeople = [state.focus, state.partner, "", ""];
+      state.setMask = 3;
+      refreshInvestigation();
+      $("combination-person-0").focus({ preventScroll: true });
+    });
+    controls.append(copy);
+  }
+  panel.append(controls);
   const { people, groups } = combinationGroups();
   const masks = groups.map((hits, mask) => ({ mask, count: hits.length })).slice(1)
     .sort((a, b) => b.count - a.count || a.mask - b.mask);
@@ -192,14 +194,14 @@ function renderCombinations() {
     people.forEach((person, index) => {
       const named = Boolean(mask & (1 << index));
       const dot = element("span", named ? "set-dot filled" : "set-dot");
-      dot.setAttribute("aria-label", `${characters[person].name}: ${named ? "named" : "not named"}`);
+      dot.title = `${characters[person].name}: ${named ? "named" : "not named"}`;
+      dot.setAttribute("aria-label", dot.title);
       dot.setAttribute("role", "img");
       row.insertCell().append(dot);
     });
     const bar = button("", "set-bar", () => {
       state.setMask = mask;
-      resetEvidence();
-      render();
+      refreshInvestigation();
       $("chart").querySelector(`[data-set-mask="${mask}"]`)?.focus({ preventScroll: true });
     });
     bar.dataset.setMask = mask;
@@ -223,12 +225,13 @@ function renderCombinationEvidence(container) {
   const matches = groups[mask] || [];
   container.replaceChildren(element("h3", "evidence-subtitle", `Paragraphs in combination · ${matches.length}`),
     element("p", "small muted", combinationLabel(people, mask)));
-  if (!matches.length) container.append(element("p", "small muted", "No paragraphs match this combination in the selected scope."));
   const shown = state.showAllEvidence ? matches : matches.slice(0, 8);
   container.append(...shown.map(([chapter, position]) => evidenceButton(chapter, position)));
   if (matches.length > 8) container.append(button(state.showAllEvidence ? "Show fewer" : "Show all matching paragraphs", "text-button more-evidence", () => {
     state.showAllEvidence = !state.showAllEvidence;
     renderEvidence();
     updateActivePassages();
+    container.querySelector(".more-evidence")?.focus({ preventScroll: true });
   }));
+  return matches.length;
 }
