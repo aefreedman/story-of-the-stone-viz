@@ -28,8 +28,7 @@ function erratumExcerpt(location) {
     if (requested) return;
     requested = true;
     if (!state.books.has(1)) {
-      if ($("book-status").textContent) content.append(element("p", "small muted", $("book-status").textContent));
-      content.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
+      content.append(button("Open Volume 1 EPUB", "text-button small", () => $("epub-file").click()));
       return;
     }
     const status = element("p", "small muted", "Loading excerpt…");

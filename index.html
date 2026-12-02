@@ -93,6 +93,7 @@ small, .small { font-size: .79rem; }
 .file-control:hover { border-color: var(--accent); }
 .file-control:focus-within { outline: 2px solid var(--gold); outline-offset: 3px; }
 .file-control input { position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+#book-status:not(:empty) { margin-block: 6px 0; }
 
 .text-button { border: 0; background: none; padding: 0; color: var(--gold); text-decoration: underline; text-decoration-color: #ead28c62; text-underline-offset: 3px; text-align: left; }
 .text-button:hover { text-decoration-color: var(--gold); }
@@ -519,8 +520,9 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
         <span class="brand-seal" lang="zh-Hant" aria-hidden="true">石記</span>
         <h1>The Stone Atlas</h1>
       </div>
-      <label class="file-control" for="epub-file">Open EPUB<input id="epub-file" type="file" accept=".epub,application/epub+zip" multiple></label>
+      <label class="file-control" for="epub-file">Open EPUBs<input id="epub-file" type="file" accept=".epub,application/epub+zip" multiple></label>
     </header>
+    <p id="book-status" class="small muted" role="status"></p>
 
     <noscript>This explorer needs JavaScript. The CSV files in the data folder are also available without a browser.</noscript>
     <main>
@@ -645,7 +647,6 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
               <h2 id="evidence-title">Passages</h2>
               <div class="evidence-actions" id="evidence-actions"></div>
-              <p id="book-status" class="small muted" role="status"></p>
               <div id="passage" aria-live="polite"></div>
               <div id="evidence-list"></div>
             </section>
@@ -655,9 +656,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
       <template id="sources-content">
         <article class="sources-view">
           <h2>Sources &amp; methods</h2>
-          <p><strong>From the book:</strong> Cao Xueqin’s <i>The Story of the Stone</i> (Penguin), translated by David Hawkes in Volumes I–III and John Minford in Volumes IV–V. Passages are read directly from your matching EPUBs.</p>
+          <p><strong>From the book:</strong> Cao Xueqin’s <i>The Story of the Stone</i> (Penguin), translated by David Hawkes in Volumes I–III and John Minford in Volumes IV–V. Use <strong>Open EPUBs</strong> to select the matching volumes together or add them one at a time. The atlas identifies the volume from the file, not its name. Files are read locally, not uploaded, and you’ll need to reopen them after reloading the page.</p>
           <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes distinguish attributable exchanges from scene observations. Scene names do not imply a directed exchange; supporting citations are shown separately from the main passage.</p>
-          <p><strong>Review:</strong> Volume I’s catalogue was audited separately. Chapters 27–120 received two independent readings of the indexed prose, plus citation and omission checks. The catalogue is not an exhaustive record of every exchange, and an ambiguous addressee is not inferred from a shared scene.</p>
           <p><strong>Poems and errata:</strong> these selections are from Volume I. Each poem cites its Chinese edition; the texts are matched by passage, not line by line.</p>
           <p><strong>How counts work:</strong> one mark per paragraph containing a matched name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. The whole-volume timeline scales chapters by their prose paragraph counts. Personal tags are separate from the book and the counts.</p>
         </article>
@@ -698,8 +698,7 @@ function erratumExcerpt(location) {
     if (requested) return;
     requested = true;
     if (!state.books.has(1)) {
-      if ($("book-status").textContent) content.append(element("p", "small muted", $("book-status").textContent));
-      content.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
+      content.append(button("Open Volume 1 EPUB", "text-button small", () => $("epub-file").click()));
       return;
     }
     const status = element("p", "small muted", "Loading excerpt…");
@@ -1954,8 +1953,7 @@ function renderPoems() {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
     });
   } else {
-    if ($("book-status").textContent) english.append(element("p", "small muted", $("book-status").textContent));
-    english.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
+    english.append(button(`Open Volume ${chapters[poem.chapter].volume} EPUB`, "text-button small", () => $("epub-file").click()));
   }
   const locator = element("p", "small locator-code", `Ch. ${poem.chapter} · ${poem.anchors.join(" · ")}`);
   locator.title = chapters[poem.chapter].path;
@@ -2766,7 +2764,7 @@ $("epub-file").addEventListener("change", async (event) => {
   const files = [...input.files];
   if (!files.length) return;
   input.disabled = true;
-  $("book-status").textContent = "Checking the selected EPUB…";
+  $("book-status").textContent = files.length === 1 ? "Checking the EPUB…" : "Checking the EPUBs…";
   try {
     if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream) throw new Error("Open this page in a current version of Edge or Chrome to load the EPUB.");
     let rejected = 0;

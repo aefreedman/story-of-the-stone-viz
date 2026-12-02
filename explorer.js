@@ -791,8 +791,7 @@ function renderPoems() {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
     });
   } else {
-    if ($("book-status").textContent) english.append(element("p", "small muted", $("book-status").textContent));
-    english.append(button("Open EPUB", "text-button small", () => $("epub-file").click()));
+    english.append(button(`Open Volume ${chapters[poem.chapter].volume} EPUB`, "text-button small", () => $("epub-file").click()));
   }
   const locator = element("p", "small locator-code", `Ch. ${poem.chapter} · ${poem.anchors.join(" · ")}`);
   locator.title = chapters[poem.chapter].path;
@@ -1603,7 +1602,7 @@ $("epub-file").addEventListener("change", async (event) => {
   const files = [...input.files];
   if (!files.length) return;
   input.disabled = true;
-  $("book-status").textContent = "Checking the selected EPUB…";
+  $("book-status").textContent = files.length === 1 ? "Checking the EPUB…" : "Checking the EPUBs…";
   try {
     if (!globalThis.crypto?.subtle || !globalThis.DecompressionStream) throw new Error("Open this page in a current version of Edge or Chrome to load the EPUB.");
     let rejected = 0;
