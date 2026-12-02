@@ -559,7 +559,7 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (output / "index.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     template = (ROOT / "explorer.template.html").read_text(encoding="utf-8")
-    script_files = ("sources.js", "volume.js", "comparisons.js", "explorer.js")
+    script_files = ("sources.js", "volume.js", "comparisons.js", "timeline-overview.js", "explorer.js")
     script = '"use strict";\n\n' + "\n".join((ROOT / name).read_text(encoding="utf-8") for name in script_files)
     styles = (ROOT / "explorer.css").read_text(encoding="utf-8")
     html = template.replace("/* EXPLORER_STYLES */", styles).replace("/* EXPLORER_SCRIPT */", script)

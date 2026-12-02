@@ -229,6 +229,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
   background-size: 25% 100%, 100% 100%;
 }
 .track-count { color: var(--muted); font-size: .69rem; font-variant-numeric: tabular-nums; text-align: center; }
+.track-passages { padding: 2px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
+.track-passages:hover { color: var(--gold); }
 .mark { position: absolute; top: 18%; bottom: 18%; transform: translateX(-50%); width: 7px; background: transparent; padding: 0; border: 0; z-index: 0; }
 .mark::after { content: ''; display: block; width: 2px; height: 100%; border-radius: 3px; margin-inline: auto; background: var(--mark); opacity: .78; }
 .has-pair .pinned .mark:not(.shared):not(:hover):not([aria-current=true])::after { opacity: .43; }
@@ -243,14 +245,27 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .pair-key { display: inline-flex; gap: 8px; align-items: center; color: var(--text); }
 .pair-symbol { margin-inline: 3px; }
 .volume-timeline-scroll { overflow-x: auto; }
-.timeline.is-volume { min-width: 895px; }
-.chapter-ruler { position: relative; height: 16px; }
-.chapter-guide { position: absolute; top: 0; bottom: 0; border-left: 1px solid #ffffff22; }
-.chapter-ruler .chapter-guide { text-align: center; font-size: .59rem; font-variant-numeric: tabular-nums; }
+.timeline.is-volume:not(.is-all-volumes) { min-width: 895px; }
+.timeline.is-all-volumes { --name-column: clamp(96px, 24%, 185px); }
+.timeline .name-english { min-width: 0; overflow-wrap: anywhere; }
+.chapter-ruler { position: relative; height: 20px; }
+.chapter-guide { position: absolute; top: 0; bottom: 0; overflow: hidden; padding: 0; border: 0; border-left: 1px solid #ffffff22; background: transparent; color: var(--muted); text-align: center; font-size: .69rem; font-variant-numeric: tabular-nums; }
+.chapter-guide:hover, .chapter-guide:focus-visible { background: var(--panel-raised); color: var(--gold); }
+.is-volume .track-cell { grid-template-columns: minmax(0, 1fr) 30px; }
+.is-volume .track-heading .chapter-ruler { margin-right: 34px; }
 .is-volume .track { background-image: linear-gradient(transparent calc(50% - .5px), #fff1 calc(50% - .5px), #fff1 calc(50% + .5px), transparent calc(50% + .5px)); }
-.is-volume .track .chapter-guide { pointer-events: none; }
-.is-volume .mark:not(.shared) { width: 5px; }
-.is-volume .mark:not(.shared):not(:hover):not([aria-current=true])::after { width: 1px; }
+.overview-track { position: absolute; inset: 12% 0; width: 100%; height: 76%; pointer-events: none; fill: none; }
+.has-overview-marks { cursor: pointer; }
+.overview-guide { stroke: var(--border); }
+.overview-mark { stroke: var(--mark); stroke-width: 1; opacity: .8; }
+.has-pair .pinned .overview-mark { opacity: .42; }
+.overview-shared { stroke: #ffe174; stroke-width: 2; }
+.overview-active { stroke: #fff4d6; stroke-width: 3; }
+@media (forced-colors: active) {
+  .overview-guide { stroke: GrayText; }
+  .overview-mark { stroke: CanvasText; }
+  .overview-shared, .overview-active { stroke: Highlight; }
+}
 
 .matrix-scroll { overflow-x: auto; margin-bottom: 9px; }
 .matrix { width: 100%; border-spacing: 2px; }
@@ -271,6 +286,9 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 
 .volume-legend { display: flex; align-items: center; gap: 4px 5px; flex-wrap: wrap; margin-bottom: 4px; }
 .volume-legend > .muted { margin-right: 4px; }
+.grid-navigation { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: center; margin-bottom: 8px; }
+.grid-navigation select { max-width: min(100%, 230px); height: 32px; }
+.volume-table th.volume-boundary:not(:first-child) { box-shadow: inset 2px 0 var(--gold); }
 .volume-key { padding: 1px 6px; border: 1px solid var(--border); border-radius: 3px; font-variant-numeric: tabular-nums; }
 .volume-scroll { --volume-name-width: clamp(138px, 22cqw, 186px); overflow: auto; max-height: min(68vh, 680px); scroll-padding: 25px 0 0 var(--volume-name-width); }
 .volume-table { width: 100%; min-width: calc(var(--volume-name-width) + var(--volume-chapters) * 26px); table-layout: fixed; border-spacing: 2px; font-size: .71rem; }
@@ -512,6 +530,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
   .timeline .name-button { font-size: .69rem; padding: 4px 5px; }
   .timeline .name-button .han { font-size: .69rem; }
   .track-cell { grid-template-columns: minmax(0, 1fr) 14px; gap: 3px; padding: 0 2px 0 4px; }
+  .is-volume .track-heading .chapter-ruler { margin-right: 31px; }
   .track-count { font-size: .62rem; }
   .track-heading { padding: 4px 2px 4px 4px; }
   .track-heading :is(.ruler, .chapter-ruler) { margin-right: 17px; }
@@ -655,7 +674,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
           </section>
           <div id="evidence-slot">
             <section class="panel evidence" id="evidence" aria-labelledby="evidence-title">
-              <h2 id="evidence-title">Passages</h2>
+              <h2 id="evidence-title" tabindex="-1">Passages</h2>
               <div class="evidence-actions" id="evidence-actions"></div>
               <div id="passage" aria-live="polite"></div>
               <div id="evidence-list"></div>
@@ -776,17 +795,21 @@ function openTimelineChapter(chapter, focus, partner = state.partner) {
 function setupVolumeNav() {
   const nav = $("volume-nav");
   nav.hidden = volumeNumbers.length < 2;
-  for (const volume of volumeNumbers) {
-    const control = button(String(volume), "", () => {
+  for (const volume of [...volumeNumbers, "all"]) {
+    const all = volume === "all";
+    const control = button(all ? "All volumes" : String(volume), "", () => {
       if (state.gridVolume === volume) return;
       state.gridVolume = volume;
+      state.gridPage = 0;
       state.volumeCell = null;
       state.volumeCursor = null;
       refreshInvestigation();
     });
     control.dataset.volume = volume;
-    control.title = volumes[volume].title;
-    control.setAttribute("aria-label", `Volume ${volume}: ${volumes[volume].title}`);
+    if (!all) {
+      control.title = volumes[volume].title;
+      control.setAttribute("aria-label", `Volume ${volume}: ${volumes[volume].title}`);
+    }
     nav.append(control);
   }
 }
@@ -801,13 +824,53 @@ function inspectVolumeCell(chapter, person) {
   else revealEvidence();
 }
 
+function volumeGridNavigation(frame, rowCount, pageSize, moveTabStop) {
+  const navigation = element("div", "grid-navigation");
+  const jump = element("select");
+  jump.setAttribute("aria-label", "Scroll to a volume");
+  jump.append(new Option("Jump to volume…", ""));
+  for (const volume of volumeNumbers) {
+    jump.append(new Option(`Volume ${volume} · ${volumes[volume].title}`, volume));
+  }
+  jump.addEventListener("change", () => {
+    if (!jump.value) return;
+    const start = volumes[jump.value].firstChapter;
+    const heading = frame.querySelector(`[data-grid-chapter="${start}"]`);
+    const name = frame.querySelector("thead th");
+    frame.scrollLeft += heading.getBoundingClientRect().left - name.getBoundingClientRect().right;
+    moveTabStop(start);
+    jump.value = "";
+  });
+  navigation.append(jump);
+  if (rowCount <= pageSize) return navigation;
+  const previous = button("Previous", "small-button", () => changePage(-1, "prev"));
+  const next = button("Next", "small-button", () => changePage(1, "next"));
+  previous.dataset.pageAction = "prev";
+  next.dataset.pageAction = "next";
+  previous.disabled = state.gridPage === 0;
+  next.disabled = (state.gridPage + 1) * pageSize >= rowCount;
+  const first = state.gridPage * pageSize + 1;
+  const status = element("span", "small muted", `${first}–${Math.min(first + pageSize - 1, rowCount)} of ${rowCount} characters`);
+  status.setAttribute("role", "status");
+  navigation.append(previous, status, next);
+  function changePage(offset, direction) {
+    state.gridPage += offset;
+    renderChart();
+    const toolbar = $("chart").querySelector(".grid-navigation");
+    const requested = toolbar.querySelector(`[data-page-action="${direction}"]`);
+    (requested.disabled ? toolbar.querySelector("button:enabled") : requested)?.focus({ preventScroll: true });
+  }
+  return navigation;
+}
+
 function renderVolume() {
   const panel = element("div", "volume-view");
-  state.gridVolume ??= typeof state.volumeScope === "number" ? state.volumeScope : chapters[state.chapter].volume;
+  state.gridVolume ??= state.volumeScope ?? chapters[state.chapter].volume;
   const volume = state.gridVolume;
+  const all = volume === "all";
   const numbers = chaptersInVolume(volume);
   for (const control of $("volume-nav").querySelectorAll("button")) {
-    control.setAttribute("aria-pressed", String(Number(control.dataset.volume) === volume));
+    control.setAttribute("aria-pressed", String(control.dataset.volume === String(volume)));
   }
   const firstChapter = new Map();
   for (const chapter of numbers) {
@@ -815,12 +878,15 @@ function renderVolume() {
       if (!firstChapter.has(person)) firstChapter.set(person, chapter);
     }
   }
-  const people = [...firstChapter.keys()].filter(matchesFilters).sort((a, b) =>
+  const matching = [...firstChapter.keys()].filter(matchesFilters).sort((a, b) =>
     firstChapter.get(a) - firstChapter.get(b) || characters[a].name.localeCompare(characters[b].name));
-  if (!people.length) {
-    panel.append(element("p", "empty", "No characters match your filters in this volume."));
+  if (!matching.length) {
+    panel.append(element("p", "empty", `No characters match your filters${all ? "" : " in this volume"}.`));
     return panel;
   }
+  const pageSize = 20;
+  const pageStart = state.gridPage * pageSize;
+  const people = all ? matching.slice(pageStart, pageStart + pageSize) : matching;
   const perHundred = $("volume-metric").value === "rate";
   const thresholds = perHundred ? [2, 5, 10, 20] : [5, 10, 20, 40];
   const captions = perHundred ? ["0", "<2", "2–<5", "5–<10", "10–<20", "20+"] : ["0", "1–4", "5–9", "10–19", "20–39", "40+"];
@@ -834,9 +900,10 @@ function renderVolume() {
   panel.append(legend);
   const frame = element("div", "volume-scroll");
   frame.dataset.scope = JSON.stringify([volume, ...castFilterIds.map((id) => $(id).value)]);
+  frame.dataset.page = state.gridPage;
   const table = element("table", "volume-table");
   table.style.setProperty("--volume-chapters", numbers.length);
-  table.setAttribute("aria-label", `Volume ${volume}: ${perHundred ? "named paragraphs per 100" : "named paragraphs"} by character and chapter`);
+  table.setAttribute("aria-label", `${all ? "All volumes" : `Volume ${volume}`}: ${perHundred ? "named paragraphs per 100" : "named paragraphs"} by character and chapter`);
   const characterColumn = element("colgroup");
   characterColumn.append(element("col", "volume-character-column"));
   table.append(characterColumn);
@@ -845,6 +912,8 @@ function renderVolume() {
   for (const chapter of numbers) {
     const heading = element("th", "", chapter);
     heading.scope = "col";
+    heading.dataset.gridChapter = chapter;
+    if (all && chapter === volumes[chapters[chapter].volume].firstChapter) heading.classList.add("volume-boundary");
     heading.setAttribute("aria-label", chapterLabel(chapter));
     heading.title = chapters[chapter].title.join(" / ");
     header.append(heading);
@@ -902,12 +971,14 @@ function renderVolume() {
   });
   table.addEventListener("focusin", (event) => {
     const cell = event.target.closest(".volume-cell");
-    if (!cell) return;
+    if (cell) setTabStop(cell);
+  });
+  function setTabStop(cell) {
     tabbableCell.tabIndex = -1;
     tabbableCell = cell;
     cell.tabIndex = 0;
     state.volumeCursor = { person: people[cell.dataset.row], chapter: numbers[cell.dataset.column] };
-  });
+  }
   table.addEventListener("keydown", (event) => {
     const cell = event.target.closest(".volume-cell");
     const direction = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
@@ -916,6 +987,10 @@ function renderVolume() {
     controls[Number(cell.dataset.row) + direction[0]]?.[Number(cell.dataset.column) + direction[1]]?.focus();
   });
   frame.append(table);
+  if (all) panel.prepend(volumeGridNavigation(frame, matching.length, pageSize, (chapter) => {
+    const column = numbers.indexOf(chapter);
+    setTabStop(controls[tabbableCell.dataset.row][column]);
+  }));
   panel.append(frame);
   return panel;
 }
@@ -1194,6 +1269,142 @@ function renderCombinationEvidence(container) {
   return matches.length;
 }
 
+// Draw one vector track per character rather than a button per paragraph.
+const timelineHighlights = new WeakMap();
+
+function overviewTrack(strip, person, highlightShared) {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.classList.add("overview-track");
+  svg.setAttribute("viewBox", `0 0 ${strip.length} 20`);
+  svg.setAttribute("preserveAspectRatio", "none");
+  svg.setAttribute("aria-hidden", "true");
+  const normal = [];
+  const shared = [];
+  const hits = [];
+  for (const { chapter, start } of strip.segments) {
+    const common = new Set(highlightShared ? positions(chapter, state.focus, state.partner) : []);
+    for (const position of positions(chapter, person)) {
+      const x = start + position + 0.5;
+      const together = common.has(position);
+      hits.push({ x, chapter, position, together });
+      (together ? shared : normal).push(together ? `M${x} 0v20` : `M${x} 4v12`);
+    }
+  }
+  function addPath(className, commands = []) {
+    const path = document.createElementNS(namespace, "path");
+    path.setAttribute("class", className);
+    path.setAttribute("vector-effect", "non-scaling-stroke");
+    path.setAttribute("d", commands.join(""));
+    svg.append(path);
+    return path;
+  }
+  const guides = state.volumeScope === "all" ? volumeSegments(strip) : strip.segments;
+  addPath("overview-guide", guides.slice(1).map(({ start }) => `M${start} 0v20`));
+  const named = addPath("overview-mark", normal);
+  named.style.setProperty("--mark", groups[characters[person].group][1]);
+  if (shared.length) addPath("overview-shared", shared);
+  const active = addPath("overview-active");
+  timelineHighlights.set(svg, { active, hits });
+  return { svg, hits };
+}
+
+function timelineHitIndex(hits, target) {
+  let low = 0;
+  let high = hits.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (hits[middle].x < target) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+function timelineHitAt(hits, target, pixelsPerParagraph, y) {
+  const start = timelineHitIndex(hits, target - 7 / pixelsPerParagraph);
+  let closest = null;
+  let closestDistance = Infinity;
+  let painted = null;
+  let priority = 0;
+  for (let i = start; i < hits.length; i++) {
+    const hit = hits[i];
+    const delta = (hit.x - target) * pixelsPerParagraph;
+    if (delta > 7) break;
+    const distance = Math.abs(delta);
+    if (distance < closestDistance) {
+      closest = hit;
+      closestDistance = distance;
+    }
+    const selected = isSelectedTimelineHit(hit, state.passage);
+    // Match the widths and heights of the SVG strokes. Active and shared
+    // marks overpaint an individual name where the marks overlap.
+    const layer = selected && distance <= 1.5 && y >= 0 && y <= 20 ? 3
+      : hit.together && distance <= 1 && y >= 0 && y <= 20 ? 2
+        : !hit.together && distance <= 0.5 && y >= 4 && y <= 16 ? 1 : 0;
+    if (layer > 0 && layer >= priority) {
+      priority = layer;
+      painted = hit;
+    }
+  }
+  return painted || closest;
+}
+
+function isSelectedTimelineHit({ chapter, position }, selected) {
+  return selected && chapter === selected.chapter && position >= selected.position && position <= selected.end;
+}
+
+function renderOverviewMarks(track, strip, person, highlightShared) {
+  const { svg, hits } = overviewTrack(strip, person, highlightShared);
+  track.append(svg);
+  if (!hits.length) return 0;
+  track.classList.add("has-overview-marks");
+  function hitAt(event) {
+    const bounds = svg.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return null;
+    const pixelsPerParagraph = bounds.width / strip.length;
+    const target = (event.clientX - bounds.left) / pixelsPerParagraph;
+    const y = (event.clientY - bounds.top) * 20 / bounds.height;
+    return timelineHitAt(hits, target, pixelsPerParagraph, y);
+  }
+  track.addEventListener("pointermove", (event) => {
+    const hit = hitAt(event);
+    track.title = hit ? `${characters[person].name} · Ch. ${hit.chapter}, prose ¶${hit.position + 1}` : "";
+  });
+  track.addEventListener("click", (event) => {
+    const hit = hitAt(event);
+    if (hit) selectPassage(hit.chapter, hit.position);
+  });
+  return hits.length;
+}
+
+function showTimelinePassages(person) {
+  state.timelineEvidencePerson = person;
+  const saved = state.passage;
+  resetEvidence();
+  if (saved && passageFitsInvestigation(saved)) state.passage = saved;
+  renderEvidence();
+  updateActivePassages();
+  void renderPassage();
+  if (compactReader) openPassageReader();
+  else {
+    revealEvidence();
+    if (person) $("evidence-title").focus({ preventScroll: true });
+  }
+}
+
+function updateTimelineHighlights(selected) {
+  for (const svg of $("chart").querySelectorAll(".overview-track")) {
+    const { active, hits } = timelineHighlights.get(svg);
+    const commands = selected ? hits.filter((hit) => isSelectedTimelineHit(hit, selected)).map(({ x }) => `M${x} 0v20`) : [];
+    active.setAttribute("d", commands.join(""));
+  }
+}
+
+function volumeSegments(strip) {
+  return strip.segments.filter(({ chapter }, index) => index === 0 ||
+    chapters[chapter].volume !== chapters[strip.segments[index - 1].chapter].volume);
+}
+
 const data = JSON.parse(document.querySelector("#corpus").textContent);
 const { chapters, characters, groups, collections, notes, family, poems, volumes } = data;
 const chapterNumbers = Object.keys(chapters).map(Number);
@@ -1219,10 +1430,12 @@ const state = {
   poem: poems[0]?.id,
   errataOpen: new Set(),
   gridVolume: null,
+  gridPage: 0,
   volumeCell: null,
   volumeCursor: null,
   showPairHistory: false,
   showAllRows: false,
+  timelineEvidencePerson: "",
   showAllEvidence: false,
   openEvidenceChapters: new Set(),
   passage: null,
@@ -1468,6 +1681,7 @@ function setPair(focus, partner = state.partner) {
 
 function refreshInvestigation() {
   const saved = state.passage;
+  state.timelineEvidencePerson = "";
   resetEvidence();
   if (saved && passageFitsInvestigation(saved)) state.passage = saved;
   render();
@@ -1476,6 +1690,7 @@ function refreshInvestigation() {
 function openView(view) {
   if (state.view === view) return;
   if ($("passage-dialog").open) $("passage-dialog").close();
+  state.timelineEvidencePerson = "";
   state.view = view;
   render();
   $("rail").scrollTop = 0;
@@ -1506,23 +1721,36 @@ function timelineStrips() {
   });
 }
 
-function volumeGuides(strip, header = false) {
-  return strip.segments.map(({ chapter, start }) => {
-    const guide = element("span", "chapter-guide", header ? chapter : undefined);
+function overviewRuler(strip) {
+  const ruler = element("div", "chapter-ruler");
+  const all = state.volumeScope === "all";
+  const segments = all ? volumeSegments(strip) : strip.segments;
+  for (const [i, { chapter, start }] of segments.entries()) {
+    const volume = chapters[chapter].volume;
+    const stop = segments[i + 1]?.start ?? strip.length;
+    const guide = button(String(all ? volume : chapter), "chapter-guide", () => {
+      if (all) selectVolume(volume);
+      else {
+        state.compare = null;
+        setChapter(chapter);
+      }
+      $("scope-choice").focus();
+    });
     guide.style.left = `${100 * start / strip.length}%`;
-    if (header) {
-      const length = chapters[chapter].paragraphs.length;
-      guide.title = `${chapterLabel(chapter)} · ${length} prose paragraphs`;
-      guide.style.width = `${100 * length / strip.length}%`;
-    }
-    return guide;
-  });
+    guide.style.width = `${100 * (stop - start) / strip.length}%`;
+    const label = all ? `Volume ${volume}: ${volumes[volume].title}` : `${chapterLabel(chapter)} · ${stop - start} prose paragraphs`;
+    guide.title = label;
+    guide.setAttribute("aria-label", label);
+    ruler.append(guide);
+  }
+  return ruler;
 }
 
 function renderTimeline(rows) {
   const byVolume = wholeVolumeScope();
   const strips = timelineStrips();
   const chart = element("div", `timeline${strips.length > 1 ? " is-comparing" : ""}${state.partner ? " has-pair" : ""}${byVolume ? " is-volume" : ""}`);
+  if (state.volumeScope === "all") chart.classList.add("is-all-volumes");
   const header = element("div", "timeline-grid track-header");
   header.append(element("div", "eyebrow row-caption", "CHARACTER"));
   for (const strip of strips) {
@@ -1530,11 +1758,11 @@ function renderTimeline(rows) {
     const labels = element("div", "track-labels");
     const unit = element("abbr", "track-unit", "Named ¶");
     unit.title = "Paragraphs naming the character";
-    labels.append(element("strong", "", strip.label), unit);
+    const label = state.volumeScope === "all" ? "Volumes" : strip.label;
+    labels.append(element("strong", "", label), unit);
     head.append(labels);
-    const ruler = element("div", byVolume ? "chapter-ruler" : "ruler");
-    if (byVolume) ruler.append(...volumeGuides(strip, true));
-    else ruler.append(element("span", "", "Start"), element("span", "", "End"));
+    const ruler = byVolume ? overviewRuler(strip) : element("div", "ruler");
+    if (!byVolume) ruler.append(element("span", "", "Start"), element("span", "", "End"));
     head.append(ruler);
     header.append(head);
   }
@@ -1548,11 +1776,13 @@ function renderTimeline(rows) {
     for (const strip of strips) {
       const track = element("div", "track-cell");
       const marks = element("div", "track");
-      if (byVolume) marks.append(...volumeGuides(strip));
       let count = 0;
-      for (const { chapter, start } of strip.segments) {
+      if (byVolume) {
+        count = renderOverviewMarks(marks, strip, key, isPinned && state.partner);
+      } else {
+        const { chapter } = strip.segments[0];
         const hits = positions(chapter, key);
-        count += hits.length;
+        count = hits.length;
         const shared = new Set(isPinned && state.partner ? positions(chapter, state.focus, state.partner) : []);
         for (const position of hits) {
           const mark = button("", shared.has(position) ? "mark shared" : "mark", () => selectPassage(chapter, position));
@@ -1561,19 +1791,23 @@ function renderTimeline(rows) {
           mark.tabIndex = -1; // Evidence provides keyboard access to the passage list.
           mark.dataset.chapter = chapter;
           mark.dataset.position = position;
-          mark.style.left = `${100 * (start + position + 0.5) / strip.length}%`;
+          mark.style.left = `${100 * (position + 0.5) / strip.length}%`;
           mark.style.setProperty("--mark", groups[characters[key].group][1]);
           marks.append(mark);
         }
       }
-      const value = element("span", "track-count", count);
-      value.setAttribute("aria-label", `${count} named paragraphs · ${strip.label}`);
+      const value = byVolume && count
+        ? button(count, "track-count track-passages", () => showTimelinePassages(key))
+        : element("span", "track-count", count);
+      value.setAttribute("aria-label", byVolume && count
+        ? `Show ${count} passages naming ${characters[key].name}`
+        : `${count} named paragraphs · ${strip.label}`);
       track.append(marks, value);
       row.append(track);
     }
     chart.append(row);
   }
-  if (!byVolume) return chart;
+  if (!byVolume || state.volumeScope === "all") return chart;
   const frame = element("div", "volume-timeline-scroll");
   frame.setAttribute("role", "region");
   frame.setAttribute("aria-label", `${volumeScopeLabel()} paragraph timeline`);
@@ -1724,12 +1958,13 @@ function refreshCastFilters() {
   updateCastFilterReset();
   if ($("cast-picker").open) {
     renderCastPicker();
-  } else if (state.view === "volume" && state.volumeCell && !matchesFilters(state.volumeCell.person)) {
-    state.volumeCell = null;
-    refreshInvestigation();
-  } else if (["cast", "volume"].includes(state.view)) {
-    renderChart();
-  }
+  } else if (state.view === "volume") {
+    state.gridPage = 0;
+    if (state.volumeCell && !matchesFilters(state.volumeCell.person)) {
+      state.volumeCell = null;
+      refreshInvestigation();
+    } else renderChart();
+  } else if (state.view === "cast") renderChart();
 }
 
 function restoreCastFilters() {
@@ -2066,7 +2301,9 @@ function renderChart(counts = totals()) {
     const panel = renderVolume();
     const frame = panel.querySelector(".volume-scroll");
     chart.replaceChildren(panel);
-    if (frame && previous?.dataset.scope === frame.dataset.scope) frame.scrollTo(...scroll);
+    if (frame && previous?.dataset.scope === frame.dataset.scope) {
+      frame.scrollTo(scroll[0], previous.dataset.page === frame.dataset.page ? scroll[1] : 0);
+    }
     return;
   }
   if (state.view === "poems") {
@@ -2278,6 +2515,9 @@ function evidenceSelection() {
     return { scope: cell ? [cell.chapter] : [], people: cell ? [cell.person] : [] };
   }
   const scope = hasEvidenceRail() ? chartScope() : state.volumeScope ? chaptersInVolume(state.volumeScope) : selectedChapters();
+  if (state.view === "timeline" && wholeVolumeScope() && state.timelineEvidencePerson) {
+    return { scope, people: [state.timelineEvidencePerson] };
+  }
   return { scope, people: [state.focus, state.view === "echoes" ? "" : state.partner].filter(Boolean) };
 }
 
@@ -2319,6 +2559,14 @@ function renderEvidence() {
     return;
   }
   const { scope, people } = evidenceSelection();
+  if (state.view === "timeline" && state.timelineEvidencePerson) {
+    actions.append(button("Back to selected cast", "text-button small", () => {
+      const person = state.timelineEvidencePerson;
+      showTimelinePassages("");
+      if (compactReader && $("passage-dialog").open) $("passage-dialog").querySelector("form button").focus();
+      else $("chart").querySelector(`[data-character="${person}"] + .track-cell .track-passages`)?.focus({ preventScroll: true });
+    }));
+  }
   if (!people.length) {
     container.replaceChildren();
     if (state.view === "volume" && !state.passage) container.append(element("p", "small muted", "No chapter cell selected."));
@@ -2433,6 +2681,7 @@ function revealEvidence() {
 
 function updateActivePassages() {
   const selected = state.passage;
+  updateTimelineHighlights(selected);
   for (const control of document.querySelectorAll("[data-position][data-chapter]")) {
     const position = Number(control.dataset.position);
     const end = control.dataset.endPosition;

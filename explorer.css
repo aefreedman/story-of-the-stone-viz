@@ -222,6 +222,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
   background-size: 25% 100%, 100% 100%;
 }
 .track-count { color: var(--muted); font-size: .69rem; font-variant-numeric: tabular-nums; text-align: center; }
+.track-passages { padding: 2px 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 2px; }
+.track-passages:hover { color: var(--gold); }
 .mark { position: absolute; top: 18%; bottom: 18%; transform: translateX(-50%); width: 7px; background: transparent; padding: 0; border: 0; z-index: 0; }
 .mark::after { content: ''; display: block; width: 2px; height: 100%; border-radius: 3px; margin-inline: auto; background: var(--mark); opacity: .78; }
 .has-pair .pinned .mark:not(.shared):not(:hover):not([aria-current=true])::after { opacity: .43; }
@@ -236,14 +238,27 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .pair-key { display: inline-flex; gap: 8px; align-items: center; color: var(--text); }
 .pair-symbol { margin-inline: 3px; }
 .volume-timeline-scroll { overflow-x: auto; }
-.timeline.is-volume { min-width: 895px; }
-.chapter-ruler { position: relative; height: 16px; }
-.chapter-guide { position: absolute; top: 0; bottom: 0; border-left: 1px solid #ffffff22; }
-.chapter-ruler .chapter-guide { text-align: center; font-size: .59rem; font-variant-numeric: tabular-nums; }
+.timeline.is-volume:not(.is-all-volumes) { min-width: 895px; }
+.timeline.is-all-volumes { --name-column: clamp(96px, 24%, 185px); }
+.timeline .name-english { min-width: 0; overflow-wrap: anywhere; }
+.chapter-ruler { position: relative; height: 20px; }
+.chapter-guide { position: absolute; top: 0; bottom: 0; overflow: hidden; padding: 0; border: 0; border-left: 1px solid #ffffff22; background: transparent; color: var(--muted); text-align: center; font-size: .69rem; font-variant-numeric: tabular-nums; }
+.chapter-guide:hover, .chapter-guide:focus-visible { background: var(--panel-raised); color: var(--gold); }
+.is-volume .track-cell { grid-template-columns: minmax(0, 1fr) 30px; }
+.is-volume .track-heading .chapter-ruler { margin-right: 34px; }
 .is-volume .track { background-image: linear-gradient(transparent calc(50% - .5px), #fff1 calc(50% - .5px), #fff1 calc(50% + .5px), transparent calc(50% + .5px)); }
-.is-volume .track .chapter-guide { pointer-events: none; }
-.is-volume .mark:not(.shared) { width: 5px; }
-.is-volume .mark:not(.shared):not(:hover):not([aria-current=true])::after { width: 1px; }
+.overview-track { position: absolute; inset: 12% 0; width: 100%; height: 76%; pointer-events: none; fill: none; }
+.has-overview-marks { cursor: pointer; }
+.overview-guide { stroke: var(--border); }
+.overview-mark { stroke: var(--mark); stroke-width: 1; opacity: .8; }
+.has-pair .pinned .overview-mark { opacity: .42; }
+.overview-shared { stroke: #ffe174; stroke-width: 2; }
+.overview-active { stroke: #fff4d6; stroke-width: 3; }
+@media (forced-colors: active) {
+  .overview-guide { stroke: GrayText; }
+  .overview-mark { stroke: CanvasText; }
+  .overview-shared, .overview-active { stroke: Highlight; }
+}
 
 .matrix-scroll { overflow-x: auto; margin-bottom: 9px; }
 .matrix { width: 100%; border-spacing: 2px; }
@@ -264,6 +279,9 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 
 .volume-legend { display: flex; align-items: center; gap: 4px 5px; flex-wrap: wrap; margin-bottom: 4px; }
 .volume-legend > .muted { margin-right: 4px; }
+.grid-navigation { display: flex; flex-wrap: wrap; gap: 6px 9px; align-items: center; margin-bottom: 8px; }
+.grid-navigation select { max-width: min(100%, 230px); height: 32px; }
+.volume-table th.volume-boundary:not(:first-child) { box-shadow: inset 2px 0 var(--gold); }
 .volume-key { padding: 1px 6px; border: 1px solid var(--border); border-radius: 3px; font-variant-numeric: tabular-nums; }
 .volume-scroll { --volume-name-width: clamp(138px, 22cqw, 186px); overflow: auto; max-height: min(68vh, 680px); scroll-padding: 25px 0 0 var(--volume-name-width); }
 .volume-table { width: 100%; min-width: calc(var(--volume-name-width) + var(--volume-chapters) * 26px); table-layout: fixed; border-spacing: 2px; font-size: .71rem; }
@@ -505,6 +523,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
   .timeline .name-button { font-size: .69rem; padding: 4px 5px; }
   .timeline .name-button .han { font-size: .69rem; }
   .track-cell { grid-template-columns: minmax(0, 1fr) 14px; gap: 3px; padding: 0 2px 0 4px; }
+  .is-volume .track-heading .chapter-ruler { margin-right: 31px; }
   .track-count { font-size: .62rem; }
   .track-heading { padding: 4px 2px 4px 4px; }
   .track-heading :is(.ruler, .chapter-ruler) { margin-right: 17px; }
