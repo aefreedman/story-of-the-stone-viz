@@ -874,6 +874,7 @@ function renderChart(counts = totals()) {
   footer.replaceChildren();
   if (state.view === "sources") {
     chart.replaceChildren($("sources-content").content.cloneNode(true));
+    connectReviewPassages(chart);
     return;
   }
   if (state.view === "errata") {
@@ -1690,6 +1691,11 @@ $("epub-file").addEventListener("change", async (event) => {
     $("book-status").textContent = error.message;
   } finally {
     if (["poems", "errata"].includes(state.view)) renderChart();
+    if (state.view === "sources") {
+      for (const details of $("chart").querySelectorAll(".review-passage[open]:not([hidden])")) {
+        void renderReviewPassage(details);
+      }
+    }
     input.value = "";
     input.disabled = false;
   }

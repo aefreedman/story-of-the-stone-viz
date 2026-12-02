@@ -17,6 +17,51 @@ function bookDocument(volume, path) {
   return state.bookDocuments.get(key);
 }
 
+function connectReviewPassages(root) {
+  for (const details of root.querySelectorAll(".review-passage")) {
+    if (!chapters[details.dataset.reviewChapter]) {
+      details.hidden = true;
+      continue;
+    }
+    details.addEventListener("toggle", () => void renderReviewPassage(details));
+  }
+}
+
+async function renderReviewPassage(details) {
+  const excerpt = details.querySelector(".review-excerpt");
+  if (!details.open || !details.isConnected || excerpt.dataset.status) return;
+
+  const { reviewChapter, reviewStart, reviewEnd = reviewStart } = details.dataset;
+  const { volume, paragraphs } = chapters[reviewChapter];
+  if (!state.books.has(volume)) {
+    if (!excerpt.childElementCount) {
+      excerpt.append(button(`Open Volume ${volume} EPUB`, "text-button small", () => $("epub-file").click()));
+    }
+    return;
+  }
+
+  excerpt.dataset.status = "loading";
+  if (excerpt.contains(document.activeElement)) details.querySelector("summary").focus({ preventScroll: true });
+  excerpt.replaceChildren(element("p", "small muted", "Loading passage…"));
+  try {
+    const positions = index[reviewChapter].paragraphPositions;
+    const start = positions.get(reviewStart);
+    const end = positions.get(reviewEnd);
+    if (start === undefined || end === undefined || start > end) throw new Error("We couldn’t find this passage in your EPUB.");
+    const text = await chapterPassages(Number(reviewChapter));
+    if (!details.isConnected) return;
+    const quote = element("blockquote", "review-quote");
+    for (const [locator] of paragraphs.slice(start, end + 1)) {
+      quote.append(element("p", "passage-text", text.get(locator)));
+    }
+    excerpt.replaceChildren(quote);
+    excerpt.dataset.status = "loaded";
+  } catch (error) {
+    excerpt.replaceChildren(element("p", "small muted", error.message));
+    delete excerpt.dataset.status;
+  }
+}
+
 function erratumExcerpt(volume, location, key) {
   const details = element("details", "errata-excerpt");
   const content = element("div", "errata-excerpt-text");

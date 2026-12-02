@@ -431,6 +431,26 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .sources-view h3 { margin-top: 16px; font-size: .95rem; }
 .sources-view a { color: var(--gold); text-underline-offset: 3px; }
 .literature-review p { margin-top: 8px; }
+.review-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19ch), 1fr)); gap: 8px; margin-block: 14px; }
+.review-counts div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--work-panel); }
+.review-counts dt { font-weight: 680; }
+.review-counts dd { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+.review-section + .review-section { margin-top: 24px; padding-top: 7px; border-top: 1px solid var(--quiet-line); }
+.literature-review h3 { font: 400 1.28rem/1.25 var(--serif); }
+.review-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: .86rem; line-height: 1.4; }
+.review-table caption { padding-bottom: 6px; text-align: left; font-weight: 680; }
+.review-table th, .review-table td { padding: 7px clamp(5px, 1.2vw, 11px); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+.review-table thead { background: var(--work-panel); }
+.review-table td { color: var(--muted); }
+.review-table .review-number { text-align: right; font-variant-numeric: tabular-nums; }
+.review-source { font-size: .81rem; }
+.review-findings, .review-methods ul { margin: 8px 0 0; padding-inline-start: 1.3em; color: var(--muted); }
+.review-findings li + li, .review-methods li + li { margin-top: 7px; }
+.review-methods, .review-passage { margin-top: 10px; padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; }
+.review-methods summary, .review-passage summary { color: var(--gold); cursor: pointer; }
+.review-excerpt:not(:empty) { margin-block: 8px 3px; }
+.review-quote { margin: 0; padding-inline-start: 10px; border-inline-start: 2px solid var(--gold); }
+.review-quote .passage-text { color: var(--text); white-space: pre-line; }
 .further-reading ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
 .further-reading li + li { margin-top: 10px; }
 .further-reading li p { margin-top: 2px; }

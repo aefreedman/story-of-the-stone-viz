@@ -161,18 +161,110 @@
 
           <section class="literature-review" aria-labelledby="literature-review-title">
             <h2 id="literature-review-title">Literature review</h2>
+            <p>Who spends time with whom in <i>The Story of the Stone</i>? The answer changes depending on what you count. We compared the atlas with Chinese name counts, event lists, family trees, and dialogue data. The broad patterns often agree. The differences help us see where a name count can mislead and where a closer reading tells us more.</p>
 
-            <h3>Where names meet</h3>
-            <p>How often do Aroma and Dai-yu turn up together in <i>The Story of the Stone</i>? One answer starts with their names. <a href="https://www3.stat.sinica.edu.tw/statistica/oldpdf/A29n112.pdf#page=16">Zhao and Weko</a> counted paragraphs that name the same characters in the first 80 chapters of the Chinese novel. We compared their published figures with the atlas’s English counts for 55 pairs involving Dai-yu or Bao-chai. The pairs came out in much the same order. In both counts, Aroma’s name shares a paragraph with Dai-yu’s at least as often as it does with Bao-chai’s.</p>
-            <p>The picture changes with the distance between names. <a href="https://pmartinolli.github.io/HongLouMeng/">Pascal Martinolli</a> counts how often two names fall within 20 positions in the Chinese chapter text. Across all 120 chapters, his counts and ours broadly agree on which characters are named most often. They agree less closely on pairs. <a href="https://phy.ntnu.edu.tw/~cchen/pdf/fiction1.pdf">Chen, Chen, and Chen</a> take a wider view. They group characters whose appearances rise and fall in the same chapters. Two people can follow that rhythm through quite separate scenes.</p>
+            <dl class="review-counts">
+              <div><dt>Shared paragraph</dt><dd>Both characters are named in the same paragraph. They might be in different places or appear in someone’s recollection.</dd></div>
+              <div><dt>Shared event</dt><dd>Both characters are listed in the same entry. In the Yao–Wan data, an entry can cover a scene or a whole chapter.</dd></div>
+              <div><dt>Speech note</dt><dd>A cited reading note identifies who speaks and whom they address. A separate note can record who comes up in the conversation.</dd></div>
+            </dl>
 
-            <h3>Who takes part in an episode</h3>
-            <p>The <a href="https://iihao.github.io/honglou-atlas/">Honglou Atlas</a> helps readers follow people through family trees and key episodes. <a href="https://github.com/yuany-pku/dream-of-the-red-chamber">Yuan Yao’s data, revised by Mengting Wan</a>, records character appearances across 475 entries, from individual episodes to whole chapters. Wan lists Nightingale, Bao-yu, and Dai-yu together for an episode in Chapter 57. Within that episode, each has a different part.</p>
-            <p>Dai-yu is asleep when Bao-yu asks Nightingale about her cough. Later, Nightingale tells him that Dai-yu will return to Soochow. Two atlas notes lead back to the same passage in Chapter 57 (<code>e:69</code>). One identifies Nightingale as the speaker and Bao-yu as her listener. The other identifies Dai-yu as the person Nightingale is talking about and records that Nightingale has invented the story. Open the Volume III EPUB to read the exchange for yourself.</p>
+            <section class="review-section">
+              <h3>Do the Chinese and English counts agree?</h3>
+              <p><a href="https://www3.stat.sinica.edu.tw/statistica/oldpdf/A29n112.pdf#page=16">Zhao and Weko’s Table 5</a> gives us the closest comparison. Both projects count paragraphs naming two characters in Chapters 1–80. We compared 55 distinct pairs involving Dai-yu or Bao-chai. They rank in roughly the same order in both languages. The rank correlation is <strong>0.963</strong>. Individual totals can still differ quite a bit. We compared counts by pair, so the table can’t tell us how much of the difference comes from paragraph breaks or how the two texts name people.</p>
+              <table class="review-table">
+                <caption>Shared paragraphs in Chapters 1–80, six of the 55 pairs compared</caption>
+                <thead><tr><th scope="col">Pair</th><th scope="col" class="review-number">Zhao &amp; Weko<br>Chinese</th><th scope="col" class="review-number">Stone Atlas<br>English</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Bao-yu and Dai-yu</th><td class="review-number">240</td><td class="review-number">240</td></tr>
+                  <tr><th scope="row">Bao-yu and Bao-chai</th><td class="review-number">177</td><td class="review-number">135</td></tr>
+                  <tr><th scope="row">Aroma and Dai-yu</th><td class="review-number">56</td><td class="review-number">52</td></tr>
+                  <tr><th scope="row">Aroma and Bao-chai</th><td class="review-number">54</td><td class="review-number">36</td></tr>
+                  <tr><th scope="row">Lady Wang and Dai-yu</th><td class="review-number">68</td><td class="review-number">43</td></tr>
+                  <tr><th scope="row">Lady Wang and Bao-chai</th><td class="review-number">82</td><td class="review-number">57</td></tr>
+                </tbody>
+              </table>
+              <p class="review-source">To check a row, multiply the published co-occurrence proportion by 1,389 and round to the nearest whole paragraph. For Bao-yu and Dai-yu, 0.1728 × 1,389 gives 240. In the <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/pairs.csv">atlas pair counts</a>, add the same pair’s counts through Chapter 80.</p>
 
-            <h3>Who speaks to whom</h3>
-            <p><a href="https://yutong-yang.github.io/dh2025_pre_html/index.html">Yutong Yang</a> distinguishes speakers, the people they address, and others who listen in the novel. <a href="https://produccioncientifica.ugr.es/documentos/6983a5291acef77e77ea4d10">Patricia Amate Núñez</a> studies the roles people take and what they try to accomplish in 982 dialogues. That attention to the listener gives us another way to read Aroma’s place in the household.</p>
-            <p>In Chapters 27–80, the atlas finds 41 paragraphs naming Aroma with Dai-yu and 33 naming her with Bao-chai. Count the notes where one speaks to the other, in either direction, and the order reverses: 9 for Aroma and Dai-yu, 43 for Aroma and Bao-chai. These totals cover the exchanges recorded in the reading notes. In Chapter 34, for example, Bao-chai asks Aroma to treat Bao-yu’s injuries. His care is the reason the two women speak.</p>
+              <table class="review-table">
+                <caption>What happens when we count something different?</caption>
+                <thead><tr><th scope="col">Source</th><th scope="col">What we compared</th><th scope="col">Result</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><a href="https://github.com/pmartinolli/HongLouMeng/blob/303feac2d5b96086606468dee0d21f5337967a0b/temp/count_char_position.csv">Martinolli’s name matches</a></th><td>Chinese name hits compared with named English paragraphs across 120 chapters.</td><td>Rank agreement: <strong>0.941</strong> for 126 characters. <strong>0.632</strong> for 2,247 pairs, comparing names within 20 text positions with shared paragraphs.</td></tr>
+                  <tr><th scope="row"><a href="https://github.com/yuany-pku/dream-of-the-red-chamber/blob/7772fdf98620f2c844192097d5437568afb6f33a/HongLouMeng374.txt">Wan’s event data</a></th><td>Appearances across 475 entries compared with named paragraphs.</td><td>Rank agreement: <strong>0.820</strong> for 211 characters. <strong>0.353</strong> for 3,825 pairs.</td></tr>
+                  <tr><th scope="row"><a href="https://github.com/iihao/honglou-atlas/blob/799d7f9094f9fbf67bb2717615faacb919f572ff/db/seed.json">Honglou Atlas</a></th><td>Pairs listed as parent and child or as spouses in both projects.</td><td><strong>41 of 41</strong> pairs agree on the kind of relationship. This check covers only links found in both trees.</td></tr>
+                  <tr><th scope="row"><a href="https://github.com/SuperEDG/Hongloumeng_Project/blob/45abbd1a9d6066478a642d7b8f72d1d499284a4e/data/processed/Component2-NER/dialogue_data_revised.csv">SuperEDG dialogue data</a></th><td>Who speaks most often in 9,855 speaker-and-text rows, compared with who speaks most often in atlas notes.</td><td>Rank agreement: <strong>0.856</strong> for 141 matched speaker labels. The file does not name listeners.</td></tr>
+                </tbody>
+              </table>
+              <p>Counts can agree on who is prominent and still tell different stories about pairs. <a href="https://phy.ntnu.edu.tw/~cchen/pdf/fiction1.pdf">Chen, Chen, and Chen</a> show another reason for that. They group characters whose appearances rise and fall across the same chapters. Two characters can follow that rhythm through entirely separate scenes.</p>
+              <details class="review-methods">
+                <summary>How we matched names and compared ranks</summary>
+                <ul>
+                  <li>For the downloadable Chinese datasets, we converted traditional names to simplified Chinese using OpenCC. We kept exact matches that pointed to a single record on each side. We left out ambiguous and unmatched labels.</li>
+                  <li>We compared ranks from highest to lowest, giving tied counts the average of their ranks. Spearman’s rank correlation is 1 when the order is the same. It measures agreement in order. It does not measure accuracy.</li>
+                  <li>For Martinolli, we merged overlapping matches for the same character before counting their proximity. For Martinolli and Wan, a pair entered the comparison if it had a count above zero in either source. We used Wan’s revised 374-character file.</li>
+                  <li>The family check ignores which way each link is written and compares only the broad relationship. The dialogue check compares totals by speaker. We did not line up individual quotations across languages.</li>
+                </ul>
+                <p class="review-source">Atlas files used: <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/characters.csv">cast</a>, <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/mentions.csv">name matches</a>, <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/pairs.csv">pair counts</a>, <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/family.csv">family links</a>, and <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/reading-notes.csv">reading notes</a>.</p>
+              </details>
+            </section>
+
+            <section class="review-section">
+              <h3>What the disagreements caught</h3>
+              <ul class="review-findings">
+                <li><strong>Missing names in our index.</strong> We looked for chapters where Martinolli found at least three separate mentions of a name and the atlas had no match. That gave us 59 leads to check. Among the gaps we confirmed were 10 paragraphs naming Big Jiao in Chapter 7, 15 naming Li Gui in Chapter 9, and 19 naming San-jie in Chapter 65. The repairs added 76 character–paragraph matches in all, including one found outside that screen. The remaining leads can include differences in wording or counting.</li>
+                <li><strong>A name inside someone else’s name.</strong> All 11 of Martinolli’s Chapter 74 hits for Zhou Rui (<span lang="zh-Hans">周瑞</span>) are in phrases for his wife. Ten use <span lang="zh-Hans">周瑞家的</span> and one uses <span lang="zh-Hans">周瑞媳妇</span>. The atlas counts Zhou Rui’s wife separately. The extra hits don’t tell us that her husband was there.</li>
+                <li><strong>An event list that needs a closer look.</strong> Entry 246 in Wan’s file names Bao-chai in the event title and leaves her out of its list of characters. The English Chapter 56 gives Bao-chai the proposal about how the Garden’s proceeds should be used. That mismatch is worth checking against the edition used to compile the list.</li>
+              </ul>
+              <details class="review-passage" data-review-chapter="56" data-review-start="e:104">
+                <summary>Read Bao-chai’s proposal · Chapter 56</summary>
+                <p class="review-source">EPUB location: <code>e:104</code></p>
+                <div class="review-excerpt" aria-live="polite"></div>
+              </details>
+            </section>
+
+            <section class="review-section">
+              <h3>Aroma: who is named, and who speaks?</h3>
+              <p>Both the Chinese and English paragraph counts put Aroma with Dai-yu at least as often as with Bao-chai. Look only at the atlas notes that name a speaker and a listener, and the order reverses.</p>
+              <table class="review-table">
+                <caption>Aroma’s contacts in Chapters 27–80</caption>
+                <thead><tr><th scope="col">What we counted</th><th scope="col" class="review-number">With Dai-yu</th><th scope="col" class="review-number">With Bao-chai</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">Paragraphs naming both</th><td class="review-number">41</td><td class="review-number">33</td></tr>
+                  <tr><th scope="row">Speech notes, in either direction</th><td class="review-number">9</td><td class="review-number">43</td></tr>
+                  <tr><th scope="row">Starting passages for those notes, counted once each</th><td class="review-number">9</td><td class="review-number">42</td></tr>
+                  <tr><th scope="row">Speech notes with Chapter 32 left out</th><td class="review-number">9</td><td class="review-number">25</td></tr>
+                </tbody>
+              </table>
+              <p>Chapter 32 contributes the most notes for Aroma and Bao-chai. Even without it, the pattern holds. Chapter 34 gives a reason for some of these exchanges: Bao-chai asks Aroma to care for Bao-yu after his beating. These figures describe the exchanges covered by the notes. They don’t tell us how close the women felt to one another.</p>
+              <details class="review-passage" data-review-chapter="34" data-review-start="e:847" data-review-end="e:848">
+                <summary>Read Bao-chai’s advice to Aroma · Chapter 34</summary>
+                <p class="review-source">EPUB location: <code>e:847–e:848</code></p>
+                <div class="review-excerpt" aria-live="polite"></div>
+              </details>
+              <p class="review-source">To check the speech counts, filter the <a href="https://github.com/aefreedman/story-of-the-stone-viz/blob/6579d13bf2d64cd53008f2279134c9827b156d3e/data/reading-notes.csv">reading notes</a> to Chapters 27–80 and type <code>speech</code>. Look for <code>aroma</code> paired with <code>dai-yu</code> or <code>bao-chai</code> in the <code>actor_id</code> and <code>target_id</code> columns, in either order. For the third row, count each chapter and starting locator once per pair.</p>
+            </section>
+
+            <section class="review-section">
+              <h3>Nightingale: who hears the news?</h3>
+              <p>Wan’s event 252 lists Nightingale, Bao-yu, and Dai-yu together. The Chapter 57 notes let us follow what each person knows at a particular moment. Dai-yu is asleep when Bao-yu first asks Nightingale about her cough. Later, Nightingale tells him that Dai-yu will return to Soochow.</p>
+              <ul class="review-findings">
+                <li><strong>Speaker:</strong> Nightingale makes the claim.</li>
+                <li><strong>Listener:</strong> Bao-yu is the person she tells.</li>
+                <li><strong>Subject:</strong> Dai-yu is the person she is talking about. The atlas notes that the story is invented.</li>
+              </ul>
+              <details class="review-passage" data-review-chapter="57" data-review-start="e:11" data-review-end="e:13">
+                <summary>Read the exchange about Dai-yu’s cough · Chapter 57</summary>
+                <p class="review-source">EPUB location: <code>e:11–e:13</code></p>
+                <div class="review-excerpt" aria-live="polite"></div>
+              </details>
+              <details class="review-passage" data-review-chapter="57" data-review-start="e:66" data-review-end="e:69">
+                <summary>Read what Nightingale tells Bao-yu · Chapter 57</summary>
+                <p class="review-source">EPUB location: <code>e:66–e:69</code>. The speech and subject notes both begin at <code>e:69</code>.</p>
+                <div class="review-excerpt" aria-live="polite"></div>
+              </details>
+              <p><a href="https://yutong-yang.github.io/dh2025_pre_html/index.html">Yutong Yang</a> already distinguishes the people a speaker addresses from others who listen in the Chinese novel. <a href="https://produccioncientifica.ugr.es/documentos/6983a5291acef77e77ea4d10">Patricia Amate Núñez</a> studies what characters try to accomplish in 982 dialogues. The atlas makes a narrower contribution: readers can count these roles across the Hawkes–Minford translation and then open a specific passage to see how an exchange works.</p>
+            </section>
           </section>
 
           <section class="further-reading" aria-labelledby="further-reading-title">
