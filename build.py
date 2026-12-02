@@ -77,8 +77,8 @@ def load_later_cast(characters, groups):
             raise ValueError(f"Later alias extension changed a reviewed name or group: {key}")
         aliases = person["aliases"] if person else []
         for alias, first, last in item["matches"]:
-            if not alias.strip() or not 27 <= first <= last <= 120:
-                raise ValueError(f"Invalid scope for later cast alias: {key}, {alias}")
+            if not alias.strip() or not 1 <= first <= last <= 120:
+                raise ValueError(f"Invalid chapter scope for cast alias: {key}, {alias}")
             names.append((alias.translate(NAME_PUNCTUATION), key, first, last))
             if alias not in aliases:
                 aliases.append(alias)
@@ -89,7 +89,7 @@ def load_later_cast(characters, groups):
 
 
 def name_matchers(base_aliases, later_aliases):
-    """Scope later aliases narrowly without changing the reviewed Volume I index."""
+    """Add chapter-scoped aliases to the base roster."""
     selectors = {}
     cache = {}
     for chapter in range(1, 121):
