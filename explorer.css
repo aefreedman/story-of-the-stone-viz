@@ -427,6 +427,12 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .sources-view { padding: 10px; max-width: 84ch; }
 .sources-view p { margin-top: 14px; color: var(--muted); }
 .sources-view strong { color: var(--text); }
+.further-reading { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
+.further-reading h3 { margin-top: 16px; font-size: .95rem; }
+.further-reading ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
+.further-reading li + li { margin-top: 10px; }
+.further-reading li p { margin-top: 2px; }
+.further-reading a { color: var(--gold); text-underline-offset: 3px; }
 .evidence-chapter { margin-top: 4px; }
 .evidence-chapter summary { padding: 5px 0; cursor: pointer; color: var(--gold); font-size: .8rem; }
 .evidence-selection { margin-bottom: 6px; }

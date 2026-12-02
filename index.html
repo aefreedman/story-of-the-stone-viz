@@ -434,6 +434,12 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .sources-view { padding: 10px; max-width: 84ch; }
 .sources-view p { margin-top: 14px; color: var(--muted); }
 .sources-view strong { color: var(--text); }
+.further-reading { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
+.further-reading h3 { margin-top: 16px; font-size: .95rem; }
+.further-reading ul { margin: 6px 0 0; padding-inline-start: 1.2em; }
+.further-reading li + li { margin-top: 10px; }
+.further-reading li p { margin-top: 2px; }
+.further-reading a { color: var(--gold); text-underline-offset: 3px; }
 .evidence-chapter { margin-top: 4px; }
 .evidence-chapter summary { padding: 5px 0; cursor: pointer; color: var(--gold); font-size: .8rem; }
 .evidence-selection { margin-bottom: 6px; }
@@ -691,6 +697,48 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
           <p><strong>Name counts.</strong> The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names. It also counts once for each pair it names together. Use the reading notes to see what happened in a scene. On the volume timeline, chapters with more prose take up more space.</p>
           <p><strong>Reading notes.</strong> Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</p>
           <p><strong>Poems and errata.</strong> The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. The wording and line breaks can vary by edition. Errata lists suggested corrections for the EPUBs. Excerpts show the original wording.</p>
+
+          <section class="further-reading" aria-labelledby="further-reading-title">
+            <h2 id="further-reading-title">Further reading</h2>
+
+            <h3>Reading guides and editions</h3>
+            <ul>
+              <li><a href="https://cup.columbia.edu/book/a-companion-to-the-story-of-the-stone/9780231199452/"><i>A Companion to The Story of the Stone</i></a>
+                <p>Susan Chan Egan and Kenneth Hsien-yung Pai guide you through the Hawkes and Minford translation, chapter by chapter. The index gives names and terms in Chinese.</p></li>
+              <li><a href="https://zh.wikisource.org/wiki/Portal:紅樓夢">Chinese editions on Wikisource</a>
+                <p>Read Chinese editions of the novel, including the 1791 Chengjia and 1792 Chengyi editions, or browse scans of surviving manuscripts.</p></li>
+            </ul>
+
+            <h3>Atlases and datasets</h3>
+            <ul>
+              <li><a href="https://iihao.github.io/honglou-atlas/"><span lang="zh-Hans">红楼梦图谱</span> · Red Chamber Atlas</a>
+                <p>A Chinese atlas with family trees, character profiles, and a guide to key events.</p></li>
+              <li><a href="https://github.com/cclintw/red-chamber-dream">Red Chamber Dream Knowledge Platform</a>
+                <p>Chun-Cheng Lin’s project connects characters, aliases, and references to passages. It also maps relationships.</p></li>
+              <li><a href="https://github.com/yuany-pku/dream-of-the-red-chamber">Peking University’s character and event dataset</a>
+                <p>Yuan Yao’s dataset lists which characters appear in 475 events. It includes a revised version by Mengting Wan.</p></li>
+              <li><a href="https://pmartinolli.github.io/HongLouMeng/">Dream of the Red Chamber Dataviz</a>
+                <p>Pascal Martinolli charts character names across 120 chapters and shows how often names occur close together.</p></li>
+            </ul>
+
+            <h3>Studies in English</h3>
+            <ul>
+              <li><a href="https://phy.ntnu.edu.tw/~cchen/pdf/fiction1.pdf">Character networks across chapters</a>
+                <p>Chen, Chen, and Chen (2019) group characters whose appearances follow similar patterns across chapters, even when they appear in separate scenes.</p></li>
+              <li><a href="https://www3.stat.sinica.edu.tw/statistica/oldpdf/A29n112.pdf">Character networks from shared paragraphs</a>
+                <p>Zhao and Weko (2019) estimate connections among 29 characters from how often their names share a paragraph in the first 80 chapters.</p></li>
+              <li><a href="https://arxiv.org/abs/1412.6211">A study of style and authorship</a>
+                <p>Hu, Wang, and Wu (2014) find a shift in writing style between the first 80 chapters and the final 40 in the Cheng–Gao edition.</p></li>
+            </ul>
+
+            <h3>Studies in Chinese</h3>
+            <ul>
+              <li><a href="https://journal15.magtechjournal.com/Jwk_dlxyzk/CN/Y2022/V7/I3/49">How characters’ names were translated</a>
+                <p>Shi Hongmei (2022) compares how the Hawkes–Minford and Yang translations handle the names of masters and servants.</p></li>
+              <li><a href="https://lit.ncu.edu.tw/ncujoh/issueArticle.asp?CA_ID=769&amp;P_No=107">How the text varies in Chapters 71–80</a>
+                <p>Liu Kwang-Ting (2002) traces copying errors, omissions, and later corrections in the Gengchen manuscript.</p></li>
+            </ul>
+          </section>
         </article>
       </template>
     </main>
