@@ -200,6 +200,38 @@ def edition_errata(book, chapters):
         if element is None or before not in " ".join(paragraph_text(element).split()):
             raise ValueError(f"Erratum source text not found at {location}: {before}")
         rows.append(row)
+    return [[*row, 1] for row in rows]
+
+
+def later_errata(volume, book, chapters, corrections, entities):
+    rows = []
+    members = {}
+    seen = set()
+    volume_chapters = [(number, chapter) for number, chapter in chapters.items() if chapter["volume"] == volume]
+    following_titles = {number: next_chapter["titleAnchor"]
+                        for (number, chapter), (_, next_chapter) in zip(volume_chapters, volume_chapters[1:])
+                        if chapter["path"] == next_chapter["path"]}
+    for number, anchor, before, after, note in corrections:
+        chapter = chapters.get(number)
+        if not chapter or chapter["volume"] != volume:
+            continue
+        path = chapter["path"]
+        if path not in members:
+            body = epub_xml(book, path, entities).find("{*}body")
+            nodes = list(body.iter())
+            members[path] = (nodes, {node.get("id") or f"e:{i}": i for i, node in enumerate(nodes)})
+        nodes, positions = members[path]
+        start = positions[chapter["titleAnchor"]]
+        end = positions[following_titles[number]] if number in following_titles else len(nodes)
+        position = positions.get(anchor, -1)
+        if not start <= position < end or before not in plain_text(nodes[position]):
+            raise ValueError(f"Erratum source text not found in Volume {volume}, ch. {number}#{anchor}: {before}")
+        key = (path, anchor, before)
+        if key in seen or not before.strip() or not after.strip() or before == after or not note.strip():
+            raise ValueError(f"Invalid or duplicate erratum: Volume {volume}, ch. {number}#{anchor}")
+        seen.add(key)
+        section = "Chapter heading" if anchor == chapter["titleAnchor"] else "Chapter text"
+        rows.append([f"{section} · Ch. {number}", f"{path}#{anchor}", before, after, note, volume])
     return rows
 
 
@@ -373,6 +405,10 @@ def make_index(epubs, require_complete=False):
     chapters = {}
     volumes = {}
     entities = {}
+    errata = []
+    corrections = read_json("errata-later.json")
+    if any(not 27 <= row[0] <= 120 for row in corrections):
+        raise ValueError("Later errata must cite a chapter in Volumes II–V")
     for volume, (edition, book) in open_editions(epubs).items():
         volumes[volume] = dict(title=edition.title, translator=edition.translator, sha256=edition.sha256,
                                firstChapter=edition.first, lastChapter=edition.last)
@@ -424,7 +460,9 @@ def make_index(epubs, require_complete=False):
                                     titleCorrected=number in TITLE_CORRECTIONS, paragraphs=paragraphs)
             pair_rows.extend([number, a, b, count] for (a, b), count in sorted(pairs.items()))
         if volume == 1:
-            errata = edition_errata(book, chapters)
+            errata.extend(edition_errata(book, chapters))
+        else:
+            errata.extend(later_errata(volume, book, chapters, corrections, entities))
         book.close()
         if indexed != list(range(edition.first, edition.last + 1)):
             raise ValueError(f"Unexpected chapter order or coverage in Volume {volume}: {indexed}")
@@ -555,7 +593,7 @@ def main():
     write_csv(output / "reading-notes.csv",
               ["chapter", "epub_anchor", "type", "actor_id", "target_id", "summary", "epub_end_anchor",
                "scene_character_ids", "supporting_citations"], note_csv_rows(data["notes"]))
-    write_csv(output / "errata.csv", ["section", "epub_location", "epub_reading", "atlas_reading", "handling"], data["errata"])
+    write_csv(output / "errata.csv", ["section", "epub_location", "epub_reading", "atlas_reading", "handling", "volume"], data["errata"])
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     (output / "index.json").write_text(payload + "\n", encoding="utf-8", newline="\n")
     template = (ROOT / "explorer.template.html").read_text(encoding="utf-8")

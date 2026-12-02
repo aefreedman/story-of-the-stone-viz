@@ -17,7 +17,7 @@ function bookDocument(volume, path) {
   return state.bookDocuments.get(key);
 }
 
-function erratumExcerpt(location) {
+function erratumExcerpt(volume, location, key) {
   const details = element("details", "errata-excerpt");
   const content = element("div", "errata-excerpt-text");
   const [path, anchor] = location.split("#");
@@ -27,14 +27,15 @@ function erratumExcerpt(location) {
   function load() {
     if (requested) return;
     requested = true;
-    if (!state.books.has(1)) {
-      content.append(button("Open Volume 1 EPUB", "text-button small", () => $("epub-file").click()));
+    if (!state.books.has(volume)) {
+      content.append(button(`Open Volume ${volume} EPUB`, "text-button small", () => $("epub-file").click()));
       return;
     }
     const status = element("p", "small muted", "Loading excerpt…");
     content.append(status);
-    void bookDocument(1, path).then((body) => {
-      const source = body.ownerDocument.getElementById(anchor);
+    void bookDocument(volume, path).then((body) => {
+      const source = anchor.startsWith("e:") ? body.getElementsByTagName("*")[Number(anchor.slice(2)) - 1]
+        : body.ownerDocument.getElementById(anchor);
       if (!source || !body.contains(source)) throw new Error("We couldn’t find this passage in your EPUB.");
       status.replaceWith(element("blockquote", "", flattenParagraph(source).trim()));
     }).catch((error) => { status.textContent = error.message; });
@@ -43,11 +44,11 @@ function erratumExcerpt(location) {
   details.addEventListener("toggle", () => {
     if (!details.isConnected) return;
     if (details.open) {
-      state.errataOpen.add(location);
+      state.errataOpen.add(key);
       load();
-    } else state.errataOpen.delete(location);
+    } else state.errataOpen.delete(key);
   });
-  details.open = state.errataOpen.has(location);
+  details.open = state.errataOpen.has(key);
   if (details.open) load();
   return details;
 }
@@ -58,23 +59,31 @@ function renderErrata() {
   const table = element("table", "errata-table");
   table.setAttribute("aria-label", "EPUB corrections and discrepancies");
   const header = table.createTHead().insertRow();
-  for (const label of ["Source location", "EPUB reading", "Atlas or suggested reading", "Handling"]) {
+  for (const label of ["Source location", "EPUB reading", "Atlas or suggested reading", "Note"]) {
     const cell = element("th", "", label);
     cell.scope = "col";
     header.append(cell);
   }
-  const body = table.createTBody();
-  for (const [section, location, before, after, handling] of data.errata) {
-    const row = body.insertRow();
-    const anchor = location.split("#")[1];
-    row.id = `erratum-${anchor}`;
-    row.tabIndex = -1;
-    const source = row.insertCell();
-    source.append(element("strong", "", section), element("code", "errata-locator", location));
-    const original = row.insertCell();
-    original.append(element("div", "", before), erratumExcerpt(location));
-    row.insertCell().textContent = after;
-    row.insertCell().textContent = handling;
+  for (const volume of volumeNumbers) {
+    const corrections = data.errata.filter((entry) => entry[5] === volume);
+    if (!corrections.length) continue;
+    const body = table.createTBody();
+    const title = element("th", "errata-volume", `Volume ${volume} · ${volumes[volume].title}`);
+    title.scope = "rowgroup";
+    title.colSpan = 4;
+    body.insertRow().append(title);
+    for (const [index, [section, location, before, after, handling]] of corrections.entries()) {
+      const row = body.insertRow();
+      if (volume === 1) row.id = `erratum-${location.split("#")[1]}`;
+      const key = `${volume}/${index}`;
+      row.tabIndex = -1;
+      const source = row.insertCell();
+      source.append(element("strong", "", section), element("code", "errata-locator", location));
+      const original = row.insertCell();
+      original.append(element("div", "", before), erratumExcerpt(volume, location, key));
+      row.insertCell().textContent = after;
+      row.insertCell().textContent = handling;
+    }
   }
   frame.append(table);
   panel.append(frame);

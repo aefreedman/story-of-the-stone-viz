@@ -476,6 +476,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .errata-table { width: 100%; min-width: 615px; border-collapse: collapse; text-align: left; font-size: .81rem; }
 .errata-table th, .errata-table td { vertical-align: top; padding: 7px; border-bottom: 1px solid var(--border); }
 .errata-table th { color: var(--muted); }
+.errata-table .errata-volume { padding-top: 12px; color: var(--gold); }
 .errata-locator { display: block; overflow-wrap: anywhere; color: var(--faint); font-size: .73rem; }
 .errata-excerpt { margin-top: 4px; }
 .errata-excerpt summary { color: var(--gold); cursor: pointer; font-size: .74rem; }

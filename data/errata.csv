@@ -1,18 +1,222 @@
-﻿section,epub_location,epub_reading,atlas_reading,handling
-Chapter heading · Ch. 6,OPS/xhtml/chapter006.xhtml#sto0001437,Jia Bao-ju,Jia Bao-yu,The atlas uses the corrected title. EPUB excerpts keep the original spelling.
-Chapter heading · Ch. 11,OPS/xhtml/chapter011.xhtml#sto0002239,Jia Rut,Jia Rui,The atlas uses the corrected title. EPUB excerpts keep the original spelling.
-Chapter heading · Ch. 16,OPS/xhtml/chapter016.xhtml#sto0002937,Jia Yuan-chm,Jia Yuan-chun,The atlas uses the corrected title. EPUB excerpts keep the original spelling.
-Chapter heading · Ch. 18,OPS/xhtml/chapter018.xhtml#sto0003430,A. brief,A brief,The atlas uses the corrected title. EPUB excerpts keep the original spelling.
-Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005523,JIA TING-CHUN,Jia Ying-chun,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.
-Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005618,TING-CHUN See JIA TING-CHUN,Ying-chun. See Jia Ying-chun.,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.
-Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005524,JIA TU-CUN,Jia Yu-cun,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.
-Contents · Ch. 2,OPS/xhtml/toc.xhtml#sto0000038,Lang Zi-xing,Leng Zi-xing,The atlas takes the title from the chapter opening.
-Contents · Ch. 5,OPS/xhtml/toc.xhtml#sto0000053,’Dream of,‘Dream of,The chapter opening supplies the opening quotation mark.
-Contents · Ch. 10,OPS/xhtml/toc.xhtml#sto0000081,puttgling,puzzling,The atlas takes the title from the chapter opening.
-Contents · Ch. 16,OPS/xhtml/toc.xhtml#sto0000113,selected fur,selected for,The atlas takes the title from the chapter opening.
-Contents · Ch. 21,OPS/xhtml/toc.xhtml#sto0000142,bow to rebuke ber,how to rebuke her,The atlas takes the title from the chapter opening.
-Contents · Ch. 22,OPS/xhtml/toc.xhtml#sto0000148,Bao-ju,Bao-yu,The atlas takes the title from the chapter opening.
-Contents · Ch. 23,OPS/xhtml/toc.xhtml#sto0000152,soul’s Return,Soul’s Return,The atlas follows the capitalization in the chapter opening.
-Contents · Ch. 24,OPS/xhtml/toc.xhtml#sto0000158,bis money,his money,The atlas takes the title from the chapter opening.
-Chapter text · Ch. 2,OPS/xhtml/chapter002.xhtml#sto0000683,gate ere inscribed,gate were inscribed,A letter seems to be missing. EPUB excerpts keep the original spelling.
-Chapter text · Ch. 2,OPS/xhtml/chapter002.xhtml#sto0000685,greedily orward,greedily forward,A letter seems to be missing. EPUB excerpts keep the original spelling.
+﻿section,epub_location,epub_reading,atlas_reading,handling,volume
+Chapter heading · Ch. 6,OPS/xhtml/chapter006.xhtml#sto0001437,Jia Bao-ju,Jia Bao-yu,The atlas uses the corrected title. EPUB excerpts keep the original spelling.,1
+Chapter heading · Ch. 11,OPS/xhtml/chapter011.xhtml#sto0002239,Jia Rut,Jia Rui,The atlas uses the corrected title. EPUB excerpts keep the original spelling.,1
+Chapter heading · Ch. 16,OPS/xhtml/chapter016.xhtml#sto0002937,Jia Yuan-chm,Jia Yuan-chun,The atlas uses the corrected title. EPUB excerpts keep the original spelling.,1
+Chapter heading · Ch. 18,OPS/xhtml/chapter018.xhtml#sto0003430,A. brief,A brief,The atlas uses the corrected title. EPUB excerpts keep the original spelling.,1
+Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005523,JIA TING-CHUN,Jia Ying-chun,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.,1
+Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005618,TING-CHUN See JIA TING-CHUN,Ying-chun. See Jia Ying-chun.,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.,1
+Cast appendix,OPS/xhtml/appendix002.xhtml#sto0005524,JIA TU-CUN,Jia Yu-cun,The atlas uses the spelling from the chapter text. EPUB excerpts keep the appendix spelling.,1
+Contents · Ch. 2,OPS/xhtml/toc.xhtml#sto0000038,Lang Zi-xing,Leng Zi-xing,The atlas takes the title from the chapter opening.,1
+Contents · Ch. 5,OPS/xhtml/toc.xhtml#sto0000053,’Dream of,‘Dream of,The chapter opening supplies the opening quotation mark.,1
+Contents · Ch. 10,OPS/xhtml/toc.xhtml#sto0000081,puttgling,puzzling,The atlas takes the title from the chapter opening.,1
+Contents · Ch. 16,OPS/xhtml/toc.xhtml#sto0000113,selected fur,selected for,The atlas takes the title from the chapter opening.,1
+Contents · Ch. 21,OPS/xhtml/toc.xhtml#sto0000142,bow to rebuke ber,how to rebuke her,The atlas takes the title from the chapter opening.,1
+Contents · Ch. 22,OPS/xhtml/toc.xhtml#sto0000148,Bao-ju,Bao-yu,The atlas takes the title from the chapter opening.,1
+Contents · Ch. 23,OPS/xhtml/toc.xhtml#sto0000152,soul’s Return,Soul’s Return,The atlas follows the capitalization in the chapter opening.,1
+Contents · Ch. 24,OPS/xhtml/toc.xhtml#sto0000158,bis money,his money,The atlas takes the title from the chapter opening.,1
+Chapter text · Ch. 2,OPS/xhtml/chapter002.xhtml#sto0000683,gate ere inscribed,gate were inscribed,A letter seems to be missing. EPUB excerpts keep the original spelling.,1
+Chapter text · Ch. 2,OPS/xhtml/chapter002.xhtml#sto0000685,greedily orward,greedily forward,A letter seems to be missing. EPUB excerpts keep the original spelling.,1
+Chapter text · Ch. 27,OEBPS/text00000.html#e:818,of the,of “the,The proverb is missing its opening quotation mark.,2
+Chapter text · Ch. 27,OEBPS/text00000.html#e:914,She turning,She turned,The lead-in to Xi-feng’s speech needs the past-tense verb.,2
+Chapter text · Ch. 27,OEBPS/text00000.html#e:1130,fled.,"fled,",A comma keeps the opening phrase connected to the next line of the poem.,2
+Chapter text · Ch. 28,OEBPS/text00000.html#e:1353,contined,continued,The verb is missing the letter u.,2
+Chapter text · Ch. 29,OEBPS/text00000.html#e:1953,Xi-feng. He,Xi-feng. ‘He,An opening quotation mark is missing where Xi-feng resumes speaking.,2
+Chapter text · Ch. 30,OEBPS/text00001.html#e:99,? said,?’ said,Bao-chai’s question is missing its closing quotation mark.,2
+Chapter text · Ch. 30,OEBPS/text00001.html#e:126,wrath-fully,wrathfully,A stray hyphen splits the adverb.,2
+Chapter text · Ch. 31,OEBPS/text00001.html#e:220,hae-morrhage,haemorrhage,A stray hyphen splits the word for the bleeding.,2
+Chapter text · Ch. 31,OEBPS/text00001.html#e:225,looked assumed,"looked, assumed",A comma is missing after the phrase that describes what Dai-yu sees.,2
+Chapter text · Ch. 31,OEBPS/text00001.html#e:425,Yang?,Yang?’,Kingfisher’s question is missing its closing quotation mark.,2
+Chapter text · Ch. 34,OEBPS/text00001.html#e:908,some-thing,something,A stray hyphen splits the word.,2
+Chapter text · Ch. 35,OEBPS/text00002.html#e:242,overpowering.,overpowering.’,Oriole’s reply is missing its closing quotation mark.,2
+Chapter text · Ch. 36,OEBPS/text00002.html#e:437,won‘t,won’t,The apostrophe in the contraction faces the wrong way.,2
+Chapter text · Ch. 36,OEBPS/text00002.html#e:463,Tréso,Trésor,Trésor’s name is missing its final letter.,2
+Chapter text · Ch. 37,OEBPS/text00002.html#e:608,“Under,‘ “Under,Dai-yu’s explanation is missing its opening speech mark.,2
+Chapter text · Ch. 37,OEBPS/text00002.html#e:609,thé,the,The word has a stray accent.,2
+Chapter text · Ch. 37,OEBPS/text00002.html#e:670,pot“,pot”,The closing quotation mark after the rhyme word faces the wrong way.,2
+Chapter text · Ch. 37,OEBPS/text00002.html#e:849,don’t,‘I don’t,Ripple’s reply is missing its opening quotation mark and the word I.,2
+Chapter text · Ch. 37,OEBPS/text00002.html#e:890,things.’,things.,A stray quotation mark appears at the end of the narration.,2
+Chapter text · Ch. 38,OEBPS/text00002.html#e:1100,I’1l,I’ll,A digit 1 appears in place of the first lowercase l.,2
+Chapter text · Ch. 38,OEBPS/text00002.html#e:1127,Very,‘Very,The group’s exclamation is missing its opening quotation mark.,2
+Chapter text · Ch. 38,OEBPS/text00002.html#e:1577,Plaintain,Plantain,Tan-chun’s pen name has an extra i here.,2
+Chapter text · Ch. 38,OEBPS/text00002.html#e:1577,appears”.,appears”.’,The closing quotation mark for Bao-yu’s speech is missing.,2
+Chapter text · Ch. 39,OEBPS/text00003.html#e:146,‘Twas,’Twas,The apostrophe at the start of the contraction faces the wrong way.,2
+Chapter text · Ch. 40,OEBPS/text00003.html#e:271,We,‘We,Lady Wang’s first remark is missing its opening quotation mark.,2
+Chapter text · Ch. 41,OEBPS/text00003.html#e:611,These,‘These,An opening quotation mark is missing where Xi-feng resumes speaking.,2
+Chapter text · Ch. 41,OEBPS/text00003.html#e:807,look.,look.’,Aroma’s speech is missing its closing quotation mark.,2
+Chapter text · Ch. 43,OEBPS/text00004.html#e:13,meatstill,meat still,A space is missing between the two words.,2
+Chapter text · Ch. 43,OEBPS/text00004.html#e:28,I’l1,I’ll,A digit 1 appears in place of the final lowercase l.,2
+Chapter text · Ch. 43,OEBPS/text00004.html#e:40,lke,like,The word is missing the letter i.,2
+Chapter text · Ch. 43,OEBPS/text00004.html#e:66,Gradmother,Grandmother,Grandmother is missing the letter n.,2
+Chapter text · Ch. 44,OEBPS/text00004.html#e:461,it?’ Why,it? Why,A stray quotation mark closes Xi-feng’s reply before her second question.,2
+Chapter text · Ch. 45,OEBPS/text00004.html#e:554,off.’,off.”’,A closing double quotation mark is missing at the end of Mrs Lai’s quoted advice.,2
+Chapter text · Ch. 48,OEBPS/text00005.html#e:336,couplet“,couplet”,The closing quotation mark around the last item in the list faces the wrong way.,2
+Chapter text · Ch. 49,OEBPS/text00005.html#e:624,Bao-quin,Bao-qin,Bao-qin’s name has an extra u here.,2
+Chapter text · Ch. 49,OEBPS/text00005.html#e:682,Bao-Yu,Bao-yu,The second part of Bao-yu’s name should begin with a lowercase letter.,2
+Chapter text · Ch. 50,OEBPS/text00005.html#e:1231,enjoyit,enjoy it,A space is missing between the two words.,2
+Chapter text · Ch. 50,OEBPS/text00005.html#e:1431,Xichun’s,Xi-chun’s,The hyphen is missing from Xi-chun’s name.,2
+Chapter text · Ch. 50,OEBPS/text00005.html#e:1476,ough to,ought to,The final t is missing from ought.,2
+Chapter text · Ch. 51,OEBPS/text00006.html#e:180,Lady-ship,Ladyship,An extra hyphen splits the title Ladyship.,2
+Chapter text · Ch. 51,OEBPS/text00006.html#e:218,Sky-bright,Skybright,An extra hyphen splits Skybright’s name.,2
+Chapter text · Ch. 52,OEBPS/text00006.html#e:578,Sky-bright,Skybright,An extra hyphen splits Skybright’s name.,2
+Chapter text · Ch. 53,OEBPS/text00006.html#e:1079,celebraing,celebrating,The letter t is missing from celebrating.,2
+Chapter text · Ch. 53,OEBPS/text00006.html#e:1123,entranc,entrances,The plural word entrances is missing its last two letters.,2
+Chapter text · Ch. 54,OEBPS/html/chapter54.html#e:83,forebearing,forbearing,An extra e appears in the adjective.,3
+Chapter text · Ch. 54,OEBPS/html/chapter54.html#e:133,Chuluan,Chu-luan,Chu-luan’s name is missing its hyphen.,3
+Chapter text · Ch. 54,OEBPS/html/chapter54.html#e:166,wine.,wine.’,A closing quotation mark is missing at the end of Grandmother Jia’s speech.,3
+Chapter heading · Ch. 56,OEBPS/html/chapter56.html#e:5,Baochai shows bow,Bao-chai shows how,The chapter heading drops the hyphen in Bao-chai and misprints how.,3
+Chapter text · Ch. 56,OEBPS/html/chapter56.html#e:74,“‘He,‘“He,The two opening quotation marks are in reverse order.,3
+Chapter text · Ch. 56,OEBPS/html/chapter56.html#e:238,possible.,possible.’,A closing quotation mark is missing at the end of Bao-yu’s reply.,3
+Chapter text · Ch. 56,OEBPS/html/chapter56.html#e:278,reall’,real!’,An extra l appears where the exclamation mark belongs.,3
+Chapter text · Ch. 57,OEBPS/html/chapter57.html#e:233,sáid,said,The word said has a stray accent.,3
+Chapter text · Ch. 58,OEBPS/html/chapter58.html#e:94,Éitamine,Étamine,Étamine’s name has an extra i.,3
+Chapter text · Ch. 58,OEBPS/html/chapter58.html#e:195,“They,‘They,Parfumée’s resumed speech opens with a double quotation mark where a single one belongs.,3
+Chapter text · Ch. 60,OEBPS/html/chapter60.html#e:31,Éitamine,Étamine,Étamine’s name has an extra i.,3
+Chapter text · Ch. 60,OEBPS/html/chapter60.html#e:104,Sky-bright,Skybright,Skybright’s name has a stray hyphen.,3
+Chapter text · Ch. 60,OEBPS/html/chapter60.html#e:112,Éitamine,Étamine,Étamine’s name has an extra i.,3
+Chapter text · Ch. 60,OEBPS/html/chapter60.html#e:154,Parfumgée,Parfumée,Parfumée’s name has an extra g.,3
+Chapter text · Ch. 61,OEBPS/html/chapter61.html#e:45,having-their,having their,A stray hyphen joins two separate words.,3
+Chapter heading · Ch. 62,OEBPS/html/chapter62.html#e:5,ber,her,The first letter of the possessive in the heading should be h.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:41,’The,‘The,Patience’s reply starts with a closing quotation mark by mistake.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:189,:’,: ‘,Bao-qin’s resumed speech needs an opening quotation mark after the colon.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:211,Xiang-yun.’,Xiang-yun. ‘,Xiang-yun’s resumed objection needs an opening quotation mark after the period.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:216,‘Since,Since,An extra opening quotation mark appears before Caltrop’s first line of verse.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:295,Parfumeés,Parfumée’s,The name is misspelled and its possessive apostrophe is missing.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:334,Éitam-ine,Étamine,Étamine’s name has an extra letter and a stray hyphen.,3
+Chapter text · Ch. 62,OEBPS/html/chapter62.html#e:362,a” two,a “two,The opening quotation mark belongs immediately before the flower name.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:57,Their.,Their,A stray full stop splits the title.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:98,vantagepoint,vantage point,The two words have run together.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:111,Patfumée,Parfumée,Parfumée’s name is misspelled when Bao-chai asks her to sing.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:202,she’s,‘She’s,The next sentence of Li Wan’s reply needs an opening quotation mark and a capital letter.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:228,late I’,late!’,A stray capital I takes the place of the exclamation mark.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:325,scholar’,scholar’s,The scholar’s possessive is missing its final s.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:329,Kitansurnameand” Hunni”,Kitan surname and “Hunni”,"Several words have run together, and the opening quotation mark is misplaced.",3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:332,tamine,Étamine,Étamine’s name is missing its opening letters.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:335,estab lished,established,A stray space splits the word.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:397,Aung,Aunt,The last letter of the kinship title is mistyped.,3
+Chapter text · Ch. 63,OEBPS/html/chapter63.html#e:397,it Look. at,it. Look at,The full stop belongs at the end of the preceding sentence.,3
+Chapter text · Ch. 64,OEBPS/html/chapter64.html#e:23,Sky-bright,Skybright,A stray hyphen splits Skybright’s name.,3
+Chapter text · Ch. 64,OEBPS/html/chapter64.html#e:23,and.,and,A stray full stop interrupts the list of players.,3
+Chapter text · Ch. 64,OEBPS/html/chapter64.html#e:36,Parfumdé,Parfumée,Parfumée’s name is misspelled when she holds the cup to Bao-yu’s lips.,3
+Chapter text · Ch. 65,OEBPS/html/chapter65.html#e:14,Ningguo,Ning-guo,The name of Ning-guo House is missing its hyphen.,3
+Chapter text · Ch. 65,OEBPS/html/chapter65.html#e:86,leekgreen,leek-green,The colour of the breast-binder is missing a hyphen.,3
+Chapter text · Ch. 65,OEBPS/html/chapter65.html#e:100,newlymade,newly-made,The adjective describing the garment is missing its hyphen.,3
+Chapter text · Ch. 66,OEBPS/html/chapter66.html#e:67,“There,‘There,The opening quotation mark in Xiang-lian’s reply should match the closing mark.,3
+Chapter text · Ch. 67,OEBPS/html/chapter67.html#e:33,"specially”, said","specially”,’ said",A closing quotation mark is missing before the narrator identifies Bao-chai as the speaker.,3
+Chapter text · Ch. 67,OEBPS/html/chapter67.html#e:183,this’ new,this ‘new,The opening quotation mark belongs just before the words it encloses.,3
+Chapter text · Ch. 67,OEBPS/html/chapter67.html#e:204,ask’,ask,A stray quotation mark interrupts Xi-feng’s sentence.,3
+Chapter text · Ch. 67,OEBPS/html/chapter67.html#e:275,Xianglian,Xiang-lian,Liu Xiang-lian’s given name is missing its hyphen.,3
+Chapter text · Ch. 68,OEBPS/html/chapter68.html#e:163,Youshi,You-shi,You-shi’s name is missing its hyphen.,3
+Chapter text · Ch. 68,OEBPS/html/chapter68.html#e:163,the of,die of,The sentence needs the verb that describes what Zhang Hua hopes to avoid.,3
+Chapter text · Ch. 68,OEBPS/html/chapter68.html#e:187,‘She,She,A stray quotation mark makes Xi-feng’s gesture look like part of her speech.,3
+Chapter text · Ch. 69,OEBPS/html/chapter69.html#e:76,traducers.,traducers,A stray full stop separates the subject from its verb.,3
+Chapter text · Ch. 69,OEBPS/html/chapter69.html#e:173,A wnings,Awnings,An extra space splits the word for the shelters put up for the monks.,3
+Chapter text · Ch. 69,OEBPS/html/chapter69.html#e:200,wit!,with,An exclamation mark has replaced the final letter of the preposition.,3
+Chapter text · Ch. 69,OEBPS/html/chapter69.html#e:201,ccffin,coffin,A wrong letter appears in the word for what the carpenters are making.,3
+Chapter heading · Ch. 70,OEBPS/html/chapter70.html#e:5,band,hand,The heading misspells the expression for trying something new.,3
+Chapter text · Ch. 70,OEBPS/html/chapter70.html#e:17,Sky-bright,Skybright,An extra hyphen splits Skybright’s name.,3
+Chapter text · Ch. 70,OEBPS/html/chapter70.html#e:17,slioped,slipped,The verb has a mistyped letter.,3
+Chapter text · Ch. 70,OEBPS/html/chapter70.html#e:146,Ru-meng-ling’,Ru-meng-ling,An unmatched quotation mark follows the name of the song form.,3
+Chapter text · Ch. 71,OEBPS/html/chapter71.html#e:30,Beijing’s,Bei-jing’s,Bei-jing is missing the hyphen used elsewhere in the consort’s title.,3
+Chapter text · Ch. 71,OEBPS/html/chapter71.html#e:30,Zhou-Rui’s,Zhou Rui’s,The source adds a hyphen between Zhou Rui’s family name and given name.,3
+Chapter text · Ch. 71,OEBPS/html/chapter71.html#e:48,I’,!’,A stray capital I replaces the exclamation mark.,3
+Chapter text · Ch. 71,OEBPS/html/chapter71.html#e:164,Xi-feng.’ You,Xi-feng. ‘You,An opening quotation mark belongs where Xi-feng resumes speaking.,3
+Chapter text · Ch. 71,OEBPS/html/chapter71.html#e:197,"?,",?’,A closing quotation mark belongs after the question mark.,3
+Chapter text · Ch. 72,OEBPS/html/chapter72.html#e:20,better.’,"better,’",A comma joins the spoken words to the speech tag.,3
+Chapter text · Ch. 72,OEBPS/html/chapter72.html#e:145,!.’,!’,There is an extra period after the exclamation mark.,3
+Chapter text · Ch. 73,OEBPS/html/chapter73.html#e:41,Aventurin’,‘Aventurin’,The opening quotation mark is missing from the nickname.,3
+Chapter text · Ch. 73,OEBPS/html/chapter73.html#e:117,tae!,tael,An exclamation mark replaces the final letter of the monetary unit.,3
+Chapter text · Ch. 73,OEBPS/html/chapter73.html#e:125,!.’,!’,There is an extra period after the exclamation mark.,3
+Chapter text · Ch. 74,OEBPS/html/chapter74.html#e:41,harrving,harrying,A v has replaced the y in the verb.,3
+Chapter text · Ch. 76,OEBPS/html/chapter76.html#e:131,‘She,She,A stray quotation mark appears at the start of the narration.,3
+Chapter text · Ch. 76,OEBPS/html/chapter76.html#e:157,DA.-YU,DAI-YU,A period replaces the I in Dai-yu’s speaker label.,3
+Chapter text · Ch. 77,OEBPS/html/chapter77.html#e:70,be’,be,A stray quotation mark interrupts the sentence.,3
+Chapter text · Ch. 77,OEBPS/html/chapter77.html#e:139,get-up,get up,The command uses the two-word verb phrase.,3
+Chapter text · Ch. 77,OEBPS/html/chapter77.html#e:222,saying. ‘She,saying.’ She,The quotation mark should close the speech before the narration resumes.,3
+Chapter text · Ch. 78,OEBPS/html/chapter78.html#e:149,Xian!,Xian!’,The literary gentlemen's speech is missing its closing quotation mark.,3
+Chapter text · Ch. 78,OEBPS/html/chapter78.html#e:174,the’,the ‘,The opening quotation mark belongs at the start of the words quoted from the poem.,3
+Chapter text · Ch. 78,OEBPS/html/chapter78.html#e:284,solomn,solemn,The adjective describing the ceremonial gestures is misspelled.,3
+Chapter heading · Ch. 79,OEBPS/html/chapter79.html#e:5,Ying-ebun,Ying-chun,The heading misspells Ying-chun's name.,3
+Chapter heading · Ch. 79,OEBPS/html/chapter79.html#e:5,Zbong-shan,Zhong-shan,The heading misspells the name in the wolf epithet.,3
+Chapter text · Ch. 79,OEBPS/html/chapter79.html#e:60,Lady Ying,Lady Xing,Lady Xing is the woman who speaks to Grandmother Jia about moving Ying-chun out of the Garden.,3
+Chapter text · Ch. 79,OEBPS/html/chapter79.html#e:60,When-some,When some,An extra hyphen joins two separate words.,3
+Chapter text · Ch. 80,OEBPS/html/chapter80.html#e:164,saccbarinum,saccharinum,The Latin name for the sweetened pear remedy contains a misspelled word.,3
+Chapter text · Ch. 81,OEBPS/Text/chapter001.html#sto0000384,There’s,‘There’s,An opening quotation mark is missing where Tan-chun resumes speaking.,4
+Chapter text · Ch. 81,OEBPS/Text/chapter001.html#sto0000403,‘you’d,you’d,An extra quotation mark interrupts Tan-chun’s speech.,4
+Chapter text · Ch. 82,OEBPS/Text/chapter002.html#sto0000522,wordly,worldly,The adjective describing Dai-yu’s practical advice is missing an l.,4
+Chapter text · Ch. 82,OEBPS/Text/chapter002.html#sto0000583,lam,Iam,The Latin word begins with a capital I.,4
+Chapter text · Ch. 82,OEBPS/Text/chapter002.html#sto0000745,That,‘That,An opening quotation mark is missing at the start of Tan-chun’s speech.,4
+Chapter text · Ch. 82,OEBPS/Text/chapter002.html#sto0000748,Thank,‘Thank,An opening quotation mark is missing at the start of Dai-yu’s reply.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000802,This,‘This,An opening quotation mark is missing at the start of Aroma’s speech.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000841,That,‘That,An opening quotation mark is missing at the start of Nightingale’s reply.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000855,Etbereal,Ethereal,The remedy’s name has a misprinted letter.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000958,let’s,‘let’s,An opening quotation mark is missing where Jin-gui’s thought resumes.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000962,Spare,‘Spare,An opening quotation mark is missing at the start of Jin-gui’s reply.,4
+Chapter text · Ch. 83,OEBPS/Text/chapter003.html#sto0000976,father- less,fatherless,A stray hyphen and space split the word.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001005,it. was,it was,A stray period separates the subject from its verb.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001044,The first,‘The first,An opening quotation mark is missing at the start of Bao-yu’s answer.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001052,AMPLICATIO,AMPLIFICATIO,The Latin heading is missing two letters.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001052,Philosopbiam,Philosophiam,The Latin word for philosophy has a misprinted letter.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001144,You’d,‘You’d,An opening quotation mark is missing at the start of Grandmother Jia’s reply.,4
+Chapter text · Ch. 84,OEBPS/Text/chapter004.html#sto0001214,There’s,‘There’s,An opening quotation mark is missing at the start of Xi-feng’s speech.,4
+Chapter text · Ch. 85,OEBPS/Text/chapter005.html#sto0001489,The best,‘The best,The servant’s reply is missing its opening quotation mark.,4
+Chapter text · Ch. 85,OEBPS/Text/chapter005.html#sto0001506,5oo,500,Two letter o’s replace the zeros in the amount Xue Ke requests.,4
+Chapter text · Ch. 86,OEBPS/Text/chapter006.html#sto0001608,com mencement,commencement,A stray space splits the word commencement.,4
+Chapter text · Ch. 86,OEBPS/Text/chapter006.html#sto0001610,Grace!”,Grace!”’,Bao-chai’s speech is missing its closing quotation mark after the maid’s quoted words.,4
+Chapter text · Ch. 86,OEBPS/Text/chapter006.html#sto0001612,mote,more,A wrong letter obscures Xue Ke’s question about further trouble for Pan.,4
+Chapter text · Ch. 87,OEBPS/Text/chapter007.html#sto0001712,:.,:,An extra period follows the colon that introduces Bao-chai’s letter.,4
+Chapter text · Ch. 87,OEBPS/Text/chapter007.html#sto0001715,Who world disdainer,"Who, world-disdainer",The quoted line drops the comma before the direct address and the hyphen in the compound noun.,4
+Chapter text · Ch. 87,OEBPS/Text/chapter007.html#sto0001814,"her,","her,’",Dai-yu’s reply is missing its closing quotation mark before the dialogue tag.,4
+Chapter text · Ch. 87,OEBPS/Text/chapter007.html#sto0001823,Miss.,Miss.’,Nightingale’s reply is missing its closing quotation mark.,4
+Chapter text · Ch. 88,OEBPS/Text/chapter008.html#sto0002052,Tell,‘Tell,Grandmother Jia’s instruction is missing its opening quotation mark.,4
+Chapter text · Ch. 88,OEBPS/Text/chapter008.html#sto0002122,beatmg,beating,The word beating is misspelled in Xi-feng’s warning.,4
+Chapter text · Ch. 88,OEBPS/Text/chapter008.html#sto0002154,blame.,blame.’,Crimson’s speech is missing its closing quotation mark.,4
+Chapter text · Ch. 88,OEBPS/Text/chapter008.html#sto0002162,There’s,‘There’s,Xi-feng’s reply is missing its opening quotation mark.,4
+Chapter text · Ch. 88,OEBPS/Text/chapter008.html#sto0002181,the.,the,A stray period separates the article from its noun.,4
+Chapter text · Ch. 89,OEBPS/Text/chapter009.html#sto0002323,it didn’t,"it, didn’t",A comma is missing before Bao-yu’s tag question.,4
+Chapter text · Ch. 89,OEBPS/Text/chapter009.html#sto0002358,That’s,‘That’s,An opening quotation mark is missing where Snowgoose resumes speaking.,4
+Chapter text · Ch. 90,OEBPS/Text/chapter010.html#sto0002404,To,‘To,Snowgoose’s reply is missing its opening quotation mark.,4
+Chapter text · Ch. 90,OEBPS/Text/chapter010.html#sto0002412,Then,‘Then,Snowgoose’s exclamation is missing its opening quotation mark.,4
+Chapter text · Ch. 90,OEBPS/Text/chapter010.html#sto0002438,anthing,anything,The word “anything” is missing its y.,4
+Chapter text · Ch. 91,OEBPS/Text/chapter011.html#sto0002571,embroided,embroidered,The word “embroidered” is missing two letters.,4
+Chapter text · Ch. 92,OEBPS/Text/chapter012.html#sto0002715,smiled.’,smiled.,An extra quotation mark follows the description of Ripple’s smile.,4
+Chapter text · Ch. 92,OEBPS/Text/chapter012.html#sto0002821,Then,‘Then,The instruction to resume the game is missing its opening quotation mark.,4
+Chapter text · Ch. 92,OEBPS/Text/chapter012.html#sto0002884,extraodinary,extraordinary,The word “extraordinary” is missing an r.,4
+Chapter text · Ch. 93,OEBPS/Text/chapter013.html#sto0002949,The day,‘The day,The Earl’s speech is missing its opening quotation mark.,4
+Chapter text · Ch. 93,OEBPS/Text/chapter013.html#sto0002951,The Queen,‘The Queen,The play title in the narration is missing its opening quotation mark.,4
+Chapter text · Ch. 93,OEBPS/Text/chapter013.html#sto0002953,Bao-Yu,Bao-yu,The second part of Bao-yu’s name is incorrectly capitalized here.,4
+Chapter text · Ch. 93,OEBPS/Text/chapter013.html#sto0002996,Tell,‘Tell,Jia Zheng’s question is missing its opening quotation mark.,4
+Chapter text · Ch. 94,OEBPS/Text/chapter014.html#sto0003182,On,‘On,Jia Zheng’s reply is missing its opening quotation mark.,4
+Chapter text · Ch. 94,OEBPS/Text/chapter014.html#sto0003307,again!,again!’,Jia Huan’s promise is missing its closing quotation mark.,4
+Chapter text · Ch. 95,OEBPS/Text/chapter015.html#sto0003379,Tell,‘Tell,The group’s demand is missing its opening quotation mark.,4
+Chapter text · Ch. 95,OEBPS/Text/chapter015.html#sto0003460,plently,plenty,The word “plenty” contains an extra l.,4
+Chapter text · Ch. 96,OEBPS/Text/chapter016.html#sto0003514,terreor,terror,The word “terror” contains an extra e.,4
+Chapter text · Ch. 96,OEBPS/Text/chapter016.html#sto0003525,(Bao-yu).,(Bao-yu)’.,The name of the episode is missing its closing quotation mark.,4
+Chapter text · Ch. 96,OEBPS/Text/chapter016.html#sto0003577,These,‘These,An opening quotation mark is missing where Aroma resumes speaking.,4
+Chapter text · Ch. 96,OEBPS/Text/chapter016.html#sto0003610,spot-where,spot where,An extra hyphen joins “spot” to “where.”,4
+Chapter text · Ch. 96,OEBPS/Text/chapter016.html#sto0003613,Tell,‘Tell,The maid’s resumed speech is missing its opening quotation mark.,4
+Chapter text · Ch. 97,OEBPS/Text/chapter017.html#sto0003699,carely,carefully,The adverb describing how Xi-feng watches Bao-yu is missing three letters.,4
+Chapter text · Ch. 97,OEBPS/Text/chapter017.html#sto0003770,draught.,draught.’,Nightingale’s warning is missing its closing quotation mark.,4
+Chapter text · Ch. 97,OEBPS/Text/chapter017.html#sto0003873,conceled,concealed,The word describing how the veil hides the bride’s face is missing an a.,4
+Chapter text · Ch. 97,OEBPS/Text/chapter017.html#sto0003914,earler,earlier,The word referring to Bao-yu’s previous illness is missing an i.,4
+Chapter text · Ch. 98,OEBPS/Text/chapter018.html#sto0003964,acupunturist,acupuncturist,The word for the practitioner using a needle is missing its second c.,4
+Chapter text · Ch. 98,OEBPS/Text/chapter018.html#sto0003972,Conscious ness,Consciousness,An extra space splits the word “Consciousness.”,4
+Chapter text · Ch. 98,OEBPS/Text/chapter018.html#sto0003972,‘Snowgoose,Snowgoose,A stray quotation mark appears before Snowgoose’s name in the narration.,4
+Chapter text · Ch. 98,OEBPS/Text/chapter018.html#sto0004016,docto,doctor,The word “doctor” is missing its final r.,4
+Chapter text · Ch. 100,OEBPS/Text/chapter002.html#sto0000349,isn‘t,isn’t,The contraction needs an apostrophe.,5
+Chapter text · Ch. 100,OEBPS/Text/chapter002.html#sto0000373,Naia,Naiad,The name of Dai-yu’s residence is missing its final d.,5
+Chapter text · Ch. 100,OEBPS/Text/chapter002.html#sto0000373,Tan-hun,Tan-chun,Tan-chun’s name is missing a c.,5
+Chapter text · Ch. 101,OEBPS/Text/chapter003.html#sto0000399,Tan‘s,Tan’s,The possessive form of Miss Tan’s name needs an apostrophe.,5
+Chapter text · Ch. 103,OEBPS/Text/chapter005.html#sto0000736,?’,?”,Aunt Xue’s quoted question needs a closing double quotation mark.,5
+Chapter text · Ch. 104,OEBPS/Text/chapter006.html#sto0001015,fot,for,The announcement misspells the preposition used to introduce the date.,5
+Chapter text · Ch. 107,OEBPS/Text/chapter009.html#sto0001398,ma‘am,ma’am,The form of address needs an apostrophe.,5
+Chapter text · Ch. 108,OEBPS/Text/chapter010.html#sto0001471,Bao-chi,Bao-chai,Bao-chai’s name is missing an a.,5
+Chapter text · Ch. 108,OEBPS/Text/chapter010.html#sto0001538,Qin“,Qin”,The recited line ends with a quotation mark facing the wrong way.,5
+Chapter text · Ch. 109,OEBPS/Text/chapter011.html#sto0001822,Adamatina,Adamantina,Adamantina’s name is missing an n in the speaker attribution.,5
+Chapter text · Ch. 111,OEBPS/Text/chapter013.html#sto0002089,to.,to,A stray full stop splits the infinitive.,5
+Chapter text · Ch. 116,OEBPS/Text/chapter018.html#sto0002883,greenwoo,greenwood,The word greenwood is missing its final d.,5
+Chapter text · Ch. 117,OEBPS/Text/chapter019.html#sto0003106,Bao-chair,Bao-chai,Bao-chai’s name has an extra r at the end.,5
+Chapter text · Ch. 118,OEBPS/Text/chapter020.html#sto0003409,As,‘As,Bao-yu’s reply is missing its opening quotation mark.,5
+Chapter text · Ch. 118,OEBPS/Text/chapter020.html#sto0003410,was.,was,A stray full stop interrupts the sentence.,5
+Chapter text · Ch. 119,OEBPS/Text/chapter021.html#sto0003625,Qiao-Jie,Qiao-jie,The second syllable of Qiao-jie’s name begins with a lowercase letter.,5
+Chapter text · Ch. 120,OEBPS/Text/chapter022.html#sto0003712,disppearance,disappearance,The word disappearance is missing its first a.,5
+Chapter text · Ch. 120,OEBPS/Text/chapter022.html#sto0003776,otherworldy,otherworldly,The first occurrence of otherworldly is missing the l before the y.,5
