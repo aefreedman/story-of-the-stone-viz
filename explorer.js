@@ -502,7 +502,7 @@ function renderNotes(chapterList) {
     } else {
       section = element("section", "chapter-notes");
       section.append(element("h3", "", label), ...entries.map(renderNoteEntry));
-      if (!entries.length) section.append(element("p", "empty", available.length ? "No matching notes." : "Not yet catalogued."));
+      if (!entries.length) section.append(element("p", "empty", available.length ? "No notes match your filters." : "No reading notes for this chapter yet."));
     }
     const volume = chapters[chapter].volume;
     if (state.volumeScope === "all" && wholeVolumeScope()) {
@@ -515,7 +515,7 @@ function renderNotes(chapterList) {
       inVolume.get(volume).append(section);
     } else panel.append(section);
   }
-  if (!panel.childElementCount) panel.append(element("p", "empty", "No catalogue entries match these filters."));
+  if (!panel.childElementCount) panel.append(element("p", "empty", "No reading notes match your filters."));
   return panel;
 }
 
@@ -604,7 +604,7 @@ function renderCast(onChoose = focusCastCard, selectedPerson = state.focus, incl
   const list = element("div", "cast-directory");
   const people = Object.keys(characters).filter((key) => include(key) && matchesFilters(key))
     .sort((a, b) => characters[a].name.localeCompare(characters[b].name));
-  if (!people.length) list.append(element("p", "empty", "No cast entries match these filters."));
+  if (!people.length) list.append(element("p", "empty", "No characters match your filters."));
   const selected = $("group").value;
   const [mainLabel, mainPeople] = collections.main;
   const buckets = selected && collections[selected]
@@ -809,7 +809,7 @@ function renderPoems() {
   const panel = element("div", "poem-view");
   const poem = poems.find(({ id }) => id === state.poem);
   if (!poem) {
-    panel.append(element("p", "empty", "No poems are indexed yet."));
+    panel.append(element("p", "empty", "There are no poems here yet."));
     return panel;
   }
   const texts = element("div", "poem-texts");
@@ -830,7 +830,7 @@ function renderPoems() {
     chapterPassages(poem.chapter).then((paragraphs) => {
       if (!english.isConnected) return;
       const stanzas = poem.anchors.map((anchor) => paragraphs.get(anchor));
-      if (stanzas.some((stanza) => !stanza)) throw new Error("A verse anchor could not be found in this EPUB.");
+      if (stanzas.some((stanza) => !stanza)) throw new Error("We couldn’t find this verse in your EPUB.");
       english.replaceChildren(...stanzas.map((stanza) => element("p", "poem-verse", stanza)));
     }).catch((error) => {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
@@ -942,7 +942,7 @@ function renderChart(counts = totals()) {
     updateActivePassages();
   } else {
     const count = rows.length > shown.length ? `${shown.length} of ${rows.length} names` : "Up to 12 names";
-    footer.append(element("p", "small muted", `${count}: your selected characters come first, then the names mentioned in the most paragraphs in this scope.`));
+    footer.append(element("p", "small muted", `${count}. Your selected characters come first. The rest are ranked by how many paragraphs name them here.`));
   }
 }
 
@@ -960,7 +960,7 @@ function saveTags() {
     localStorage.setItem(tagStorageKey, JSON.stringify(personalTags));
     $("tag-status").textContent = "Saved";
   } catch {
-    $("tag-status").textContent = "Browser storage is unavailable; tags last until you close this page.";
+    $("tag-status").textContent = "Your tags will be lost when you close or reload this page.";
   }
   refreshTagFilter();
   renderDossier();
@@ -1013,7 +1013,7 @@ function renderDossier() {
   const { focus } = state;
   const person = characters[focus];
   const choice = $("focus-choice");
-  choice.textContent = person?.name || "Choose from Cast";
+  choice.textContent = person?.name || "Choose a character";
   if (person?.chinese.length) choice.append(" ", chinese(person.chinese[0]));
   if (person) {
     choice.dataset.character = focus;
@@ -1162,7 +1162,7 @@ function renderEvidence() {
   }
   if (!people.length) {
     container.replaceChildren();
-    if (state.view === "volume" && !state.passage) container.append(element("p", "small muted", "No chapter cell selected."));
+    if (state.view === "volume" && !state.passage) container.append(element("p", "small muted", "Choose a square in the grid to see its passages."));
     updatePassageLauncher();
     return;
   }
@@ -1176,7 +1176,7 @@ function renderEvidence() {
   }
   container.replaceChildren(element("h3", "evidence-subtitle", `${label} · ${evidenceCount}`),
     element("p", "small muted evidence-selection", `${people.map((person) => characters[person].name).join(" + ")} · ${wholeVolumeScope() ? volumeScopeLabel() : scope.map(chapterLabel).join(" + ")}`));
-  if (characters[focus].referenceOnly) container.append(element("p", "small muted", "Genealogy reference · not indexed"));
+  if (characters[focus].referenceOnly) container.append(element("p", "small muted", "This character appears in the family tree."));
   if (wholeVolumeScope()) {
     const initialChapter = hits.find(([chapter, list]) => chapter === state.chapter && list.length)?.[0]
       ?? hits.find(([, list]) => list.length)?.[0];
@@ -1683,7 +1683,7 @@ $("epub-file").addEventListener("change", async (event) => {
     }
     const loaded = volumeNumbers.filter((volume) => state.books.has(volume));
     const success = loaded.length ? `${loaded.length === 1 ? "Volume" : "Volumes"} ${loaded.join(", ")} loaded locally.` : "";
-    const error = rejected ? `${rejected} ${rejected === 1 ? "EPUB does" : "EPUBs do"} not match an indexed edition.` : "";
+    const error = rejected ? `The atlas couldn’t match ${rejected === 1 ? "one EPUB" : `${rejected} EPUBs`} to these editions.` : "";
     $("book-status").textContent = [success, error].filter(Boolean).join(" ");
     await renderPassage();
   } catch (error) {

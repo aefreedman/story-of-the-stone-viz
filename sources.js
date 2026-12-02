@@ -3,7 +3,7 @@ function bookDocument(volume, path) {
   const key = `${volume}/${path}`;
   if (!state.bookDocuments.has(key)) {
     const book = state.books.get(volume);
-    if (!book) return Promise.reject(new Error(`Open the indexed EPUB for Volume ${volume}.`));
+    if (!book) return Promise.reject(new Error(`Open the matching EPUB for Volume ${volume}.`));
     const promise = book.read(path).then((xml) => {
       const normalized = xml.replace(/&([A-Za-z][A-Za-z0-9]+);/g,
         (source, entity) => Object.hasOwn(data.entities, entity) ? data.entities[entity] : source);
@@ -35,7 +35,7 @@ function erratumExcerpt(location) {
     content.append(status);
     void bookDocument(1, path).then((body) => {
       const source = body.ownerDocument.getElementById(anchor);
-      if (!source || !body.contains(source)) throw new Error("The excerpt was not found in this EPUB.");
+      if (!source || !body.contains(source)) throw new Error("We couldn’t find this passage in your EPUB.");
       status.replaceWith(element("blockquote", "", flattenParagraph(source).trim()));
     }).catch((error) => { status.textContent = error.message; });
   }

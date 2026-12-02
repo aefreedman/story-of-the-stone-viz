@@ -191,7 +191,7 @@ def edition_errata(book, chapters):
         chapter = chapters[number]
         location = f"{chapter['path']}#{chapter['titleAnchor']}"
         rows.append([f"Chapter heading · Ch. {number}", location, before, after,
-                     "Corrected in the atlas chapter listings; unchanged in EPUB excerpts."])
+                     "The atlas uses the corrected title. EPUB excerpts keep the original spelling."])
     for row in read_json("errata.json"):
         _, location, before, _, _ = row
         filename, anchor = location.split("#", 1)

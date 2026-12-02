@@ -18,7 +18,7 @@
     </header>
     <p id="book-status" class="small muted" role="status"></p>
 
-    <noscript>This explorer needs JavaScript. The CSV files in the data folder are also available without a browser.</noscript>
+    <noscript>Turn on JavaScript to explore the atlas. You can also <a href="https://github.com/aefreedman/story-of-the-stone-viz/tree/main/data">download the data</a>.</noscript>
     <main>
       <div class="view-bar">
         <nav class="views" aria-label="Views">
@@ -60,7 +60,7 @@
       <dialog id="cast-picker" class="picker-dialog" aria-labelledby="cast-picker-title">
         <div class="directory-heading cast-picker-heading">
           <div class="picker-title-row">
-            <h2 id="cast-picker-title">Choose from Cast</h2>
+            <h2 id="cast-picker-title">Choose a character</h2>
             <form method="dialog"><button class="small-button">Close</button></form>
           </div>
           <div id="picker-filter-slot"></div>
@@ -121,7 +121,7 @@
         <aside class="rail" id="rail" aria-label="Cast and evidence">
           <section class="panel dossier" id="dossier" aria-labelledby="cast-title">
             <div class="dossier-heading">
-              <h2 id="cast-title"><button type="button" id="focus-choice" class="dossier-person picker-trigger" aria-haspopup="dialog" aria-controls="cast-picker">Choose from Cast</button></h2>
+              <h2 id="cast-title"><button type="button" id="focus-choice" class="dossier-person picker-trigger" aria-haspopup="dialog" aria-controls="cast-picker">Choose a character</button></h2>
               <button type="button" id="clear-people" class="small-button" hidden aria-label="Clear cast selection">×</button>
             </div>
             <div class="dossier-controls">
@@ -129,7 +129,7 @@
                 <button type="button" id="partner-choice" class="small-button picker-trigger" aria-haspopup="dialog" aria-controls="cast-picker">Pair with…</button>
                 <button type="button" id="clear-partner" class="chip-clear" hidden aria-label="Clear partner">×</button>
               </div>
-              <label id="notes-people-filter" hidden><input type="checkbox" id="notes-selected"> Filter notes to this cast</label>
+              <label id="notes-people-filter" hidden><input type="checkbox" id="notes-selected"> Show notes for selected characters</label>
             </div>
             <div id="cast-details"></div>
             <div id="cast-family"></div>
@@ -153,10 +153,11 @@
       <template id="sources-content">
         <article class="sources-view">
           <h2>Sources &amp; methods</h2>
-          <p><strong>From the book:</strong> Cao Xueqin’s <i>The Story of the Stone</i> (Penguin), translated by David Hawkes in Volumes I–III and John Minford in Volumes IV–V. Use <strong>Open EPUBs</strong> to select the matching volumes together or add them one at a time. The atlas identifies the volume from the file, not its name. Files are read locally, not uploaded, and you’ll need to reopen them after reloading the page.</p>
-          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names, where shown, come from the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes distinguish attributable exchanges from scene observations. Scene names do not imply a directed exchange; supporting citations are shown separately from the main passage.</p>
-          <p><strong>Poems:</strong> selections span all five volumes. Each entry cites the Chinese text it uses. The Penguin translation is read from your EPUB; the two texts are paired by passage, not line by line, and may reflect different readings. <strong>Errata</strong> covers Volume I.</p>
-          <p><strong>How counts work:</strong> one mark per paragraph containing a matched name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. The whole-volume timeline scales chapters by their prose paragraph counts. Personal tags are separate from the book and the counts.</p>
+          <p><strong>The books.</strong> The atlas follows Penguin’s five-volume edition of Cao Xueqin’s <i>The Story of the Stone</i>. David Hawkes translated Volumes I–III. John Minford translated Volumes IV–V. To read a passage, use <strong>Open EPUBs</strong> to load the exact copies used for the atlas. You can open all five together or add them one at a time. The files stay on your device. You’ll need to open them again if you refresh the page.</p>
+          <p><strong>Cast and family.</strong> The cast descriptions and family tree draw on the chapters, cast appendix, and family tables. Chinese names come from the Chinese text and cast references. The cast groups help you browse.</p>
+          <p><strong>Name counts.</strong> The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names. It also counts once for each pair it names together. Use the reading notes to see what happened in a scene. On the volume timeline, chapters with more prose take up more space.</p>
+          <p><strong>Reading notes.</strong> Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</p>
+          <p><strong>Poems and errata.</strong> The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. The wording and line breaks can vary by edition. Errata covers Volume I.</p>
         </article>
       </template>
     </main>
