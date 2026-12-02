@@ -10,12 +10,27 @@ function openTimelineChapter(chapter, focus, partner = state.partner) {
   document.querySelector(".view-bar").scrollIntoView({ block: "start" });
 }
 
-function inspectVolumeCell(chapter, person, table) {
+function setupVolumeNav() {
+  const nav = $("volume-nav");
+  nav.hidden = volumeNumbers.length < 2;
+  for (const volume of volumeNumbers) {
+    const control = button(String(volume), "", () => {
+      if (state.gridVolume === volume) return;
+      state.gridVolume = volume;
+      state.volumeCell = null;
+      state.volumeCursor = null;
+      refreshInvestigation();
+    });
+    control.dataset.volume = volume;
+    control.title = volumes[volume].title;
+    control.setAttribute("aria-label", `Volume ${volume}: ${volumes[volume].title}`);
+    nav.append(control);
+  }
+}
+
+function inspectVolumeCell(chapter, person) {
   state.volumeCell = { person, chapter };
   if (state.passage && !passageFitsInvestigation(state.passage)) resetEvidence();
-  for (const control of table.querySelectorAll(".volume-cell")) {
-    control.setAttribute("aria-pressed", String(control.dataset.person === person && Number(control.dataset.chapter) === chapter));
-  }
   renderEvidence();
   updateActivePassages();
   void renderPassage();
@@ -25,15 +40,24 @@ function inspectVolumeCell(chapter, person, table) {
 
 function renderVolume() {
   const panel = element("div", "volume-view");
-  const numbers = Object.keys(chapters).map(Number);
+  state.gridVolume ??= typeof state.volumeScope === "number" ? state.volumeScope : chapters[state.chapter].volume;
+  const volume = state.gridVolume;
+  const numbers = chaptersInVolume(volume);
+  for (const control of $("volume-nav").querySelectorAll("button")) {
+    control.setAttribute("aria-pressed", String(Number(control.dataset.volume) === volume));
+  }
   const firstChapter = new Map();
   for (const chapter of numbers) {
     for (const person of index[chapter].mentions.keys()) {
       if (!firstChapter.has(person)) firstChapter.set(person, chapter);
     }
   }
-  const people = [...firstChapter.keys()].sort((a, b) =>
+  const people = [...firstChapter.keys()].filter(matchesFilters).sort((a, b) =>
     firstChapter.get(a) - firstChapter.get(b) || characters[a].name.localeCompare(characters[b].name));
+  if (!people.length) {
+    panel.append(element("p", "empty", "No characters match your filters in this volume."));
+    return panel;
+  }
   const perHundred = $("volume-metric").value === "rate";
   const thresholds = perHundred ? [2, 5, 10, 20] : [5, 10, 20, 40];
   const captions = perHundred ? ["0", "<2", "2–<5", "5–<10", "10–<20", "20+"] : ["0", "1–4", "5–9", "10–19", "20–39", "40+"];
@@ -46,29 +70,14 @@ function renderVolume() {
   });
   panel.append(legend);
   const frame = element("div", "volume-scroll");
+  frame.dataset.scope = JSON.stringify([volume, ...castFilterIds.map((id) => $(id).value)]);
   const table = element("table", "volume-table");
-  table.style.minWidth = `${155 + chapterNumbers.length * 26}px`;
-  table.setAttribute("aria-label", perHundred ? "Named paragraphs per 100, by character and chapter" : "Named paragraphs by character and chapter");
+  table.style.setProperty("--volume-chapters", numbers.length);
+  table.setAttribute("aria-label", `Volume ${volume}: ${perHundred ? "named paragraphs per 100" : "named paragraphs"} by character and chapter`);
   const characterColumn = element("colgroup");
   characterColumn.append(element("col", "volume-character-column"));
   table.append(characterColumn);
-  for (const volume of volumeNumbers) {
-    const chapterColumns = element("colgroup");
-    chapterColumns.span = chaptersInVolume(volume).length;
-    table.append(chapterColumns);
-  }
-  const headingRows = table.createTHead();
-  if (volumeNumbers.length > 1) {
-    const volumeRow = headingRows.insertRow();
-    volumeRow.append(element("th"));
-    for (const volume of volumeNumbers) {
-      const heading = element("th", "volume-group", `Volume ${volume}`);
-      heading.colSpan = chaptersInVolume(volume).length;
-      heading.scope = "colgroup";
-      volumeRow.append(heading);
-    }
-  }
-  const header = headingRows.insertRow();
+  const header = table.createTHead().insertRow();
   header.append(element("th", "", "Character"));
   for (const chapter of numbers) {
     const heading = element("th", "", chapter);
@@ -82,6 +91,8 @@ function renderVolume() {
   const active = state.volumeCursor || state.volumeCell || { person: state.focus, chapter: state.chapter };
   const startRow = Math.max(0, people.indexOf(active.person));
   const startColumn = Math.max(0, numbers.indexOf(active.chapter));
+  let selectedCell = null;
+  let tabbableCell = null;
   for (const [rowIndex, person] of people.entries()) {
     const row = body.insertRow();
     const heading = element("th");
@@ -101,26 +112,39 @@ function renderVolume() {
       const level = count ? 1 + thresholds.filter((threshold) => value >= threshold).length : 0;
       const caption = `${characters[person].name} · Ch. ${chapter}: ${count} of ${paragraphs} prose paragraphs (${rate.toFixed(1)} per 100)`;
       const cell = row.insertCell();
-      const control = button("", "volume-cell", () => inspectVolumeCell(chapter, person, table));
-      control.dataset.person = person;
-      control.dataset.chapter = chapter;
-      control.setAttribute("aria-pressed", String(state.volumeCell?.person === person && state.volumeCell?.chapter === chapter));
-      control.tabIndex = rowIndex === startRow && column === startColumn ? 0 : -1;
+      const control = element("button", "volume-cell");
+      control.type = "button";
+      const pressed = state.volumeCell?.person === person && state.volumeCell?.chapter === chapter;
+      if (pressed) selectedCell = control;
+      if (rowIndex === startRow && column === startColumn) tabbableCell = control;
+      control.setAttribute("aria-pressed", String(pressed));
+      control.tabIndex = control === tabbableCell ? 0 : -1;
       control.dataset.row = rowIndex;
       control.dataset.column = column;
       control.dataset.level = level;
       control.title = caption;
       control.setAttribute("aria-label", caption);
-      control.addEventListener("focus", () => {
-        table.querySelector('.volume-cell[tabindex="0"]')?.setAttribute("tabindex", "-1");
-        control.tabIndex = 0;
-        state.volumeCursor = { person, chapter };
-      });
       cell.append(control);
       rowControls.push(control);
     }
     controls.push(rowControls);
   }
+  table.addEventListener("click", (event) => {
+    const cell = event.target.closest(".volume-cell");
+    if (!cell) return;
+    selectedCell?.setAttribute("aria-pressed", "false");
+    selectedCell = cell;
+    cell.setAttribute("aria-pressed", "true");
+    inspectVolumeCell(numbers[cell.dataset.column], people[cell.dataset.row]);
+  });
+  table.addEventListener("focusin", (event) => {
+    const cell = event.target.closest(".volume-cell");
+    if (!cell) return;
+    tabbableCell.tabIndex = -1;
+    tabbableCell = cell;
+    cell.tabIndex = 0;
+    state.volumeCursor = { person: people[cell.dataset.row], chapter: numbers[cell.dataset.column] };
+  });
   table.addEventListener("keydown", (event) => {
     const cell = event.target.closest(".volume-cell");
     const direction = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];

@@ -170,7 +170,11 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .filters:has(#tag-filter[hidden]) { grid-template-columns: minmax(120px, 1fr) minmax(110px, .85fr); }
 #clear-cast-filters { grid-column: 1 / -1; justify-self: start; }
 .filters input, .filters select, #matrix-language, #volume-metric { height: 32px; }
-#matrix-options, #volume-options { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .74rem; }
+#matrix-options, .volume-options label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: .74rem; }
+.volume-options { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 12px; }
+#volume-nav { align-items: center; }
+#volume-nav span { margin-inline-end: 3px; color: var(--muted); font-size: .74rem; }
+#volume-nav button { min-width: 30px; }
 #matrix-language, #volume-metric { width: auto; }
 .chart-footer { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding-top: 9px; }
 .chart-footer:empty { display: none; }
@@ -202,7 +206,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .name-button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 4px 9px;
   min-width: 0;
   padding: 5px 9px;
@@ -268,13 +272,16 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .volume-legend { display: flex; align-items: center; gap: 4px 5px; flex-wrap: wrap; margin-bottom: 4px; }
 .volume-legend > .muted { margin-right: 4px; }
 .volume-key { padding: 1px 6px; border: 1px solid var(--border); border-radius: 3px; font-variant-numeric: tabular-nums; }
-.volume-scroll { overflow-x: auto; }
-.volume-table { width: 100%; table-layout: fixed; border-spacing: 2px; font-size: .71rem; }
+.volume-scroll { --volume-name-width: clamp(138px, 22cqw, 186px); overflow: auto; max-height: min(68vh, 680px); scroll-padding: 25px 0 0 var(--volume-name-width); }
+.volume-table { width: 100%; min-width: calc(var(--volume-name-width) + var(--volume-chapters) * 26px); table-layout: fixed; border-spacing: 2px; font-size: .71rem; }
 .volume-table th { background: var(--work-panel); color: var(--muted); font-weight: 610; padding: 0; }
-.volume-character-column { width: 155px; }
+.volume-character-column { width: var(--volume-name-width); }
+.volume-table thead th { position: sticky; top: 0; z-index: 2; height: 24px; }
 .volume-table th:first-child { position: sticky; left: 0; z-index: 1; text-align: left; }
-.volume-table .volume-group { color: var(--gold); text-align: left; padding-inline-start: 6px; border-inline-start: 1px solid var(--quiet-line); }
+.volume-table thead th:first-child { z-index: 3; padding-inline-start: 7px; }
 .volume-table .name-button { width: 100%; min-height: 25px; }
+.volume-table .name-english { min-width: 0; overflow-wrap: anywhere; }
+.volume-table .name-button .han { flex: none; }
 .volume-table td { padding: 0; }
 .volume-cell { display: block; width: 100%; min-height: 23px; padding: 0; border: 1px solid #ffffff12; border-radius: 2px; }
 .volume-cell:hover, .volume-cell:focus-visible { border-color: var(--gold); outline: 1px solid var(--gold); outline-offset: -2px; }
@@ -586,6 +593,12 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
         <section id="view-panel" class="panel viz" aria-labelledby="tab-timeline">
           <div id="view-controls" class="view-controls">
             <button type="button" id="scope-choice" class="small-button picker-trigger" aria-haspopup="dialog" aria-controls="chapter-directory"></button>
+            <div id="volume-options" class="volume-options" hidden>
+              <div id="volume-nav" class="segmented" role="group" aria-label="Volume"><span aria-hidden="true">Volume</span></div>
+              <label for="volume-metric">Scale<select id="volume-metric">
+                <option value="rate">Per 100 paragraphs</option><option value="count">Paragraph count</option>
+              </select></label>
+            </div>
             <div id="cast-filter-slot">
               <div id="filters" class="filters">
                 <input id="search" type="search" aria-label="Find a character" placeholder="Find a name or alias">
@@ -596,9 +609,6 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             </div>
             <label id="matrix-options" for="matrix-language" hidden>Column names<select id="matrix-language">
               <option value="both">English + 中文</option><option value="english">English</option><option value="chinese">中文</option>
-            </select></label>
-            <label id="volume-options" for="volume-metric" hidden>Scale<select id="volume-metric">
-              <option value="rate">Per 100 paragraphs</option><option value="count">Paragraph count</option>
             </select></label>
             <div id="notes-controls" class="notes-controls" hidden>
               <input id="notes-query" type="search" aria-label="Search reading notes" placeholder="Search notes">
@@ -657,8 +667,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
         <article class="sources-view">
           <h2>Sources &amp; methods</h2>
           <p><strong>From the book:</strong> Cao Xueqin’s <i>The Story of the Stone</i> (Penguin), translated by David Hawkes in Volumes I–III and John Minford in Volumes IV–V. Use <strong>Open EPUBs</strong> to select the matching volumes together or add them one at a time. The atlas identifies the volume from the file, not its name. Files are read locally, not uploaded, and you’ll need to reopen them after reloading the page.</p>
-          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names were cross-referenced against the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes distinguish attributable exchanges from scene observations. Scene names do not imply a directed exchange; supporting citations are shown separately from the main passage.</p>
-          <p><strong>Poems and errata:</strong> these selections are from Volume I. Each poem cites its Chinese edition; the texts are matched by passage, not line by line.</p>
+          <p><strong>Added for the atlas:</strong> the site title, interface labels, cast descriptions, categories, and reading-note summaries. The descriptions and partial family tree are based on the cast appendix, genealogical tables, and chapter text. Chinese names, where shown, come from the Chinese text and cast references. Categories are for browsing, not exclusive affiliations. Reading notes distinguish attributable exchanges from scene observations. Scene names do not imply a directed exchange; supporting citations are shown separately from the main passage.</p>
+          <p><strong>Poems:</strong> each entry cites the Chinese text it uses. The Penguin translation is read from your EPUB; the two texts are paired by passage, not line by line, and may reflect different readings. <strong>Errata</strong> covers Volume I.</p>
           <p><strong>How counts work:</strong> one mark per paragraph containing a matched name or alias, and one pair count per paragraph naming both. These counts do not show who met or spoke. Headings, footnotes, and blockquoted text are excluded; pronouns are not resolved. The whole-volume timeline scales chapters by their prose paragraph counts. Personal tags are separate from the book and the counts.</p>
         </article>
       </template>
@@ -763,12 +773,27 @@ function openTimelineChapter(chapter, focus, partner = state.partner) {
   document.querySelector(".view-bar").scrollIntoView({ block: "start" });
 }
 
-function inspectVolumeCell(chapter, person, table) {
+function setupVolumeNav() {
+  const nav = $("volume-nav");
+  nav.hidden = volumeNumbers.length < 2;
+  for (const volume of volumeNumbers) {
+    const control = button(String(volume), "", () => {
+      if (state.gridVolume === volume) return;
+      state.gridVolume = volume;
+      state.volumeCell = null;
+      state.volumeCursor = null;
+      refreshInvestigation();
+    });
+    control.dataset.volume = volume;
+    control.title = volumes[volume].title;
+    control.setAttribute("aria-label", `Volume ${volume}: ${volumes[volume].title}`);
+    nav.append(control);
+  }
+}
+
+function inspectVolumeCell(chapter, person) {
   state.volumeCell = { person, chapter };
   if (state.passage && !passageFitsInvestigation(state.passage)) resetEvidence();
-  for (const control of table.querySelectorAll(".volume-cell")) {
-    control.setAttribute("aria-pressed", String(control.dataset.person === person && Number(control.dataset.chapter) === chapter));
-  }
   renderEvidence();
   updateActivePassages();
   void renderPassage();
@@ -778,15 +803,24 @@ function inspectVolumeCell(chapter, person, table) {
 
 function renderVolume() {
   const panel = element("div", "volume-view");
-  const numbers = Object.keys(chapters).map(Number);
+  state.gridVolume ??= typeof state.volumeScope === "number" ? state.volumeScope : chapters[state.chapter].volume;
+  const volume = state.gridVolume;
+  const numbers = chaptersInVolume(volume);
+  for (const control of $("volume-nav").querySelectorAll("button")) {
+    control.setAttribute("aria-pressed", String(Number(control.dataset.volume) === volume));
+  }
   const firstChapter = new Map();
   for (const chapter of numbers) {
     for (const person of index[chapter].mentions.keys()) {
       if (!firstChapter.has(person)) firstChapter.set(person, chapter);
     }
   }
-  const people = [...firstChapter.keys()].sort((a, b) =>
+  const people = [...firstChapter.keys()].filter(matchesFilters).sort((a, b) =>
     firstChapter.get(a) - firstChapter.get(b) || characters[a].name.localeCompare(characters[b].name));
+  if (!people.length) {
+    panel.append(element("p", "empty", "No characters match your filters in this volume."));
+    return panel;
+  }
   const perHundred = $("volume-metric").value === "rate";
   const thresholds = perHundred ? [2, 5, 10, 20] : [5, 10, 20, 40];
   const captions = perHundred ? ["0", "<2", "2–<5", "5–<10", "10–<20", "20+"] : ["0", "1–4", "5–9", "10–19", "20–39", "40+"];
@@ -799,29 +833,14 @@ function renderVolume() {
   });
   panel.append(legend);
   const frame = element("div", "volume-scroll");
+  frame.dataset.scope = JSON.stringify([volume, ...castFilterIds.map((id) => $(id).value)]);
   const table = element("table", "volume-table");
-  table.style.minWidth = `${155 + chapterNumbers.length * 26}px`;
-  table.setAttribute("aria-label", perHundred ? "Named paragraphs per 100, by character and chapter" : "Named paragraphs by character and chapter");
+  table.style.setProperty("--volume-chapters", numbers.length);
+  table.setAttribute("aria-label", `Volume ${volume}: ${perHundred ? "named paragraphs per 100" : "named paragraphs"} by character and chapter`);
   const characterColumn = element("colgroup");
   characterColumn.append(element("col", "volume-character-column"));
   table.append(characterColumn);
-  for (const volume of volumeNumbers) {
-    const chapterColumns = element("colgroup");
-    chapterColumns.span = chaptersInVolume(volume).length;
-    table.append(chapterColumns);
-  }
-  const headingRows = table.createTHead();
-  if (volumeNumbers.length > 1) {
-    const volumeRow = headingRows.insertRow();
-    volumeRow.append(element("th"));
-    for (const volume of volumeNumbers) {
-      const heading = element("th", "volume-group", `Volume ${volume}`);
-      heading.colSpan = chaptersInVolume(volume).length;
-      heading.scope = "colgroup";
-      volumeRow.append(heading);
-    }
-  }
-  const header = headingRows.insertRow();
+  const header = table.createTHead().insertRow();
   header.append(element("th", "", "Character"));
   for (const chapter of numbers) {
     const heading = element("th", "", chapter);
@@ -835,6 +854,8 @@ function renderVolume() {
   const active = state.volumeCursor || state.volumeCell || { person: state.focus, chapter: state.chapter };
   const startRow = Math.max(0, people.indexOf(active.person));
   const startColumn = Math.max(0, numbers.indexOf(active.chapter));
+  let selectedCell = null;
+  let tabbableCell = null;
   for (const [rowIndex, person] of people.entries()) {
     const row = body.insertRow();
     const heading = element("th");
@@ -854,26 +875,39 @@ function renderVolume() {
       const level = count ? 1 + thresholds.filter((threshold) => value >= threshold).length : 0;
       const caption = `${characters[person].name} · Ch. ${chapter}: ${count} of ${paragraphs} prose paragraphs (${rate.toFixed(1)} per 100)`;
       const cell = row.insertCell();
-      const control = button("", "volume-cell", () => inspectVolumeCell(chapter, person, table));
-      control.dataset.person = person;
-      control.dataset.chapter = chapter;
-      control.setAttribute("aria-pressed", String(state.volumeCell?.person === person && state.volumeCell?.chapter === chapter));
-      control.tabIndex = rowIndex === startRow && column === startColumn ? 0 : -1;
+      const control = element("button", "volume-cell");
+      control.type = "button";
+      const pressed = state.volumeCell?.person === person && state.volumeCell?.chapter === chapter;
+      if (pressed) selectedCell = control;
+      if (rowIndex === startRow && column === startColumn) tabbableCell = control;
+      control.setAttribute("aria-pressed", String(pressed));
+      control.tabIndex = control === tabbableCell ? 0 : -1;
       control.dataset.row = rowIndex;
       control.dataset.column = column;
       control.dataset.level = level;
       control.title = caption;
       control.setAttribute("aria-label", caption);
-      control.addEventListener("focus", () => {
-        table.querySelector('.volume-cell[tabindex="0"]')?.setAttribute("tabindex", "-1");
-        control.tabIndex = 0;
-        state.volumeCursor = { person, chapter };
-      });
       cell.append(control);
       rowControls.push(control);
     }
     controls.push(rowControls);
   }
+  table.addEventListener("click", (event) => {
+    const cell = event.target.closest(".volume-cell");
+    if (!cell) return;
+    selectedCell?.setAttribute("aria-pressed", "false");
+    selectedCell = cell;
+    cell.setAttribute("aria-pressed", "true");
+    inspectVolumeCell(numbers[cell.dataset.column], people[cell.dataset.row]);
+  });
+  table.addEventListener("focusin", (event) => {
+    const cell = event.target.closest(".volume-cell");
+    if (!cell) return;
+    tabbableCell.tabIndex = -1;
+    tabbableCell = cell;
+    cell.tabIndex = 0;
+    state.volumeCursor = { person: people[cell.dataset.row], chapter: numbers[cell.dataset.column] };
+  });
   table.addEventListener("keydown", (event) => {
     const cell = event.target.closest(".volume-cell");
     const direction = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[event.key];
@@ -1184,6 +1218,7 @@ const state = {
   branch: "rong",
   poem: poems[0]?.id,
   errataOpen: new Set(),
+  gridVolume: null,
   volumeCell: null,
   volumeCursor: null,
   showPairHistory: false,
@@ -1449,7 +1484,8 @@ function openView(view) {
 
 function nameButton(key, action) {
   const person = characters[key];
-  const control = button(person.name, "name-button", action);
+  const control = button(undefined, "name-button", action);
+  control.append(element("span", "name-english", person.name));
   if (person.chinese.length) control.append(chinese(person.chinese[0]));
   control.style.setProperty("--person", groups[person.group][1]);
   control.dataset.character = key;
@@ -1680,10 +1716,20 @@ function characterLink(key, action) {
 const castFilterIds = ["search", "group", "tag-filter"];
 let castPickerMode = null;
 
-function refreshCastFilters() {
+function updateCastFilterReset() {
   $("clear-cast-filters").hidden = !castFilterIds.some((id) => $(id).value);
-  if ($("cast-picker").open) renderCastPicker();
-  else if (state.view === "cast") renderChart();
+}
+
+function refreshCastFilters() {
+  updateCastFilterReset();
+  if ($("cast-picker").open) {
+    renderCastPicker();
+  } else if (state.view === "volume" && state.volumeCell && !matchesFilters(state.volumeCell.person)) {
+    state.volumeCell = null;
+    refreshInvestigation();
+  } else if (["cast", "volume"].includes(state.view)) {
+    renderChart();
+  }
 }
 
 function restoreCastFilters() {
@@ -1692,7 +1738,7 @@ function restoreCastFilters() {
   castPickerMode = null;
   $("cast-filter-slot").append($("filters"));
   previousFilters.forEach((value, i) => { $(castFilterIds[i]).value = value; });
-  refreshCastFilters();
+  updateCastFilterReset();
 }
 
 function openCastPicker(mode, slot) {
@@ -1717,6 +1763,7 @@ function renderCastPicker() {
   const selected = mode === "focus" ? state.focus : mode === "partner" ? state.partner : state.setPeople[slot];
   $("cast-picker-list").replaceChildren(renderCast((key) => {
     $("cast-picker").close();
+    restoreCastFilters();
     if (mode === "combination") {
       setCombinationPerson(slot, key);
       $(`combination-person-${slot}`)?.focus({ preventScroll: true });
@@ -1912,14 +1959,21 @@ function renderFamily() {
 function populatePoemPicker() {
   const picker = $("poem-select");
   const language = $("poem-list-language").value;
-  picker.replaceChildren(...poems.map((poem) => {
-    let label = `Ch. ${poem.chapter} · ${poem.englishLabel}`;
-    if (language === "both") label += ` — ${poem.label}`;
-    if (language === "chinese") label = `第 ${poem.chapter} 回 · ${poem.label}`;
-    const option = new Option(label, poem.id);
-    option.lang = language === "chinese" ? "zh-Hant" : "en";
-    return option;
-  }));
+  picker.replaceChildren();
+  for (const volume of volumeNumbers) {
+    const group = element("optgroup");
+    group.label = `Volume ${volume} · ${volumes[volume].title}`;
+    for (const poem of poems) {
+      if (chapters[poem.chapter].volume !== volume) continue;
+      let label = `Ch. ${poem.chapter} · ${poem.englishLabel}`;
+      if (language === "both") label += ` — ${poem.label}`;
+      if (language === "chinese") label = `第 ${poem.chapter} 回 · ${poem.label}`;
+      const option = new Option(label, poem.id);
+      option.lang = language === "chinese" ? "zh-Hant" : "en";
+      group.append(option);
+    }
+    if (group.children.length) picker.append(group);
+  }
   picker.value = state.poem || "";
 }
 
@@ -1940,9 +1994,10 @@ function renderPoems() {
   source.target = "_blank";
   source.rel = "noopener noreferrer";
   original.append(element("h2", "poem-language", "Chinese text"), verse, source);
-  translation.append(element("h2", "poem-language", "David Hawkes translation"));
+  const { volume, path } = chapters[poem.chapter];
+  translation.append(element("h2", "poem-language", `${volumes[volume].translator} translation`));
   const english = element("div", "poem-english");
-  if (state.books.has(chapters[poem.chapter].volume)) {
+  if (state.books.has(volume)) {
     english.append(element("p", "small muted", "Loading verse…"));
     chapterPassages(poem.chapter).then((paragraphs) => {
       if (!english.isConnected) return;
@@ -1953,10 +2008,10 @@ function renderPoems() {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
     });
   } else {
-    english.append(button(`Open Volume ${chapters[poem.chapter].volume} EPUB`, "text-button small", () => $("epub-file").click()));
+    english.append(button(`Open Volume ${volume} EPUB`, "text-button small", () => $("epub-file").click()));
   }
-  const locator = element("p", "small locator-code", `Ch. ${poem.chapter} · ${poem.anchors.join(" · ")}`);
-  locator.title = chapters[poem.chapter].path;
+  const locator = element("p", "small locator-code", `Volume ${volume} · Chapter ${poem.chapter}`);
+  locator.title = `${path} · ${poem.anchors.join(" · ")}`;
   translation.append(english, locator);
   texts.append(original, translation);
   panel.append(texts);
@@ -1979,7 +2034,7 @@ function renderChart(counts = totals()) {
     : state.compare && state.view !== "sets" ? `Chapters ${state.chapter} + ${state.compare}` : chapterLabel(state.chapter);
   scopeChoice.setAttribute("aria-label", `${scopeChoice.textContent}: choose chapters`);
   $("view-controls").hidden = !usesChapterScope && !["cast", "volume"].includes(state.view);
-  $("cast-filter-slot").hidden = state.view !== "cast";
+  $("cast-filter-slot").hidden = !["cast", "volume"].includes(state.view);
   $("notes-controls").hidden = state.view !== "notes";
   $("matrix-options").hidden = state.view !== "matrix";
   $("volume-options").hidden = state.view !== "volume";
@@ -2006,7 +2061,12 @@ function renderChart(counts = totals()) {
     return;
   }
   if (state.view === "volume") {
-    chart.replaceChildren(renderVolume());
+    const previous = chart.querySelector(".volume-scroll");
+    const scroll = previous ? [previous.scrollLeft, previous.scrollTop] : [];
+    const panel = renderVolume();
+    const frame = panel.querySelector(".volume-scroll");
+    chart.replaceChildren(panel);
+    if (frame && previous?.dataset.scope === frame.dataset.scope) frame.scrollTo(...scroll);
     return;
   }
   if (state.view === "poems") {
@@ -2050,8 +2110,9 @@ function renderChart(counts = totals()) {
       renderChart(counts);
     }));
     updateActivePassages();
-  } else if (rows.length > shown.length) {
-    footer.append(element("p", "small muted", `${shown.length} of ${rows.length} characters`));
+  } else {
+    const count = rows.length > shown.length ? `${shown.length} of ${rows.length} names` : "Up to 12 names";
+    footer.append(element("p", "small muted", `${count}: your selected characters come first, then the names mentioned in the most paragraphs in this scope.`));
   }
 }
 
@@ -2073,7 +2134,8 @@ function saveTags() {
   }
   refreshTagFilter();
   renderDossier();
-  renderChart();
+  if (state.view === "volume") refreshCastFilters();
+  else renderChart();
 }
 
 function renderFamilyLinks(person) {
@@ -2397,7 +2459,7 @@ function chapterPassages(chapter) {
     const promise = bookDocument(volume, path).then((body) => {
       const paragraphs = new Map();
       Array.from(body.getElementsByTagName("*")).forEach((node, offset) => {
-        if (node.localName !== "p") return;
+        if (node.localName !== "p" && !(node.localName === "blockquote" && !node.getElementsByTagNameNS("*", "p").length)) return;
         const locator = node.getAttribute("id") || `e:${offset + 1}`;
         if (!locators.has(locator)) return;
         if (paragraphs.has(locator)) throw new Error(`Duplicate source locator in Volume ${volume}, chapter ${chapter}: ${locator}`);
@@ -2706,6 +2768,7 @@ function setupDisplay() {
 
 populateCategories();
 refreshTagFilter();
+setupVolumeNav();
 setupDisplay();
 setupTooltips();
 setupRail();

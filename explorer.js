@@ -22,6 +22,7 @@ const state = {
   branch: "rong",
   poem: poems[0]?.id,
   errataOpen: new Set(),
+  gridVolume: null,
   volumeCell: null,
   volumeCursor: null,
   showPairHistory: false,
@@ -287,7 +288,8 @@ function openView(view) {
 
 function nameButton(key, action) {
   const person = characters[key];
-  const control = button(person.name, "name-button", action);
+  const control = button(undefined, "name-button", action);
+  control.append(element("span", "name-english", person.name));
   if (person.chinese.length) control.append(chinese(person.chinese[0]));
   control.style.setProperty("--person", groups[person.group][1]);
   control.dataset.character = key;
@@ -518,10 +520,20 @@ function characterLink(key, action) {
 const castFilterIds = ["search", "group", "tag-filter"];
 let castPickerMode = null;
 
-function refreshCastFilters() {
+function updateCastFilterReset() {
   $("clear-cast-filters").hidden = !castFilterIds.some((id) => $(id).value);
-  if ($("cast-picker").open) renderCastPicker();
-  else if (state.view === "cast") renderChart();
+}
+
+function refreshCastFilters() {
+  updateCastFilterReset();
+  if ($("cast-picker").open) {
+    renderCastPicker();
+  } else if (state.view === "volume" && state.volumeCell && !matchesFilters(state.volumeCell.person)) {
+    state.volumeCell = null;
+    refreshInvestigation();
+  } else if (["cast", "volume"].includes(state.view)) {
+    renderChart();
+  }
 }
 
 function restoreCastFilters() {
@@ -530,7 +542,7 @@ function restoreCastFilters() {
   castPickerMode = null;
   $("cast-filter-slot").append($("filters"));
   previousFilters.forEach((value, i) => { $(castFilterIds[i]).value = value; });
-  refreshCastFilters();
+  updateCastFilterReset();
 }
 
 function openCastPicker(mode, slot) {
@@ -555,6 +567,7 @@ function renderCastPicker() {
   const selected = mode === "focus" ? state.focus : mode === "partner" ? state.partner : state.setPeople[slot];
   $("cast-picker-list").replaceChildren(renderCast((key) => {
     $("cast-picker").close();
+    restoreCastFilters();
     if (mode === "combination") {
       setCombinationPerson(slot, key);
       $(`combination-person-${slot}`)?.focus({ preventScroll: true });
@@ -750,14 +763,21 @@ function renderFamily() {
 function populatePoemPicker() {
   const picker = $("poem-select");
   const language = $("poem-list-language").value;
-  picker.replaceChildren(...poems.map((poem) => {
-    let label = `Ch. ${poem.chapter} · ${poem.englishLabel}`;
-    if (language === "both") label += ` — ${poem.label}`;
-    if (language === "chinese") label = `第 ${poem.chapter} 回 · ${poem.label}`;
-    const option = new Option(label, poem.id);
-    option.lang = language === "chinese" ? "zh-Hant" : "en";
-    return option;
-  }));
+  picker.replaceChildren();
+  for (const volume of volumeNumbers) {
+    const group = element("optgroup");
+    group.label = `Volume ${volume} · ${volumes[volume].title}`;
+    for (const poem of poems) {
+      if (chapters[poem.chapter].volume !== volume) continue;
+      let label = `Ch. ${poem.chapter} · ${poem.englishLabel}`;
+      if (language === "both") label += ` — ${poem.label}`;
+      if (language === "chinese") label = `第 ${poem.chapter} 回 · ${poem.label}`;
+      const option = new Option(label, poem.id);
+      option.lang = language === "chinese" ? "zh-Hant" : "en";
+      group.append(option);
+    }
+    if (group.children.length) picker.append(group);
+  }
   picker.value = state.poem || "";
 }
 
@@ -778,9 +798,10 @@ function renderPoems() {
   source.target = "_blank";
   source.rel = "noopener noreferrer";
   original.append(element("h2", "poem-language", "Chinese text"), verse, source);
-  translation.append(element("h2", "poem-language", "David Hawkes translation"));
+  const { volume, path } = chapters[poem.chapter];
+  translation.append(element("h2", "poem-language", `${volumes[volume].translator} translation`));
   const english = element("div", "poem-english");
-  if (state.books.has(chapters[poem.chapter].volume)) {
+  if (state.books.has(volume)) {
     english.append(element("p", "small muted", "Loading verse…"));
     chapterPassages(poem.chapter).then((paragraphs) => {
       if (!english.isConnected) return;
@@ -791,10 +812,10 @@ function renderPoems() {
       if (english.isConnected) english.replaceChildren(element("p", "small muted", error.message));
     });
   } else {
-    english.append(button(`Open Volume ${chapters[poem.chapter].volume} EPUB`, "text-button small", () => $("epub-file").click()));
+    english.append(button(`Open Volume ${volume} EPUB`, "text-button small", () => $("epub-file").click()));
   }
-  const locator = element("p", "small locator-code", `Ch. ${poem.chapter} · ${poem.anchors.join(" · ")}`);
-  locator.title = chapters[poem.chapter].path;
+  const locator = element("p", "small locator-code", `Volume ${volume} · Chapter ${poem.chapter}`);
+  locator.title = `${path} · ${poem.anchors.join(" · ")}`;
   translation.append(english, locator);
   texts.append(original, translation);
   panel.append(texts);
@@ -817,7 +838,7 @@ function renderChart(counts = totals()) {
     : state.compare && state.view !== "sets" ? `Chapters ${state.chapter} + ${state.compare}` : chapterLabel(state.chapter);
   scopeChoice.setAttribute("aria-label", `${scopeChoice.textContent}: choose chapters`);
   $("view-controls").hidden = !usesChapterScope && !["cast", "volume"].includes(state.view);
-  $("cast-filter-slot").hidden = state.view !== "cast";
+  $("cast-filter-slot").hidden = !["cast", "volume"].includes(state.view);
   $("notes-controls").hidden = state.view !== "notes";
   $("matrix-options").hidden = state.view !== "matrix";
   $("volume-options").hidden = state.view !== "volume";
@@ -844,7 +865,12 @@ function renderChart(counts = totals()) {
     return;
   }
   if (state.view === "volume") {
-    chart.replaceChildren(renderVolume());
+    const previous = chart.querySelector(".volume-scroll");
+    const scroll = previous ? [previous.scrollLeft, previous.scrollTop] : [];
+    const panel = renderVolume();
+    const frame = panel.querySelector(".volume-scroll");
+    chart.replaceChildren(panel);
+    if (frame && previous?.dataset.scope === frame.dataset.scope) frame.scrollTo(...scroll);
     return;
   }
   if (state.view === "poems") {
@@ -888,8 +914,9 @@ function renderChart(counts = totals()) {
       renderChart(counts);
     }));
     updateActivePassages();
-  } else if (rows.length > shown.length) {
-    footer.append(element("p", "small muted", `${shown.length} of ${rows.length} characters`));
+  } else {
+    const count = rows.length > shown.length ? `${shown.length} of ${rows.length} names` : "Up to 12 names";
+    footer.append(element("p", "small muted", `${count}: your selected characters come first, then the names mentioned in the most paragraphs in this scope.`));
   }
 }
 
@@ -911,7 +938,8 @@ function saveTags() {
   }
   refreshTagFilter();
   renderDossier();
-  renderChart();
+  if (state.view === "volume") refreshCastFilters();
+  else renderChart();
 }
 
 function renderFamilyLinks(person) {
@@ -1235,7 +1263,7 @@ function chapterPassages(chapter) {
     const promise = bookDocument(volume, path).then((body) => {
       const paragraphs = new Map();
       Array.from(body.getElementsByTagName("*")).forEach((node, offset) => {
-        if (node.localName !== "p") return;
+        if (node.localName !== "p" && !(node.localName === "blockquote" && !node.getElementsByTagNameNS("*", "p").length)) return;
         const locator = node.getAttribute("id") || `e:${offset + 1}`;
         if (!locators.has(locator)) return;
         if (paragraphs.has(locator)) throw new Error(`Duplicate source locator in Volume ${volume}, chapter ${chapter}: ${locator}`);
@@ -1544,6 +1572,7 @@ function setupDisplay() {
 
 populateCategories();
 refreshTagFilter();
+setupVolumeNav();
 setupDisplay();
 setupTooltips();
 setupRail();

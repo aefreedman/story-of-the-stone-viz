@@ -78,8 +78,9 @@ def epub_xml(book, path, entities):
     return XML.fromstring(re.sub(r"&([A-Za-z][A-Za-z0-9]+);", normalize, book.read(path).decode("utf-8-sig")))
 
 
-def paragraph_locators(body):
-    """A synthetic e:N counts all element descendants in this exact member, starting at one."""
+def passage_locators(body):
+    """Address paragraphs and standalone verse blocks by ID or descendant ordinal."""
     for ordinal, node in enumerate(body.iter()):
-        if node.tag.rsplit("}", 1)[-1] == "p":
+        tag = node.tag.rsplit("}", 1)[-1]
+        if tag == "p" or (tag == "blockquote" and node.find(".//{*}p") is None):
             yield node, node.get("id") or f"e:{ordinal}"

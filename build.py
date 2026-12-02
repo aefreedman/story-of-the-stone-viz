@@ -1,15 +1,16 @@
 """Build the atlas from the five pinned Stone EPUBs without embedding narrative prose."""
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import csv
 from itertools import combinations
 import json
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 from xml.etree import ElementTree as XML
 
-from editions import epub_xml, open_editions, paragraph_locators, spine_paths
+from editions import epub_xml, open_editions, passage_locators, spine_paths
 
 
 ROOT = Path(__file__).resolve().parent
@@ -210,7 +211,7 @@ def volume_one_chapters(book):
             raise ValueError(f"Unexpected chapter heading in {path}")
         body = root.find("{*}body")
         title, title_anchor = chapter_title(body, number)
-        source_ids = {element.get("id") for element in body.iterfind(".//{*}p")}
+        source_ids = list(dict(passage_locators(body)).values())
         prose = ((element.attrib["id"], element) for element in body.findall("{*}p")
                  if element.get("class") in PROSE_CLASSES)
         yield number, path, title, title_anchor, source_ids, prose
@@ -229,13 +230,13 @@ def later_chapters(edition, book, entities):
             continue
         root = epub_xml(book, path, entities)
         body = root.find("{*}body")
-        locators = dict(paragraph_locators(body))
-        locators_in_member = set(locators.values())
-        if len(locators_in_member) != len(locators):
-            raise ValueError(f"Duplicate paragraph locators in Volume {edition.volume}: {path}")
+        locators = dict(passage_locators(body))
+        locators_in_member = list(locators.values())
+        if len(set(locators_in_member)) != len(locators):
+            raise ValueError(f"Duplicate passage locators in Volume {edition.volume}: {path}")
         if edition.volume == 2:
-            for number, title, title_node, paragraphs in crab_flower_chapters(body, locators):
-                yield number, path, title, locators[title_node], locators_in_member, (
+            for number, title, title_node, chapter_locators, paragraphs in crab_flower_chapters(body, locators):
+                yield number, path, title, locators[title_node], chapter_locators, (
                     (locators[node], node) for node in paragraphs)
             continue
 
@@ -283,9 +284,11 @@ def crab_flower_chapters(body, locators):
         # The typographic prose is left aligned. A few chapter 50 verse lines and
         # labels use the same alignment; the verified edition fixes their locators.
         verse = {"e:936", "e:950", "e:1265", "e:1293", "e:1321"} if number == 50 else set()
-        paragraphs = (node for node in children[offset + 2:stop]
-                      if node in locators and node.get("align") == "left" and locators[node] not in verse)
-        yield number, title, title_node, paragraphs
+        content = children[offset + 2:stop]
+        chapter_locators = [locators[node] for section in content for node in section.iter() if node in locators]
+        paragraphs = (node for node in content if node.tag.endswith("}p")
+                      and node.get("align") == "left" and locators[node] not in verse)
+        yield number, title, title_node, chapter_locators, paragraphs
 
 
 # Verse breaks and labels occasionally use a prose style in this EPUB.
@@ -333,18 +336,38 @@ def minford_prose(body, volume):
                     and paragraph.get("id") not in headings)
 
 
+def load_poems():
+    by_chapter = defaultdict(list)
+    ids = set()
+    for poem in read_json("poems.json"):
+        key = poem["id"]
+        chapter = poem["chapter"]
+        lines = poem["lines"]
+        anchors = poem["anchors"]
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", key) or key in ids or not 1 <= chapter <= 120:
+            raise ValueError(f"Invalid poem ID or chapter: {key}")
+        if not isinstance(lines, list) or not all(isinstance(line, str) for line in lines) or not any(line.strip() for line in lines):
+            raise ValueError(f"Missing Chinese verse: {key}")
+        if not isinstance(anchors, list) or not anchors or not all(isinstance(anchor, str) for anchor in anchors):
+            raise ValueError(f"Missing or invalid EPUB anchors: {key}")
+        if len(anchors) != len(set(anchors)):
+            raise ValueError(f"Repeated EPUB anchors: {key}")
+        if not all(poem[field].strip() for field in ("label", "englishLabel", "edition")):
+            raise ValueError(f"Missing title or edition: {key}")
+        source = urlsplit(poem["url"])
+        if source.scheme != "https" or not source.hostname:
+            raise ValueError(f"Missing HTTPS source: {key}")
+        ids.add(key)
+        by_chapter[chapter].append(poem)
+    return by_chapter
+
+
 def make_index(epubs, require_complete=False):
     groups, collections, characters, base_aliases, later_aliases = load_roster()
     matchers = name_matchers(base_aliases, later_aliases)
     family = load_family(characters, groups)
-    poems = read_json("poems.json")
-    poem_ids = set()
-    for poem in poems:
-        if poem["id"] in poem_ids or not poem["lines"] or not poem["anchors"] or not 1 <= poem["chapter"] <= 26:
-            raise ValueError(f"Invalid poem: {poem['id']}")
-        if not all(poem.get(key, "").strip() for key in ("label", "englishLabel")):
-            raise ValueError(f"Missing Chinese or English list label: {poem['id']}")
-        poem_ids.add(poem["id"])
+    poems_by_chapter = load_poems()
+    poems = []
     mentions = []
     pair_rows = []
     chapters = {}
@@ -355,13 +378,19 @@ def make_index(epubs, require_complete=False):
                                firstChapter=edition.first, lastChapter=edition.last)
         indexed = []
         entries = volume_one_chapters(book) if volume == 1 else later_chapters(edition, book, entities)
-        for number, path, title, title_anchor, paragraph_ids, prose in entries:
+        for number, path, title, title_anchor, source_ids, prose in entries:
             if number in chapters:
                 raise ValueError(f"Duplicate chapter {number} in Volume {volume}")
             indexed.append(number)
-            for poem in poems:
-                if poem["chapter"] == number and not set(poem["anchors"]) <= paragraph_ids:
-                    raise ValueError(f"Poem points to an unknown EPUB anchor: {poem['id']}")
+            source_order = {locator: index for index, locator in enumerate(source_ids)}
+            chapter_poems = poems_by_chapter.get(number, [])
+            for poem in chapter_poems:
+                anchors = poem["anchors"]
+                if not set(anchors) <= source_order.keys():
+                    raise ValueError(f"Verse anchor not found in chapter {number}: {poem['id']}")
+                if anchors != sorted(anchors, key=source_order.__getitem__):
+                    raise ValueError(f"Verse anchors out of EPUB order: {poem['id']}")
+            poems.extend(sorted(chapter_poems, key=lambda poem: source_order[poem["anchors"][0]]))
             paragraphs = []
             pairs = Counter()
             seen = set()
@@ -370,7 +399,7 @@ def make_index(epubs, require_complete=False):
                 text = " ".join(paragraph_text(element).split())
                 if not text:
                     continue
-                if locator in seen or locator not in paragraph_ids:
+                if locator in seen or locator not in source_order:
                     raise ValueError(f"Duplicate or unknown prose locator: Volume {volume}, chapter {number}#{locator}")
                 seen.add(locator)
                 paragraph_number = len(paragraphs) + 1
