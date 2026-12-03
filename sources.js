@@ -1,4 +1,4 @@
-// Read source excerpts only from the verified local EPUB.
+// Read English source excerpts only from the verified local EPUB.
 function bookDocument(volume, path) {
   const key = `${volume}/${path}`;
   if (!state.bookDocuments.has(key)) {
@@ -47,12 +47,58 @@ function setupSiteNavigation() {
   sync();
 }
 
+function chengjiaChapterUrl(chapter) {
+  const digits = "零一二三四五六七八九";
+  const tens = Math.floor((chapter % 100) / 10);
+  const ones = chapter % 10;
+  let title = chapter >= 100 ? "一百" : "";
+  if (tens) title += (chapter >= 100 || tens > 1 ? digits[tens] : "") + "十";
+  else if (chapter >= 100 && ones) title += "零";
+  if (ones) title += digits[ones];
+  return `https://zh.wikisource.org/wiki/紅樓夢（程甲本）/${title}`;
+}
+
+function chineseParallel(chapter, start, end, showContext = null) {
+  const source = data.chinesePassages[chapter];
+  const match = source?.passages.find(([first, last]) => first === start && last === end);
+  const link = element("a", "", match ? "Read the source chapter on Wikisource ↗" : "Read the Chinese chapter on Wikisource ↗");
+  link.href = chengjiaChapterUrl(chapter) + (match ? `?oldid=${source.revision}` : "");
+  // Keep the atlas and any open local books available while consulting the source.
+  link.target = "_blank";
+  link.rel = "noopener";
+
+  if (!match) {
+    const fallback = element("p", "chinese-fallback");
+    fallback.append("No Chinese passage matched yet. ", link);
+    return fallback;
+  }
+
+  const [, , before, quoted, after, difference] = match;
+  const details = element("details", "chinese-parallel");
+  const quote = element("blockquote", "chinese-quote");
+  quote.lang = "zh-Hant";
+  for (const [part, isContext] of [[before, true], [quoted, false], [after, true]]) {
+    if (!part || (isContext && showContext === null)) continue;
+    const span = element("span", isContext ? "chinese-context" : "chinese-cited", part);
+    span.hidden = isContext && !showContext;
+    quote.append(span);
+  }
+  const credit = element("p", "chinese-credit");
+  credit.append(`Chengjia edition (1791) · Ch. ${chapter} · `, link);
+  details.append(element("summary", "", difference ? "Chinese passage · wording differs" : "Chinese passage"), quote);
+  if (difference) details.append(element("p", "chinese-difference", difference));
+  details.append(credit);
+  return details;
+}
+
 function connectReviewPassages(root) {
   for (const details of root.querySelectorAll(".review-passage")) {
     if (!chapters[details.dataset.reviewChapter]) {
       details.hidden = true;
       continue;
     }
+    const { reviewChapter, reviewStart, reviewEnd = reviewStart } = details.dataset;
+    details.append(chineseParallel(Number(reviewChapter), reviewStart, reviewEnd));
     details.addEventListener("toggle", () => void renderReviewPassage(details));
   }
 }

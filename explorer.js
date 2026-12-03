@@ -1330,6 +1330,7 @@ function passageText(text, spans) {
 
 async function renderPassage() {
   const container = $("passage");
+  const chineseWasOpen = Boolean(container.querySelector(".chinese-parallel[open]"));
   container.replaceChildren();
   const selected = state.passage;
   if (!selected) return;
@@ -1356,13 +1357,15 @@ async function renderPassage() {
   const before = Math.max(0, position - 1);
   const after = Math.min(indexed.length - 1, end + 1);
   const text = element("div", "passage-excerpt");
-  if (hasBook && (before < position || after > end)) {
+  const chinese = chineseParallel(chapter, startAnchor, endAnchor, state.showPassageContext);
+  if (chinese instanceof HTMLDetailsElement) chinese.open = chineseWasOpen;
+  if ((hasBook && (before < position || after > end)) || chinese.querySelector(".chinese-context")) {
     const context = button("Context", "small-button passage-context-toggle", () => {
       state.showPassageContext = !state.showPassageContext;
       context.setAttribute("aria-pressed", String(state.showPassageContext));
-      for (const row of text.querySelectorAll(".passage-context")) row.hidden = !state.showPassageContext;
+      for (const row of card.querySelectorAll(".passage-context, .chinese-context")) row.hidden = !state.showPassageContext;
     });
-    context.setAttribute("aria-label", "Show surrounding prose paragraphs");
+    context.setAttribute("aria-label", "Show surrounding text");
     context.setAttribute("aria-pressed", String(state.showPassageContext));
     controls.append(context);
   }
@@ -1382,7 +1385,7 @@ async function renderPassage() {
   bar.append(controls);
   const location = element("p", "small locator-code", `${path.split("/").at(-1)}${locationSuffix}`);
   location.title = `${path}${locationSuffix}`;
-  card.append(bar, text, location);
+  card.append(bar, text, location, chinese);
   container.append(card);
   if (!hasBook) {
     const matches = new Set();

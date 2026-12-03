@@ -1,4 +1,4 @@
-"""Build the atlas from the five pinned Stone EPUBs without embedding narrative prose."""
+"""Build the atlas from the five pinned Stone EPUBs without embedding their narrative prose."""
 
 import argparse
 from collections import Counter, defaultdict
@@ -394,6 +394,30 @@ def load_poems():
     return by_chapter
 
 
+def load_chinese_passages(prose_positions):
+    aligned = {}
+    for key, source in read_json("chinese-passages.json").items():
+        chapter = int(key)
+        if not 1 <= chapter <= 120 or type(source["revision"]) is not int or source["revision"] < 1:
+            raise ValueError(f"Invalid Chinese chapter or Wikisource revision: {key}")
+        if chapter not in prose_positions:
+            continue
+        positions = prose_positions[chapter]
+        seen = set()
+        for start, end, before, quoted, after, *difference in source["passages"]:
+            if start not in positions or end not in positions or positions[end] < positions[start]:
+                raise ValueError(f"Invalid English range for Chinese passage: {chapter}#{start}–{end}")
+            if (start, end) in seen or not isinstance(quoted, str) or not quoted.strip():
+                raise ValueError(f"Empty or duplicate Chinese passage: {chapter}#{start}–{end}")
+            if not all(isinstance(part, str) for part in (before, after)) or len(difference) > 1 or any(
+                not isinstance(note, str) or not note.strip() for note in difference
+            ):
+                raise ValueError(f"Invalid context or edition note: {chapter}#{start}–{end}")
+            seen.add((start, end))
+        aligned[chapter] = source
+    return aligned
+
+
 def make_index(epubs, require_complete=False):
     groups, collections, characters, base_aliases, later_aliases = load_roster()
     matchers = name_matchers(base_aliases, later_aliases)
@@ -520,7 +544,8 @@ def make_index(epubs, require_complete=False):
         note_keys.add(key)
 
     data = dict(groups=groups, collections=collections, characters=characters, chapters=chapters,
-                notes=notes, family=family, poems=poems, errata=errata, volumes=volumes, entities=entities)
+                notes=notes, family=family, poems=poems, errata=errata, volumes=volumes, entities=entities,
+                chinesePassages=load_chinese_passages(prose_positions))
     return data, mentions, pair_rows
 
 
