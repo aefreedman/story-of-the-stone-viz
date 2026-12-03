@@ -78,6 +78,10 @@ small, .small { font-size: .79rem; }
   letter-spacing: .05em;
 }
 .masthead h1 { font: 400 clamp(1.45rem, 2.4vw, 2.05rem)/1.12 var(--serif); }
+.site-nav { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 16px; margin-inline-start: auto; }
+.site-nav a { display: inline-flex; align-items: center; min-height: 38px; color: var(--muted); text-decoration: none; font-size: .85rem; }
+.site-nav a:hover, .site-nav a[aria-current=page] { color: var(--text); text-decoration: underline; text-underline-offset: .35em; }
+.site-nav a[aria-current=page] { text-decoration-color: var(--accent); }
 .file-control {
   position: relative;
   padding: 8px 12px;
@@ -431,19 +435,45 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .passage-text .selected-token { background: #5b4e29; color: #fff0bb; }
 .locator-code { overflow-wrap: anywhere; margin-top: 6px; font: .67rem ui-monospace, monospace; color: var(--faint); }
 
-.sources-view { padding: 10px; max-width: 84ch; }
-.sources-view p { margin-top: 14px; color: var(--muted); }
-.sources-view strong { color: var(--text); }
-.sources-view > section { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--border); }
-.sources-view h3 { margin-top: 16px; font-size: .95rem; }
-.sources-view a { color: var(--gold); text-underline-offset: 3px; }
-.literature-review p { margin-top: 8px; }
+/* A linked reading page, alongside the interactive atlas. */
+.sources-view { display: none; }
+.sources-view:is(:target, :has(:target)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 13rem;
+  column-gap: clamp(30px, 5vw, 74px);
+  width: min(100%, 70rem);
+  margin-inline: auto;
+  padding-block: clamp(28px, 5vw, 64px) 20px;
+  scroll-margin-block-start: 9rem;
+}
+main:has(> .sources-view:is(:target, :has(:target))) > :is(.view-bar, .workspace, .mobile-passages) { display: none; }
+.sources-view [id] { scroll-margin-block-start: 1.5rem; }
+.sources-intro { grid-column: 1 / -1; padding-bottom: clamp(20px, 3vw, 36px); border-bottom: 1px solid var(--border); }
+.sources-intro h2 { font-size: clamp(2.25rem, 5vw, 4rem); line-height: 1.04; }
+.sources-intro p { max-width: 58ch; margin-top: 12px; color: var(--muted); font-size: clamp(1rem, 1.6vw, 1.2rem); }
+.sources-contents { grid-column: 2; grid-row: 2; align-self: start; position: sticky; top: 24px; max-height: calc(100dvh - 48px); overflow: auto; margin-top: 28px; padding-inline-start: 16px; border-inline-start: 1px solid var(--border); }
+.sources-contents h3 { font-size: .85rem; }
+.sources-contents ul { padding: 0; margin: 5px 0 0; list-style: none; font-size: .88rem; }
+.sources-contents ul ul { padding-inline-start: 12px; font-size: .81rem; }
+.sources-contents a { display: block; padding-block: 4px; color: var(--muted); text-decoration: none; }
+.sources-contents a:hover, .sources-contents a[aria-current=location] { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
+.sources-body { grid-column: 1; grid-row: 2; min-width: 0; padding-top: 25px; font-size: 1rem; line-height: 1.65; overflow-wrap: anywhere; }
+.sources-body p { margin-top: .68em; color: var(--muted); }
+.sources-body strong { color: var(--text); }
+.sources-body > section + section { margin-top: clamp(34px, 5vw, 56px); padding-top: 20px; border-top: 1px solid var(--border); }
+.sources-body > section > h3 { font: 400 clamp(1.65rem, 3vw, 2.3rem)/1.2 var(--serif); }
+.sources-body h4 { margin-top: 18px; }
+.sources-body a { color: var(--gold); text-underline-offset: 3px; }
+.source-methods { margin-top: 8px; }
+.source-methods > div { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 6px 16px; padding-block: 11px; border-bottom: 1px solid var(--quiet-line); }
+.source-methods dt { font-weight: 650; }
+.source-methods dd { margin: 0; color: var(--muted); }
 .review-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19ch), 1fr)); gap: 8px; margin-block: 14px; }
 .review-counts div { padding: 10px 12px; border: 1px solid var(--border); border-radius: 5px; background: var(--work-panel); }
 .review-counts dt { font-weight: 680; }
 .review-counts dd { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
 .review-section + .review-section { margin-top: 24px; padding-top: 7px; border-top: 1px solid var(--quiet-line); }
-.literature-review h3 { font: 400 1.28rem/1.25 var(--serif); }
+.literature-review h4 { font: 400 1.42rem/1.25 var(--serif); }
 .review-table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: .86rem; line-height: 1.4; }
 .review-table caption { padding-bottom: 6px; text-align: left; font-weight: 680; }
 .review-table th, .review-table td { padding: 7px clamp(5px, 1.2vw, 11px); border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
@@ -541,8 +571,18 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
   .workspace > .rail { grid-row: 1; position: static; max-height: none; overflow: visible; }
   #evidence-slot { display: none; }
 }
+@container (max-width: 800px) {
+  .sources-view:is(:target, :has(:target)) { grid-template-columns: minmax(0, 1fr); }
+  .sources-contents { position: static; grid-column: 1; grid-row: 2; padding-inline-start: 0; padding-bottom: 12px; border-inline-start: 0; border-bottom: 1px solid var(--quiet-line); margin-top: 15px; max-height: none; overflow: visible; }
+  .sources-contents > ul { display: flex; flex-wrap: wrap; gap: 0 16px; }
+  .sources-contents ul ul { display: none; }
+  .sources-body { grid-row: 3; padding-top: 20px; }
+}
 @container (max-width: 600px) {
-  .masthead { min-height: 52px; }
+  .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; min-height: 52px; padding-top: 8px; }
+  .site-nav { grid-column: 1 / -1; grid-row: 2; margin: 4px 0 0; }
+  .site-nav a { min-height: 42px; }
+  .source-methods > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .brand { gap: 7px; }
   .brand-seal { width: 26px; height: 30px; font-size: .73rem; }
   .masthead h1 { font-size: 1.38rem; }
@@ -569,11 +609,15 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 </head>
 <body>
   <div class="page">
-    <header class="masthead">
+    <header class="masthead" id="atlas" tabindex="-1">
       <div class="brand">
         <span class="brand-seal" lang="zh-Hant" aria-hidden="true">石記</span>
         <h1>The Stone Atlas</h1>
       </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a id="nav-atlas" href="#atlas">Explore</a>
+        <a id="nav-sources" href="#sources">Sources &amp; methods</a>
+      </nav>
       <label class="file-control" for="epub-file">Open EPUBs<input id="epub-file" type="file" accept=".epub,application/epub+zip" multiple></label>
     </header>
     <p id="book-status" class="small muted" role="status"></p>
@@ -581,7 +625,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
     <noscript>Turn on JavaScript to explore the atlas. You can also <a href="https://github.com/aefreedman/story-of-the-stone-viz/tree/main/data">download the data</a>.</noscript>
     <main>
       <div class="view-bar">
-        <nav class="views" aria-label="Views">
+        <nav class="views" aria-label="Atlas views">
           <button type="button" id="tab-timeline" data-view="timeline" aria-pressed="true" aria-controls="view-panel">Timeline</button>
           <button type="button" id="tab-volume" data-view="volume" aria-pressed="false" aria-controls="view-panel">By chapter</button>
           <button type="button" id="tab-echoes" data-view="echoes" aria-pressed="false" aria-controls="view-panel">Chapter echoes</button>
@@ -592,7 +636,6 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
           <button type="button" id="tab-family" data-view="family" aria-pressed="false" aria-controls="view-panel">Family tree</button>
           <button type="button" id="tab-poems" data-view="poems" aria-pressed="false" aria-controls="view-panel">Poems</button>
           <button type="button" id="tab-errata" data-view="errata" aria-pressed="false" aria-controls="view-panel">Errata</button>
-          <button type="button" id="tab-sources" data-view="sources" aria-pressed="false" aria-controls="view-panel">Sources &amp; methods</button>
         </nav>
         <details class="display" id="display-settings">
           <summary>Page width</summary>
@@ -710,17 +753,41 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
           </div>
         </aside>
       </div>
-      <template id="sources-content">
-        <article class="sources-view">
-          <h2>Sources &amp; methods</h2>
-          <p><strong>The books.</strong> The atlas follows Penguin’s five-volume edition of Cao Xueqin’s <i>The Story of the Stone</i>. David Hawkes translated Volumes I–III. John Minford translated Volumes IV–V. To read a passage, use <strong>Open EPUBs</strong> to load the exact copies used for the atlas. You can open all five together or add them one at a time. The files stay on your device. You’ll need to open them again if you refresh the page.</p>
-          <p><strong>Cast and family.</strong> The cast descriptions and family tree draw on the chapters, cast appendix, and family tables. Chinese names come from the Chinese text and cast references. The cast groups help you browse.</p>
-          <p><strong>Name counts.</strong> The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names. It also counts once for each pair it names together. Use the reading notes to see what happened in a scene. On the volume timeline, chapters with more prose take up more space.</p>
-          <p><strong>Reading notes.</strong> Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</p>
-          <p><strong>Poems and errata.</strong> The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. The wording and line breaks can vary by edition. Errata lists suggested corrections for the EPUBs. Excerpts show the original wording.</p>
+      <article class="sources-view" id="sources" aria-labelledby="sources-title" tabindex="-1">
+        <header class="sources-intro">
+          <h2 id="sources-title">Sources &amp; methods</h2>
+          <p>What the atlas draws on, how it counts names and conversations, and how those counts compare with other work on <i>The Story of the Stone</i>.</p>
+        </header>
+        <nav class="sources-contents" aria-label="On this page">
+          <h3>On this page</h3>
+          <ul>
+            <li><a href="#atlas-methods">Books and methods</a></li>
+            <li><a href="#literature-review-title">Literature review</a>
+              <ul>
+                <li><a href="#count-comparison">Chinese and English counts</a></li>
+                <li><a href="#count-disagreements">Where the counts differ</a></li>
+                <li><a href="#aroma-study">Aroma: who speaks?</a></li>
+                <li><a href="#nightingale-study">Nightingale: who hears?</a></li>
+              </ul>
+            </li>
+            <li><a href="#further-reading-title">Further reading</a></li>
+          </ul>
+        </nav>
+        <div class="sources-body">
+          <section aria-labelledby="atlas-methods">
+            <h3 id="atlas-methods" tabindex="-1">Books and methods</h3>
+            <dl class="source-methods">
+              <div><dt>The books</dt><dd>The atlas follows Penguin’s five-volume edition of Cao Xueqin’s <i>The Story of the Stone</i>. David Hawkes translated Volumes I–III. John Minford translated Volumes IV–V.</dd></div>
+              <div><dt>Reading the original passage</dt><dd>Use <strong>Open EPUBs</strong> to load the exact copies used for the atlas. You can open the books together or one at a time. The files stay on your device. You’ll need to open them again if you refresh the page.</dd></div>
+              <div><dt>Cast and family</dt><dd>The cast descriptions and family tree draw on the chapters, cast appendix, and family tables. Chinese names come from the Chinese text and cast references.</dd></div>
+              <div><dt>Name counts</dt><dd>The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names and once for each pair it names together. On the volume timeline, chapters with more prose take up more space.</dd></div>
+              <div><dt>Reading notes</dt><dd>Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</dd></div>
+              <div><dt>Poems and errata</dt><dd>The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. Wording and line breaks can vary by edition. Errata shows the original wording alongside suggested corrections.</dd></div>
+            </dl>
+          </section>
 
           <section class="literature-review" aria-labelledby="literature-review-title">
-            <h2 id="literature-review-title">Literature review</h2>
+            <h3 id="literature-review-title" tabindex="-1">Literature review</h3>
             <p>Who spends time with whom in <i>The Story of the Stone</i>? The answer changes depending on what you count. We compared the atlas with Chinese name counts, event lists, family trees, and dialogue data. The broad patterns often agree. The differences help us see where a name count can mislead and where a closer reading tells us more.</p>
 
             <dl class="review-counts">
@@ -730,7 +797,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             </dl>
 
             <section class="review-section">
-              <h3>Do the Chinese and English counts agree?</h3>
+              <h4 id="count-comparison" tabindex="-1">Do the Chinese and English counts agree?</h4>
               <p><a href="https://www3.stat.sinica.edu.tw/statistica/oldpdf/A29n112.pdf#page=16">Zhao and Weko’s Table 5</a> gives us the closest comparison. Both projects count paragraphs naming two characters in Chapters 1–80. We compared 55 distinct pairs involving Dai-yu or Bao-chai. They rank in roughly the same order in both languages. The rank correlation is <strong>0.963</strong>. Individual totals can still differ quite a bit. We compared counts by pair, so the table can’t tell us how much of the difference comes from paragraph breaks or how the two texts name people.</p>
               <table class="review-table">
                 <caption>Shared paragraphs in Chapters 1–80, six of the 55 pairs compared</caption>
@@ -770,7 +837,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             </section>
 
             <section class="review-section">
-              <h3>What the disagreements caught</h3>
+              <h4 id="count-disagreements" tabindex="-1">What the disagreements caught</h4>
               <ul class="review-findings">
                 <li><strong>Missing names in our index.</strong> We looked for chapters where Martinolli found at least three separate mentions of a name and the atlas had no match. That gave us 59 leads to check. Among the gaps we confirmed were 10 paragraphs naming Big Jiao in Chapter 7, 15 naming Li Gui in Chapter 9, and 19 naming San-jie in Chapter 65. The repairs added 76 character–paragraph matches in all, including one found outside that screen. The remaining leads can include differences in wording or counting.</li>
                 <li><strong>A name inside someone else’s name.</strong> All 11 of Martinolli’s Chapter 74 hits for Zhou Rui (<span lang="zh-Hans">周瑞</span>) are in phrases for his wife. Ten use <span lang="zh-Hans">周瑞家的</span> and one uses <span lang="zh-Hans">周瑞媳妇</span>. The atlas counts Zhou Rui’s wife separately. The extra hits don’t tell us that her husband was there.</li>
@@ -784,7 +851,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             </section>
 
             <section class="review-section">
-              <h3>Aroma: who is named, and who speaks?</h3>
+              <h4 id="aroma-study" tabindex="-1">Aroma: who is named, and who speaks?</h4>
               <p>Both the Chinese and English paragraph counts put Aroma with Dai-yu at least as often as with Bao-chai. Look only at the atlas notes that name a speaker and a listener, and the order reverses.</p>
               <table class="review-table">
                 <caption>Aroma’s contacts in Chapters 27–80</caption>
@@ -806,7 +873,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
             </section>
 
             <section class="review-section">
-              <h3>Nightingale: who hears the news?</h3>
+              <h4 id="nightingale-study" tabindex="-1">Nightingale: who hears the news?</h4>
               <p>Wan’s event 252 lists Nightingale, Bao-yu, and Dai-yu together. The Chapter 57 notes let us follow what each person knows at a particular moment. Dai-yu is asleep when Bao-yu first asks Nightingale about her cough. Later, Nightingale tells him that Dai-yu will return to Soochow.</p>
               <ul class="review-findings">
                 <li><strong>Speaker:</strong> Nightingale makes the claim.</li>
@@ -828,9 +895,9 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
           </section>
 
           <section class="further-reading" aria-labelledby="further-reading-title">
-            <h2 id="further-reading-title">Further reading</h2>
+            <h3 id="further-reading-title" tabindex="-1">Further reading</h3>
 
-            <h3>Reading guides and editions</h3>
+            <h4>Reading guides and editions</h4>
             <ul>
               <li><a href="https://cup.columbia.edu/book/a-companion-to-the-story-of-the-stone/9780231199452/"><i>A Companion to The Story of the Stone</i></a>
                 <p>Susan Chan Egan and Kenneth Hsien-yung Pai guide you through the Hawkes and Minford translation, chapter by chapter. The index gives names and terms in Chinese.</p></li>
@@ -838,7 +905,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
                 <p>Read Chinese editions of the novel, including the 1791 Chengjia and 1792 Chengyi editions, or browse scans of surviving manuscripts.</p></li>
             </ul>
 
-            <h3>Atlases and datasets</h3>
+            <h4>Atlases and datasets</h4>
             <ul>
               <li><a href="https://iihao.github.io/honglou-atlas/"><span lang="zh-Hans">红楼梦图谱</span> · Red Chamber Atlas</a>
                 <p>A Chinese atlas with family trees, character profiles, and a guide to key events.</p></li>
@@ -850,7 +917,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
                 <p>Pascal Martinolli charts character names across 120 chapters and shows how often names occur close together.</p></li>
             </ul>
 
-            <h3>Studies in English</h3>
+            <h4>Studies in English</h4>
             <ul>
               <li><a href="https://phy.ntnu.edu.tw/~cchen/pdf/fiction1.pdf">Character networks across chapters</a>
                 <p>Chen, Chen, and Chen (2019) group characters whose appearances follow similar patterns across chapters, even when they appear in separate scenes.</p></li>
@@ -860,7 +927,7 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
                 <p>Hu, Wang, and Wu (2014) find a shift in writing style between the first 80 chapters and the final 40 in the Cheng–Gao edition.</p></li>
             </ul>
 
-            <h3>Studies in Chinese</h3>
+            <h4>Studies in Chinese</h4>
             <ul>
               <li><a href="https://journal15.magtechjournal.com/Jwk_dlxyzk/CN/Y2022/V7/I3/49">How characters’ names were translated</a>
                 <p>Shi Hongmei (2022) compares how the Hawkes–Minford and Yang translations handle the names of masters and servants.</p></li>
@@ -868,8 +935,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
                 <p>Liu Kwang-Ting (2002) traces copying errors, omissions, and later corrections in the Gengchen manuscript.</p></li>
             </ul>
           </section>
-        </article>
-      </template>
+        </div>
+      </article>
     </main>
   </div>
   <div id="character-tooltip" class="character-tooltip" role="tooltip" hidden></div>
@@ -893,6 +960,36 @@ function bookDocument(volume, path) {
     state.bookDocuments.set(key, promise);
   }
   return state.bookDocuments.get(key);
+}
+
+function setupSiteNavigation() {
+  const sources = $("sources");
+  const sectionLinks = sources.querySelectorAll(".sources-contents a");
+  let atlasRendered = false;
+  connectReviewPassages(sources);
+
+  function sync() {
+    let fragment = location.hash.slice(1);
+    try { fragment = decodeURIComponent(fragment); } catch { /* Leave invalid escapes as written. */ }
+    const reading = sources.contains(document.getElementById(fragment));
+    document.title = reading ? "Sources & methods · The Stone Atlas" : "The Stone Atlas";
+    $(reading ? "nav-sources" : "nav-atlas").setAttribute("aria-current", "page");
+    $(reading ? "nav-atlas" : "nav-sources").removeAttribute("aria-current");
+    for (const link of sectionLinks) {
+      if (link.hash.slice(1) === fragment) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (reading) {
+      clearCharacterTooltip();
+      for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    } else if (!atlasRendered) {
+      atlasRendered = true;
+      render();
+    }
+  }
+
+  window.addEventListener("hashchange", sync);
+  sync();
 }
 
 function connectReviewPassages(root) {
@@ -1890,7 +1987,7 @@ function matchesFilters(key) {
 }
 
 function isReferenceView() {
-  return ["poems", "errata", "sources"].includes(state.view);
+  return ["poems", "errata"].includes(state.view);
 }
 
 function hasEvidenceRail() {
@@ -2512,11 +2609,6 @@ function renderChart(counts = totals()) {
   const chart = $("chart");
   const footer = $("chart-footer");
   footer.replaceChildren();
-  if (state.view === "sources") {
-    chart.replaceChildren($("sources-content").content.cloneNode(true));
-    connectReviewPassages(chart);
-    return;
-  }
   if (state.view === "errata") {
     chart.replaceChildren(renderErrata());
     return;
@@ -3331,17 +3423,15 @@ $("epub-file").addEventListener("change", async (event) => {
     $("book-status").textContent = error.message;
   } finally {
     if (["poems", "errata"].includes(state.view)) renderChart();
-    if (state.view === "sources") {
-      for (const details of $("chart").querySelectorAll(".review-passage[open]:not([hidden])")) {
-        void renderReviewPassage(details);
-      }
+    for (const details of $("sources").querySelectorAll(".review-passage[open]:not([hidden])")) {
+      void renderReviewPassage(details);
     }
     input.value = "";
     input.disabled = false;
   }
 });
 
-render();
+setupSiteNavigation();
 </script>
 </body>
 </html>

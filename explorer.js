@@ -250,7 +250,7 @@ function matchesFilters(key) {
 }
 
 function isReferenceView() {
-  return ["poems", "errata", "sources"].includes(state.view);
+  return ["poems", "errata"].includes(state.view);
 }
 
 function hasEvidenceRail() {
@@ -872,11 +872,6 @@ function renderChart(counts = totals()) {
   const chart = $("chart");
   const footer = $("chart-footer");
   footer.replaceChildren();
-  if (state.view === "sources") {
-    chart.replaceChildren($("sources-content").content.cloneNode(true));
-    connectReviewPassages(chart);
-    return;
-  }
   if (state.view === "errata") {
     chart.replaceChildren(renderErrata());
     return;
@@ -1691,14 +1686,12 @@ $("epub-file").addEventListener("change", async (event) => {
     $("book-status").textContent = error.message;
   } finally {
     if (["poems", "errata"].includes(state.view)) renderChart();
-    if (state.view === "sources") {
-      for (const details of $("chart").querySelectorAll(".review-passage[open]:not([hidden])")) {
-        void renderReviewPassage(details);
-      }
+    for (const details of $("sources").querySelectorAll(".review-passage[open]:not([hidden])")) {
+      void renderReviewPassage(details);
     }
     input.value = "";
     input.disabled = false;
   }
 });
 
-render();
+setupSiteNavigation();

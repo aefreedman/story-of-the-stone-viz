@@ -17,6 +17,36 @@ function bookDocument(volume, path) {
   return state.bookDocuments.get(key);
 }
 
+function setupSiteNavigation() {
+  const sources = $("sources");
+  const sectionLinks = sources.querySelectorAll(".sources-contents a");
+  let atlasRendered = false;
+  connectReviewPassages(sources);
+
+  function sync() {
+    let fragment = location.hash.slice(1);
+    try { fragment = decodeURIComponent(fragment); } catch { /* Leave invalid escapes as written. */ }
+    const reading = sources.contains(document.getElementById(fragment));
+    document.title = reading ? "Sources & methods · The Stone Atlas" : "The Stone Atlas";
+    $(reading ? "nav-sources" : "nav-atlas").setAttribute("aria-current", "page");
+    $(reading ? "nav-atlas" : "nav-sources").removeAttribute("aria-current");
+    for (const link of sectionLinks) {
+      if (link.hash.slice(1) === fragment) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    if (reading) {
+      clearCharacterTooltip();
+      for (const dialog of document.querySelectorAll("dialog[open]")) dialog.close();
+    } else if (!atlasRendered) {
+      atlasRendered = true;
+      render();
+    }
+  }
+
+  window.addEventListener("hashchange", sync);
+  sync();
+}
+
 function connectReviewPassages(root) {
   for (const details of root.querySelectorAll(".review-passage")) {
     if (!chapters[details.dataset.reviewChapter]) {

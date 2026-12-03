@@ -9,11 +9,15 @@
 </head>
 <body>
   <div class="page">
-    <header class="masthead">
+    <header class="masthead" id="atlas" tabindex="-1">
       <div class="brand">
         <span class="brand-seal" lang="zh-Hant" aria-hidden="true">石記</span>
         <h1>The Stone Atlas</h1>
       </div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a id="nav-atlas" href="#atlas">Explore</a>
+        <a id="nav-sources" href="#sources">Sources &amp; methods</a>
+      </nav>
       <label class="file-control" for="epub-file">Open EPUBs<input id="epub-file" type="file" accept=".epub,application/epub+zip" multiple></label>
     </header>
     <p id="book-status" class="small muted" role="status"></p>
@@ -21,7 +25,7 @@
     <noscript>Turn on JavaScript to explore the atlas. You can also <a href="https://github.com/aefreedman/story-of-the-stone-viz/tree/main/data">download the data</a>.</noscript>
     <main>
       <div class="view-bar">
-        <nav class="views" aria-label="Views">
+        <nav class="views" aria-label="Atlas views">
           <button type="button" id="tab-timeline" data-view="timeline" aria-pressed="true" aria-controls="view-panel">Timeline</button>
           <button type="button" id="tab-volume" data-view="volume" aria-pressed="false" aria-controls="view-panel">By chapter</button>
           <button type="button" id="tab-echoes" data-view="echoes" aria-pressed="false" aria-controls="view-panel">Chapter echoes</button>
@@ -32,7 +36,6 @@
           <button type="button" id="tab-family" data-view="family" aria-pressed="false" aria-controls="view-panel">Family tree</button>
           <button type="button" id="tab-poems" data-view="poems" aria-pressed="false" aria-controls="view-panel">Poems</button>
           <button type="button" id="tab-errata" data-view="errata" aria-pressed="false" aria-controls="view-panel">Errata</button>
-          <button type="button" id="tab-sources" data-view="sources" aria-pressed="false" aria-controls="view-panel">Sources &amp; methods</button>
         </nav>
         <details class="display" id="display-settings">
           <summary>Page width</summary>
@@ -150,17 +153,41 @@
           </div>
         </aside>
       </div>
-      <template id="sources-content">
-        <article class="sources-view">
-          <h2>Sources &amp; methods</h2>
-          <p><strong>The books.</strong> The atlas follows Penguin’s five-volume edition of Cao Xueqin’s <i>The Story of the Stone</i>. David Hawkes translated Volumes I–III. John Minford translated Volumes IV–V. To read a passage, use <strong>Open EPUBs</strong> to load the exact copies used for the atlas. You can open all five together or add them one at a time. The files stay on your device. You’ll need to open them again if you refresh the page.</p>
-          <p><strong>Cast and family.</strong> The cast descriptions and family tree draw on the chapters, cast appendix, and family tables. Chinese names come from the Chinese text and cast references. The cast groups help you browse.</p>
-          <p><strong>Name counts.</strong> The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names. It also counts once for each pair it names together. Use the reading notes to see what happened in a scene. On the volume timeline, chapters with more prose take up more space.</p>
-          <p><strong>Reading notes.</strong> Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</p>
-          <p><strong>Poems and errata.</strong> The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. The wording and line breaks can vary by edition. Errata lists suggested corrections for the EPUBs. Excerpts show the original wording.</p>
+      <article class="sources-view" id="sources" aria-labelledby="sources-title" tabindex="-1">
+        <header class="sources-intro">
+          <h2 id="sources-title">Sources &amp; methods</h2>
+          <p>What the atlas draws on, how it counts names and conversations, and how those counts compare with other work on <i>The Story of the Stone</i>.</p>
+        </header>
+        <nav class="sources-contents" aria-label="On this page">
+          <h3>On this page</h3>
+          <ul>
+            <li><a href="#atlas-methods">Books and methods</a></li>
+            <li><a href="#literature-review-title">Literature review</a>
+              <ul>
+                <li><a href="#count-comparison">Chinese and English counts</a></li>
+                <li><a href="#count-disagreements">Where the counts differ</a></li>
+                <li><a href="#aroma-study">Aroma: who speaks?</a></li>
+                <li><a href="#nightingale-study">Nightingale: who hears?</a></li>
+              </ul>
+            </li>
+            <li><a href="#further-reading-title">Further reading</a></li>
+          </ul>
+        </nav>
+        <div class="sources-body">
+          <section aria-labelledby="atlas-methods">
+            <h3 id="atlas-methods" tabindex="-1">Books and methods</h3>
+            <dl class="source-methods">
+              <div><dt>The books</dt><dd>The atlas follows Penguin’s five-volume edition of Cao Xueqin’s <i>The Story of the Stone</i>. David Hawkes translated Volumes I–III. John Minford translated Volumes IV–V.</dd></div>
+              <div><dt>Reading the original passage</dt><dd>Use <strong>Open EPUBs</strong> to load the exact copies used for the atlas. You can open the books together or one at a time. The files stay on your device. You’ll need to open them again if you refresh the page.</dd></div>
+              <div><dt>Cast and family</dt><dd>The cast descriptions and family tree draw on the chapters, cast appendix, and family tables. Chinese names come from the Chinese text and cast references.</dd></div>
+              <div><dt>Name counts</dt><dd>The atlas looks for names and aliases in the main prose. It skips headings, footnotes, and block quotations. A paragraph counts once for each character it names and once for each pair it names together. On the volume timeline, chapters with more prose take up more space.</dd></div>
+              <div><dt>Reading notes</dt><dd>Scene notes describe what happens. Where the text makes it clear, the notes identify who speaks to whom, who acts, and who comes up in conversation. Each note links to its main passage. Some link to other passages for support.</dd></div>
+              <div><dt>Poems and errata</dt><dd>The poems span all five volumes. Each entry cites its Chinese source and pairs it with the same passage in your EPUB. Wording and line breaks can vary by edition. Errata shows the original wording alongside suggested corrections.</dd></div>
+            </dl>
+          </section>
 
           <section class="literature-review" aria-labelledby="literature-review-title">
-            <h2 id="literature-review-title">Literature review</h2>
+            <h3 id="literature-review-title" tabindex="-1">Literature review</h3>
             <p>Who spends time with whom in <i>The Story of the Stone</i>? The answer changes depending on what you count. We compared the atlas with Chinese name counts, event lists, family trees, and dialogue data. The broad patterns often agree. The differences help us see where a name count can mislead and where a closer reading tells us more.</p>
 
             <dl class="review-counts">
@@ -170,7 +197,7 @@
             </dl>
 
             <section class="review-section">
-              <h3>Do the Chinese and English counts agree?</h3>
+              <h4 id="count-comparison" tabindex="-1">Do the Chinese and English counts agree?</h4>
               <p><a href="https://www3.stat.sinica.edu.tw/statistica/oldpdf/A29n112.pdf#page=16">Zhao and Weko’s Table 5</a> gives us the closest comparison. Both projects count paragraphs naming two characters in Chapters 1–80. We compared 55 distinct pairs involving Dai-yu or Bao-chai. They rank in roughly the same order in both languages. The rank correlation is <strong>0.963</strong>. Individual totals can still differ quite a bit. We compared counts by pair, so the table can’t tell us how much of the difference comes from paragraph breaks or how the two texts name people.</p>
               <table class="review-table">
                 <caption>Shared paragraphs in Chapters 1–80, six of the 55 pairs compared</caption>
@@ -210,7 +237,7 @@
             </section>
 
             <section class="review-section">
-              <h3>What the disagreements caught</h3>
+              <h4 id="count-disagreements" tabindex="-1">What the disagreements caught</h4>
               <ul class="review-findings">
                 <li><strong>Missing names in our index.</strong> We looked for chapters where Martinolli found at least three separate mentions of a name and the atlas had no match. That gave us 59 leads to check. Among the gaps we confirmed were 10 paragraphs naming Big Jiao in Chapter 7, 15 naming Li Gui in Chapter 9, and 19 naming San-jie in Chapter 65. The repairs added 76 character–paragraph matches in all, including one found outside that screen. The remaining leads can include differences in wording or counting.</li>
                 <li><strong>A name inside someone else’s name.</strong> All 11 of Martinolli’s Chapter 74 hits for Zhou Rui (<span lang="zh-Hans">周瑞</span>) are in phrases for his wife. Ten use <span lang="zh-Hans">周瑞家的</span> and one uses <span lang="zh-Hans">周瑞媳妇</span>. The atlas counts Zhou Rui’s wife separately. The extra hits don’t tell us that her husband was there.</li>
@@ -224,7 +251,7 @@
             </section>
 
             <section class="review-section">
-              <h3>Aroma: who is named, and who speaks?</h3>
+              <h4 id="aroma-study" tabindex="-1">Aroma: who is named, and who speaks?</h4>
               <p>Both the Chinese and English paragraph counts put Aroma with Dai-yu at least as often as with Bao-chai. Look only at the atlas notes that name a speaker and a listener, and the order reverses.</p>
               <table class="review-table">
                 <caption>Aroma’s contacts in Chapters 27–80</caption>
@@ -246,7 +273,7 @@
             </section>
 
             <section class="review-section">
-              <h3>Nightingale: who hears the news?</h3>
+              <h4 id="nightingale-study" tabindex="-1">Nightingale: who hears the news?</h4>
               <p>Wan’s event 252 lists Nightingale, Bao-yu, and Dai-yu together. The Chapter 57 notes let us follow what each person knows at a particular moment. Dai-yu is asleep when Bao-yu first asks Nightingale about her cough. Later, Nightingale tells him that Dai-yu will return to Soochow.</p>
               <ul class="review-findings">
                 <li><strong>Speaker:</strong> Nightingale makes the claim.</li>
@@ -268,9 +295,9 @@
           </section>
 
           <section class="further-reading" aria-labelledby="further-reading-title">
-            <h2 id="further-reading-title">Further reading</h2>
+            <h3 id="further-reading-title" tabindex="-1">Further reading</h3>
 
-            <h3>Reading guides and editions</h3>
+            <h4>Reading guides and editions</h4>
             <ul>
               <li><a href="https://cup.columbia.edu/book/a-companion-to-the-story-of-the-stone/9780231199452/"><i>A Companion to The Story of the Stone</i></a>
                 <p>Susan Chan Egan and Kenneth Hsien-yung Pai guide you through the Hawkes and Minford translation, chapter by chapter. The index gives names and terms in Chinese.</p></li>
@@ -278,7 +305,7 @@
                 <p>Read Chinese editions of the novel, including the 1791 Chengjia and 1792 Chengyi editions, or browse scans of surviving manuscripts.</p></li>
             </ul>
 
-            <h3>Atlases and datasets</h3>
+            <h4>Atlases and datasets</h4>
             <ul>
               <li><a href="https://iihao.github.io/honglou-atlas/"><span lang="zh-Hans">红楼梦图谱</span> · Red Chamber Atlas</a>
                 <p>A Chinese atlas with family trees, character profiles, and a guide to key events.</p></li>
@@ -290,7 +317,7 @@
                 <p>Pascal Martinolli charts character names across 120 chapters and shows how often names occur close together.</p></li>
             </ul>
 
-            <h3>Studies in English</h3>
+            <h4>Studies in English</h4>
             <ul>
               <li><a href="https://phy.ntnu.edu.tw/~cchen/pdf/fiction1.pdf">Character networks across chapters</a>
                 <p>Chen, Chen, and Chen (2019) group characters whose appearances follow similar patterns across chapters, even when they appear in separate scenes.</p></li>
@@ -300,7 +327,7 @@
                 <p>Hu, Wang, and Wu (2014) find a shift in writing style between the first 80 chapters and the final 40 in the Cheng–Gao edition.</p></li>
             </ul>
 
-            <h3>Studies in Chinese</h3>
+            <h4>Studies in Chinese</h4>
             <ul>
               <li><a href="https://journal15.magtechjournal.com/Jwk_dlxyzk/CN/Y2022/V7/I3/49">How characters’ names were translated</a>
                 <p>Shi Hongmei (2022) compares how the Hawkes–Minford and Yang translations handle the names of masters and servants.</p></li>
@@ -308,8 +335,8 @@
                 <p>Liu Kwang-Ting (2002) traces copying errors, omissions, and later corrections in the Gengchen manuscript.</p></li>
             </ul>
           </section>
-        </article>
-      </template>
+        </div>
+      </article>
     </main>
   </div>
   <div id="character-tooltip" class="character-tooltip" role="tooltip" hidden></div>
