@@ -4114,7 +4114,7 @@
 35,e:282,speech,bao-yu,bao-chai,Bao-yu credits her with reminding him and asks what color is suitable.,,,
 35,e:283,speech,bao-chai,bao-yu,Bao-chai suggests twisting gold together with fine black beaded thread.,,,
 35,e:285,speech,bao-yu,aroma,He calls for Aroma to fetch the gold thread.,,,
-35,e:285,action,lady-wang,aroma,Aroma reports receiving food from Lady Wang and being told it was for her alone.,e:286,,"[[35,""e:288""],[35,""e:295""]]"
+35,e:285,action,lady-wang,aroma,Aroma reports receiving food from Lady Wang and being told it was for her alone.,e:286,,"[[35,""e:288""]]"
 35,e:286,speech,aroma,bao-yu,Aroma expresses puzzlement at the dishes sent by Lady Wang.,,,
 35,e:287,speech,bao-yu,aroma,He assumes she is meant to share the surplus.,,,
 35,e:288,speech,aroma,bao-yu,She reports the food was explicitly for her and required no formal thanks.,,,
