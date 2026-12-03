@@ -396,25 +396,48 @@ def load_poems():
 
 def load_chinese_passages(prose_positions):
     aligned = {}
-    for key, source in read_json("chinese-passages.json").items():
+    sources = read_json("chinese-passages.json")
+    for key, source in sources.items():
         chapter = int(key)
-        if not 1 <= chapter <= 120 or type(source["revision"]) is not int or source["revision"] < 1:
+        revision = source["revision"]
+        if not 1 <= chapter <= 120 or type(revision) is not int or revision < 1:
             raise ValueError(f"Invalid Chinese chapter or Wikisource revision: {key}")
         if chapter not in prose_positions:
             continue
         positions = prose_positions[chapter]
         seen = set()
-        for start, end, before, quoted, after, *difference in source["passages"]:
+        passages = []
+        for start, end, *parts in source["passages"]:
+            label = f"{chapter}#{start}–{end}"
             if start not in positions or end not in positions or positions[end] < positions[start]:
-                raise ValueError(f"Invalid English range for Chinese passage: {chapter}#{start}–{end}")
-            if (start, end) in seen or not isinstance(quoted, str) or not quoted.strip():
-                raise ValueError(f"Empty or duplicate Chinese passage: {chapter}#{start}–{end}")
-            if not all(isinstance(part, str) for part in (before, after)) or len(difference) > 1 or any(
-                not isinstance(note, str) or not note.strip() for note in difference
-            ):
-                raise ValueError(f"Invalid context or edition note: {chapter}#{start}–{end}")
+                raise ValueError(f"Invalid English range for Chinese passage: {label}")
+            if (start, end) in seen or not parts:
+                raise ValueError(f"Duplicate or empty Chinese passage: {label}")
+            if isinstance(parts[0], list):
+                segments, *difference = parts
+            else:
+                segments, difference = [parts[:3]], parts[3:]
+            if not segments or len(difference) > 1 or any(not isinstance(note, str) or not note.strip() for note in difference):
+                raise ValueError(f"Empty excerpt or invalid edition note: {label}")
+            excerpts = []
+            for segment in segments:
+                if not isinstance(segment, list) or len(segment) not in (3, 5):
+                    raise ValueError(f"Invalid Chinese excerpt fields: {label}")
+                before, quoted, after, *location = segment
+                if not all(isinstance(part, str) for part in (before, quoted, after)) or not quoted.strip():
+                    raise ValueError(f"Invalid Chinese excerpt text: {label}")
+                number, pinned = location or (chapter, revision)
+                if type(number) is not int or not 1 <= number <= 120 or type(pinned) is not int or pinned < 1:
+                    raise ValueError(f"Invalid Chinese source location: {label}")
+                if str(number) in sources and sources[str(number)]["revision"] != pinned:
+                    raise ValueError(f"Conflicting Chinese source revision: {label}")
+                excerpt = [before, quoted, after, number, pinned]
+                if excerpt in excerpts:
+                    raise ValueError(f"Repeated Chinese excerpt: {label}")
+                excerpts.append(excerpt)
+            passages.append([start, end, excerpts, *difference])
             seen.add((start, end))
-        aligned[chapter] = source
+        aligned[chapter] = {"revision": revision, "passages": passages}
     return aligned
 
 

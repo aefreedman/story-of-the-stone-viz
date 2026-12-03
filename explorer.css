@@ -431,8 +431,8 @@ h2 { font: 400 1.5rem/1.15 var(--serif); }
 .chinese-parallel, .chinese-fallback { margin-top: 10px; padding-top: 7px; border-top: 1px solid var(--quiet-line); }
 .chinese-parallel summary, .chinese-credit a, .chinese-fallback a { color: var(--gold); }
 .chinese-parallel summary { cursor: pointer; font-size: .88rem; }
-.chinese-credit, .chinese-difference, .chinese-fallback { color: var(--muted); font-size: .81rem; }
-.chinese-credit, .chinese-difference { margin-top: 7px; }
+.chinese-credit, .chinese-difference, .chinese-fallback, .chinese-excerpt-label { color: var(--muted); font-size: .81rem; }
+.chinese-credit, .chinese-difference, .chinese-excerpt-label { margin-top: 7px; }
 .chinese-quote { margin: 7px 0; padding-inline-start: 9px; border-inline-start: 2px solid var(--gold); font: 1.03rem/1.8 var(--serif); color: var(--text); white-space: pre-line; }
 .chinese-cited { background: #ead28c18; }
 .chinese-context { color: var(--muted); }

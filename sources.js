@@ -58,36 +58,50 @@ function chengjiaChapterUrl(chapter) {
   return `https://zh.wikisource.org/wiki/紅樓夢（程甲本）/${title}`;
 }
 
-function chineseParallel(chapter, start, end, showContext = null) {
-  const source = data.chinesePassages[chapter];
-  const match = source?.passages.find(([first, last]) => first === start && last === end);
-  const link = element("a", "", match ? "Read the source chapter on Wikisource ↗" : "Read the Chinese chapter on Wikisource ↗");
-  link.href = chengjiaChapterUrl(chapter) + (match ? `?oldid=${source.revision}` : "");
+function chineseChapterLink(chapter, label, revision = null) {
+  const link = element("a", "", label);
+  link.href = chengjiaChapterUrl(chapter) + (revision ? `?oldid=${revision}` : "");
   // Keep the atlas and any open local books available while consulting the source.
   link.target = "_blank";
   link.rel = "noopener";
+  return link;
+}
 
+function chineseParallel(chapter, start, end, showContext = null) {
+  const match = data.chinesePassages[chapter]?.passages.find(([first, last]) => first === start && last === end);
   if (!match) {
     const fallback = element("p", "chinese-fallback");
-    fallback.append("No Chinese passage matched yet. ", link);
+    fallback.append("No verified Chinese match. ", chineseChapterLink(chapter, "Read the Chinese chapter on Wikisource ↗"));
     return fallback;
   }
 
-  const [, , before, quoted, after, difference] = match;
+  const [, , excerpts, difference] = match;
+  const multiple = excerpts.length > 1;
+  const title = multiple ? "Chinese passages" : "Chinese passage";
   const details = element("details", "chinese-parallel");
-  const quote = element("blockquote", "chinese-quote");
-  quote.lang = "zh-Hant";
-  for (const [part, isContext] of [[before, true], [quoted, false], [after, true]]) {
-    if (!part || (isContext && showContext === null)) continue;
-    const span = element("span", isContext ? "chinese-context" : "chinese-cited", part);
-    span.hidden = isContext && !showContext;
-    quote.append(span);
+  details.append(element("summary", "", difference ? `${title} · wording differs` : title));
+  if (multiple) details.append(element("p", "chinese-excerpt-label", "Separate excerpts from the Chinese text"));
+  const sources = new Map();
+  for (const [before, quoted, after, number, revision] of excerpts) {
+    const quote = element("blockquote", "chinese-quote");
+    quote.lang = "zh-Hant";
+    if (number !== chapter) quote.setAttribute("aria-label", `Chinese Chapter ${number}`);
+    for (const [part, isContext] of [[before, true], [quoted, false], [after, true]]) {
+      if (!part || (isContext && showContext === null)) continue;
+      const span = element("span", isContext ? "chinese-context" : "chinese-cited", part);
+      span.hidden = isContext && !showContext;
+      quote.append(span);
+    }
+    details.append(quote);
+    sources.set(number, revision);
   }
-  const credit = element("p", "chinese-credit");
-  credit.append(`Chengjia edition (1791) · Ch. ${chapter} · `, link);
-  details.append(element("summary", "", difference ? "Chinese passage · wording differs" : "Chinese passage"), quote);
   if (difference) details.append(element("p", "chinese-difference", difference));
-  details.append(credit);
+  for (const [number, revision] of sources) {
+    const credit = element("p", "chinese-credit");
+    credit.append(`Chengjia edition (1791) · Ch. ${number} · `,
+      chineseChapterLink(number, "Read the source chapter on Wikisource ↗", revision));
+    details.append(credit);
+  }
   return details;
 }
 
